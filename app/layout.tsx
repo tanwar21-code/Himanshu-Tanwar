@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { FilmGrainOverlay } from "@/components/FilmGrainOverlay";
 import { LenisProvider } from "@/components/LenisProvider";
+import { MercuryCursor } from "@/components/MercuryCursor";
+import { Navbar } from "@/components/Navbar";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -33,6 +35,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-[var(--bg-obsidian)] text-[var(--text-ice)] font-sans selection:bg-[var(--accent-cyan-glow)] selection:text-[var(--text-ice)]">
         <LenisProvider>
           <FilmGrainOverlay />
+          <MercuryCursor />
+          <Navbar />
           {children}
         </LenisProvider>
       </body>

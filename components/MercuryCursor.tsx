@@ -1,0 +1,225 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const DESKTOP_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+type CursorBadge = "VIEW" | "OPEN" | "COPY" | "X-RAY";
+const ALLOWED_BADGES = new Set<string>(["VIEW", "OPEN", "COPY", "X-RAY"]);
+
+function subscribeMedia(query: string) {
+  return (callback: () => void): (() => void) => {
+    const mq = window.matchMedia(query);
+    mq.addEventListener("change", callback);
+    return () => mq.removeEventListener("change", callback);
+  };
+}
+
+function getDesktopSnapshot(): boolean {
+  return window.matchMedia(DESKTOP_POINTER_QUERY).matches;
+}
+
+function getReducedMotionSnapshot(): boolean {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerFalseSnapshot(): boolean {
+  return false;
+}
+
+/**
+ * Adaptive "Mercury" custom cursor (desktop fine-pointer devices only):
+ * - Crisp #38BDF8 center dot with subtle dark outline for bright/dark contrast
+ * - Smoothly lagging translucent ring with dual-contrast border
+ * - Morphs into a sleek labeled pill for data-cursor="VIEW" | "OPEN" | "COPY" | "X-RAY"
+ */
+export function MercuryCursor(): ReactNode {
+  const isDesktopPointer = useSyncExternalStore(
+    subscribeMedia(DESKTOP_POINTER_QUERY),
+    getDesktopSnapshot,
+    getServerFalseSnapshot
+  );
+
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeMedia(REDUCED_MOTION_QUERY),
+    getReducedMotionSnapshot,
+    getServerFalseSnapshot
+  );
+
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  const posRef = useRef({
+    targetX: -100,
+    targetY: -100,
+    dotX: -100,
+    dotY: -100,
+    ringX: -100,
+    ringY: -100,
+  });
+
+  const [isVisible, setIsVisible] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
+  const [isInteractive, setIsInteractive] = useState(false);
+  const [badge, setBadge] = useState<CursorBadge | null>(null);
+
+  // Hide native cursor only when MercuryCursor is active on desktop pointer devices
+  useEffect(() => {
+    if (!isDesktopPointer) return;
+    document.documentElement.classList.add("mercury-cursor-active");
+    return () => {
+      document.documentElement.classList.remove("mercury-cursor-active");
+    };
+  }, [isDesktopPointer]);
+
+  useEffect(() => {
+    if (!isDesktopPointer) return;
+
+    let rafId = 0;
+
+    const inspectTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) {
+        setBadge(null);
+        setIsInteractive(false);
+        return;
+      }
+
+      const cursorEl = target.closest("[data-cursor]");
+      const rawLabel = cursorEl?.getAttribute("data-cursor");
+      if (rawLabel && ALLOWED_BADGES.has(rawLabel)) {
+        setBadge(rawLabel as CursorBadge);
+      } else {
+        setBadge(null);
+      }
+
+      const interactiveEl = target.closest(
+        'a, button, [role="button"], input, textarea, select'
+      );
+      setIsInteractive(Boolean(interactiveEl));
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const p = posRef.current;
+      if (p.targetX < 0) {
+        p.dotX = e.clientX;
+        p.dotY = e.clientY;
+        p.ringX = e.clientX;
+        p.ringY = e.clientY;
+      }
+      p.targetX = e.clientX;
+      p.targetY = e.clientY;
+      setIsVisible(true);
+      inspectTarget(e.target);
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      setIsPressed(true);
+    };
+
+    const handlePointerUp = () => {
+      setIsPressed(false);
+    };
+
+    const handleMouseLeave = () => {
+      setIsVisible(false);
+      setIsPressed(false);
+    };
+
+    const tick = () => {
+      const p = posRef.current;
+      const dotLerp = prefersReducedMotion ? 1 : 0.72;
+      const ringLerp = prefersReducedMotion ? 1 : 0.16;
+
+      p.dotX += (p.targetX - p.dotX) * dotLerp;
+      p.dotY += (p.targetY - p.dotY) * dotLerp;
+      p.ringX += (p.targetX - p.ringX) * ringLerp;
+      p.ringY += (p.targetY - p.ringY) * ringLerp;
+
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${p.dotX}px, ${p.dotY}px, 0) translate(-50%, -50%)`;
+      }
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${p.ringX}px, ${p.ringY}px, 0) translate(-50%, -50%)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, [isDesktopPointer, prefersReducedMotion]);
+
+  if (!isDesktopPointer) {
+    return null;
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-0 z-[9995] overflow-hidden transition-opacity duration-200 ${
+        isVisible ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {/* Lagging Translucent Ring / Morphing Badge Pill */}
+      <div
+        ref={ringRef}
+        className={`fixed top-0 left-0 flex items-center justify-center rounded-full will-change-transform ${
+          prefersReducedMotion
+            ? ""
+            : "transition-[width,height,padding,background-color,transform] duration-200 ease-out"
+        } ${
+          badge
+            ? "h-7 px-3"
+            : isInteractive
+              ? "h-11 w-11"
+              : "h-9 w-9"
+        }`}
+        style={{
+          border: "1.5px solid #38BDF8",
+          backgroundColor: badge
+            ? "rgba(11, 12, 16, 0.72)"
+            : isInteractive
+              ? "rgba(56, 189, 248, 0.12)"
+              : "rgba(11, 12, 16, 0.12)",
+          backdropFilter: badge ? "blur(12px) saturate(150%)" : undefined,
+          WebkitBackdropFilter: badge ? "blur(12px) saturate(150%)" : undefined,
+          boxShadow: badge
+            ? "0 0 0 1.5px rgba(11, 12, 16, 0.45), 0 8px 24px rgba(11, 12, 16, 0.28)"
+            : "0 0 0 1.5px rgba(11, 12, 16, 0.35), inset 0 0 0 1px rgba(11, 12, 16, 0.22), 0 4px 14px rgba(11, 12, 16, 0.16)",
+        }}
+      >
+        {badge && (
+          <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-[#F4F6FA] uppercase whitespace-nowrap">
+            {badge}
+          </span>
+        )}
+      </div>
+
+      {/* Crisp #38BDF8 Center Dot */}
+      <div
+        ref={dotRef}
+        className={`fixed top-0 left-0 rounded-full bg-[#38BDF8] will-change-transform transition-opacity duration-150 ${
+          badge ? "h-1.5 w-1.5 opacity-0" : isPressed ? "h-2.5 w-2.5 opacity-100" : "h-2 w-2 opacity-100"
+        }`}
+        style={{
+          boxShadow:
+            "0 0 0 1.25px rgba(11, 12, 16, 0.5), 0 0 10px rgba(56, 189, 248, 0.6)",
+        }}
+      />
+    </div>
+  );
+}

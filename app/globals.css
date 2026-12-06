@@ -53,6 +53,13 @@ samp {
   font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html.mercury-cursor-active,
+  html.mercury-cursor-active * {
+    cursor: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

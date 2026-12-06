@@ -744,6 +744,7 @@ export function HeroCanvas(): ReactNode {
   return (
     <section
       ref={heroRef}
+      data-cursor="X-RAY"
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onPointerUp={releaseHold}
@@ -780,7 +781,7 @@ export function HeroCanvas(): ReactNode {
       )}
 
       {/* Left-Side Clear Glassmorphism Overlays */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-between gap-4 px-5 py-[5vh] sm:px-[4vw] sm:pt-[6vh] sm:pb-[8vh]">
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-between gap-4 px-5 pt-[10.5vh] pb-[5vh] sm:px-[4vw] sm:pt-[6vh] sm:pb-[8vh]">
         {/* Top-Left Identity Card */}
         <header
           className="pointer-events-none w-fit max-w-full rounded-2xl px-6 py-4 text-left sm:rounded-3xl sm:px-7 sm:py-5"
