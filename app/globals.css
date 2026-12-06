@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+:root {
+  --bg-obsidian: #0B0C10;
+  --surface-charcoal: #16181F;
+  --surface-glass: rgba(22, 24, 31, 0.65);
+  --border-chrome: rgba(244, 246, 250, 0.08);
+  --text-ice: #F4F6FA;
+  --text-slate: #8E95A5;
+  --accent-cyan: #38BDF8;
+  --accent-cyan-glow: rgba(56, 189, 248, 0.25);
+  --chrome-gradient: linear-gradient(135deg, #F4F6FA 0%, #8E95A5 50%, #38BDF8 100%);
+}
+
+@theme inline {
+  --color-obsidian: var(--bg-obsidian);
+  --color-charcoal: var(--surface-charcoal);
+  --color-ice: var(--text-ice);
+  --color-slate-muted: var(--text-slate);
+  --color-cyan-accent: var(--accent-cyan);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-ice);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-ice);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
