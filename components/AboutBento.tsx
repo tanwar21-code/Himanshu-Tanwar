@@ -93,11 +93,14 @@ function BentoCard({
   return (
     <div
       data-bento-card="true"
-      className={`group relative rounded-3xl border border-[var(--border-chrome)] p-6 sm:p-8 ${className}`.trim()}
+      className={`group relative overflow-hidden rounded-3xl border border-[var(--border-chrome)] p-6 transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:p-8 ${className}`.trim()}
       style={{
-        backgroundColor: "var(--surface-glass)",
+        background:
+          "radial-gradient(circle at top left, rgba(255, 255, 255, 0.03), transparent 60%), rgba(22, 24, 31, 0.65)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
+        boxShadow:
+          "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.35)",
       }}
     >
       {/* 1px Specular Border Spotlight Overlay (masked strictly to border edge) */}
@@ -236,24 +239,39 @@ export function AboutBento(): ReactNode {
                 <Compass className="h-4 w-4 text-[var(--text-slate)]" />
               </div>
 
-              <p className="font-display text-xl leading-relaxed font-medium tracking-tight text-[var(--text-ice)] sm:text-2xl">
-                I architect end-to-end AI systems—from sub-pixel planetary
-                computer vision engines (VYOM for ISRO / SIH 2026) and semantic
-                LLM routing proxies (SPARC) to low-latency C++ TensorRT INT8
-                inference pipelines (OPTIC)—paired with tactile, fluid web
-                interfaces.
+              <p className="font-display text-xl leading-relaxed font-medium tracking-tight text-[#A1A8B8] sm:text-2xl">
+                I architect{" "}
+                <span className="font-semibold text-[#F4F6FA]">
+                  end-to-end AI systems
+                </span>
+                —from sub-pixel planetary computer vision engines (
+                <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
+                  VYOM
+                </span>{" "}
+                for ISRO / SIH 2026) and semantic LLM routing proxies (
+                <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
+                  SPARC
+                </span>
+                ) to low-latency C++ TensorRT INT8 inference pipelines (
+                <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
+                  OPTIC
+                </span>
+                )—paired with tactile, fluid web interfaces.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-chrome)] pt-4 font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
-                <span>COMPUTER VISION</span>
-                <span aria-hidden="true" className="text-[var(--accent-cyan)]">
-                  ·
-                </span>
-                <span>LLM INFRASTRUCTURE</span>
-                <span aria-hidden="true" className="text-[var(--accent-cyan)]">
-                  ·
-                </span>
-                <span>EDGE TENSORRT</span>
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-chrome)] pt-4">
+                {[
+                  "COMPUTER VISION",
+                  "LLM INFRASTRUCTURE",
+                  "EDGE TENSORRT",
+                ].map((domain) => (
+                  <span
+                    key={domain}
+                    className="rounded-full border border-[var(--border-chrome)] bg-[#0B0C10]/55 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase"
+                  >
+                    {domain}
+                  </span>
+                ))}
               </div>
             </div>
           </BentoCard>
@@ -268,18 +286,21 @@ export function AboutBento(): ReactNode {
                 <Clock className="h-4 w-4 text-[var(--accent-cyan)]" />
               </div>
 
-              <div className="flex items-start gap-3">
-                <span className="relative mt-1.5 flex h-2.5 w-2.5 shrink-0">
+              <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3.5 py-1.5">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-cyan)] opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent-cyan)] shadow-[0_0_10px_var(--accent-cyan-glow)]" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-cyan)] shadow-[0_0_10px_var(--accent-cyan-glow)]" />
                 </span>
-                <p className="font-sans text-sm leading-relaxed font-medium text-[var(--text-ice)] sm:text-base">
+                <p className="font-sans text-xs leading-snug font-medium text-[#F4F6FA]">
                   Available for AI Engineering &amp; ML Systems roles
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1 border-t border-[var(--border-chrome)] pt-4">
-                <span className="font-mono text-2xl font-medium tracking-[0.12em] text-[var(--text-ice)] tabular-nums sm:text-3xl">
+              <div className="flex flex-col items-start gap-1.5 border-t border-[var(--border-chrome)] pt-4">
+                <span
+                  className="font-mono text-4xl font-semibold tracking-tight text-[#F4F6FA] tabular-nums md:text-5xl"
+                  style={{ textShadow: "0 0 24px rgba(56, 189, 248, 0.18)" }}
+                >
                   {istTime}
                 </span>
                 <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--text-slate)] uppercase">
@@ -291,7 +312,41 @@ export function AboutBento(): ReactNode {
 
           {/* Card 3: Verified Credential — DeepLearning.AI × Stanford Online */}
           <BentoCard isGridActive={isGridActive} className="md:col-span-7">
-            <div className="flex h-full flex-col justify-between gap-6">
+            {/* Faint Certificate Seal SVG Watermark */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 180"
+              className="pointer-events-none absolute -top-8 -right-8 h-48 w-48 text-[#F4F6FA] opacity-[0.04]"
+            >
+              <circle
+                cx="90"
+                cy="90"
+                r="76"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeDasharray="4 5"
+              />
+              <circle
+                cx="90"
+                cy="90"
+                r="58"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <circle
+                cx="90"
+                cy="90"
+                r="38"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <circle cx="90" cy="90" r="6" fill="currentColor" />
+            </svg>
+
+            <div className="relative flex h-full flex-col justify-between gap-6">
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
@@ -306,7 +361,7 @@ export function AboutBento(): ReactNode {
 
                 {/* Co-Branded Issuer Line */}
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center rounded-full border border-[#E25858]/40 bg-[#E25858]/12 px-3.5 py-1 font-sans text-xs font-semibold tracking-wide text-[#E25858] shadow-[0_0_16px_rgba(226,88,88,0.18)]">
+                  <span className="inline-flex items-center rounded-full border border-[#E25858]/40 bg-[#E25858]/15 px-3 py-1 font-sans text-xs font-medium tracking-wide text-[#F87171]">
                     DeepLearning.AI
                   </span>
                   <span
@@ -315,7 +370,7 @@ export function AboutBento(): ReactNode {
                   >
                     ×
                   </span>
-                  <span className="inline-flex items-center rounded-full border border-[#F4F6FA]/35 bg-[#8C1515] px-3.5 py-1 font-sans text-xs font-semibold tracking-wide text-[#F4F6FA] shadow-[0_0_16px_rgba(140,21,21,0.35)]">
+                  <span className="inline-flex items-center rounded-full border border-[#B83A3A]/50 bg-[#8C1515]/20 px-3 py-1 font-sans text-xs font-medium tracking-wide text-[#FCA5A5]">
                     Stanford Online
                   </span>
                 </div>
@@ -351,7 +406,7 @@ export function AboutBento(): ReactNode {
                     data-cursor="OPEN"
                     onClick={() => playClickSound()}
                     onMouseEnter={() => playHoverSound()}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-cyan)]/45 bg-[var(--accent-cyan)]/10 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20 hover:text-white"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-cyan)]/45 bg-[var(--accent-cyan)]/10 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:bg-[#38BDF8]/10 hover:text-[#38BDF8] hover:shadow-[0_0_20px_var(--accent-cyan-glow)]"
                   >
                     <CipherText text="Verify Credential" />
                     <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
