@@ -169,7 +169,12 @@ export function AboutBento(): ReactNode {
   }, []);
 
   const handleGridMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     setIsGridActive(true);
 
     const cards = gridRef.current?.querySelectorAll<HTMLElement>(

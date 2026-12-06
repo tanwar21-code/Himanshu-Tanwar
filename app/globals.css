@@ -64,4 +64,9 @@ samp {
   html {
     scroll-behavior: auto !important;
   }
+
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
+  }
 }

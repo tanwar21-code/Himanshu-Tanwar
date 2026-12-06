@@ -372,6 +372,7 @@ function HeroShaderPlane({
     return () => {
       trailFboRef.current = null;
       heroMaterialRef.current = null;
+      texturesReadyRef.current = 0;
       rtA.dispose();
       rtB.dispose();
       simGeo.dispose();

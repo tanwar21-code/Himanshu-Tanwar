@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CipherText } from "@/components/CipherText";
 import { TransitionLink } from "@/components/LiquidTransition";
 import { Magnetic } from "@/components/Magnetic";
+import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
 
 export function generateStaticParams() {
@@ -22,13 +23,19 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: "Project Not Found — Himanshu Tanwar",
+      title: "Project Not Found",
     };
   }
 
+  const title = `${project.title} — ${project.subtitle}`;
   return {
-    title: `${project.title} — ${project.subtitle} | Himanshu Tanwar`,
+    title,
     description: project.summary,
+    openGraph: {
+      title: `${title} | Himanshu Tanwar`,
+      description: project.summary,
+      type: "article",
+    },
   };
 }
 
@@ -139,6 +146,9 @@ export default async function CaseStudyPage({
             )}
           </div>
         </header>
+
+        {/* Interactive Animated SVG Architecture Diagram */}
+        <ProjectDiagram project={project} />
 
         {/* Core Challenge & System Architecture Cards */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
