@@ -34,7 +34,7 @@ body {
   background-color: var(--bg-obsidian);
   color: var(--text-ice);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
