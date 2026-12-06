@@ -5,8 +5,15 @@ import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } fro
 const DESKTOP_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-type CursorBadge = "VIEW" | "OPEN" | "COPY" | "X-RAY";
-const ALLOWED_BADGES = new Set<string>(["VIEW", "OPEN", "COPY", "X-RAY"]);
+type CursorBadge = "VIEW" | "OPEN" | "COPY" | "X-RAY" | "PLAY" | "PAUSE";
+const ALLOWED_BADGES = new Set<string>([
+  "VIEW",
+  "OPEN",
+  "COPY",
+  "X-RAY",
+  "PLAY",
+  "PAUSE",
+]);
 
 function subscribeMedia(query: string) {
   return (callback: () => void): (() => void) => {
