@@ -2,29 +2,36 @@
 
 import { useLenis } from "lenis/react";
 import { Volume2, VolumeX } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { CipherText } from "@/components/CipherText";
+import { useLiquidTransition } from "@/components/LiquidTransition";
 import { Magnetic } from "@/components/Magnetic";
 import { playClickSound, playHoverSound, setSoundEnabled } from "@/lib/sound";
 
 const NAV_ITEMS = [
-  { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
 ] as const;
 
 /**
  * Adaptive fixed navigation bar:
- * - Over Hero (scrollY < 80vh): ultra-transparent top-right clear glass pill with #0B0C10 text,
+ * - Over Hero on "/" (scrollY < 80vh): ultra-transparent top-right clear glass pill with #0B0C10 text,
  *   and no duplicate left brand mark.
- * - Past Hero (scrollY >= 80vh): morphs into a floating dark-glass bar (--surface-glass)
+ * - Past Hero (scrollY >= 80vh) or on sub-routes (/work/[slug]): floating dark-glass bar (--surface-glass)
  *   with an "HT" brand mark on the left and #F4F6FA links.
  */
 export function Navbar(): ReactNode {
+  const pathname = usePathname();
+  const { navigateWithWave } = useLiquidTransition();
   const [isScrolled, setIsScrolled] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const lenis = useLenis();
+
+  const isObsidianMode = pathname !== "/" || isScrolled;
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -47,34 +54,44 @@ export function Navbar(): ReactNode {
     href: string
   ) => {
     playClickSound();
-    if (!href.startsWith("#")) return;
-
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (href === "#top") {
+    if (href === "/") {
       e.preventDefault();
-      if (lenis && !prefersReducedMotion) {
-        lenis.scrollTo(0, { duration: 1.1 });
+      if (pathname === "/") {
+        if (lenis && !prefersReducedMotion) {
+          lenis.scrollTo(0, { duration: 1.1 });
+        } else {
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+        }
       } else {
-        window.scrollTo({
-          top: 0,
-          behavior: prefersReducedMotion ? "auto" : "smooth",
-        });
+        navigateWithWave("/");
       }
       return;
     }
 
-    const target = document.querySelector(href);
-    if (target) {
-      e.preventDefault();
-      if (lenis && !prefersReducedMotion) {
-        lenis.scrollTo(target as HTMLElement, { duration: 1.1 });
+    if (href.startsWith("/#")) {
+      const hash = href.slice(1);
+      if (pathname === "/") {
+        const target = document.querySelector(hash);
+        e.preventDefault();
+        if (target) {
+          if (lenis && !prefersReducedMotion) {
+            lenis.scrollTo(target as HTMLElement, { duration: 1.1 });
+          } else {
+            target.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+            });
+          }
+        }
       } else {
-        target.scrollIntoView({
-          behavior: prefersReducedMotion ? "auto" : "smooth",
-        });
+        e.preventDefault();
+        navigateWithWave(href);
       }
     }
   };
@@ -91,15 +108,15 @@ export function Navbar(): ReactNode {
   return (
     <header
       className={`pointer-events-none fixed inset-x-4 z-[9000] transition-[top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:inset-x-[4vw] ${
-        isScrolled ? "top-[2.2vh]" : "top-[2.5vh] sm:top-[6vh]"
+        isObsidianMode ? "top-[2.2vh]" : "top-[2.5vh] sm:top-[6vh]"
       }`}
     >
       <div className="relative flex w-full items-center justify-between">
-        {/* Dark-Glass Morphing Backdrop (visible only when scrolled past 80vh) */}
+        {/* Dark-Glass Morphing Backdrop (visible past 80vh or on Obsidian subpages) */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            isScrolled ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
+            isObsidianMode ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
           }`}
           style={{
             backgroundColor: "var(--surface-glass)",
@@ -113,28 +130,32 @@ export function Navbar(): ReactNode {
 
         {/* Minimalist "HT" Brand Mark (hidden over Hero, fades in past 80vh) */}
         <div
-          className={`relative z-10 pl-4 sm:pl-6 transition-all duration-500 ease-out ${
-            isScrolled
+          className={`relative z-10 pl-4 transition-all duration-500 ease-out sm:pl-6 ${
+            isObsidianMode
               ? "pointer-events-auto translate-x-0 opacity-100"
               : "pointer-events-none -translate-x-2 opacity-0"
           }`}
         >
           <Magnetic strength={0.25}>
-            <a
-              href="#top"
-              onClick={(e) => handleNavClick(e, "#top")}
+            <Link
+              href="/"
+              onClick={(e) => handleNavClick(e, "/")}
               onMouseEnter={() => {
                 setHoveredItem("HT");
                 playHoverSound();
               }}
               onMouseLeave={() => setHoveredItem(null)}
-              tabIndex={isScrolled ? 0 : -1}
-              aria-hidden={!isScrolled}
+              tabIndex={isObsidianMode ? 0 : -1}
+              aria-hidden={!isObsidianMode}
               className="inline-flex items-center gap-2 py-2 font-display text-base font-semibold tracking-tight text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_var(--accent-cyan-glow)]" />
-              <CipherText text="HT" active={hoveredItem === "HT"} className="font-display" />
-            </a>
+              <CipherText
+                text="HT"
+                active={hoveredItem === "HT"}
+                className="font-display"
+              />
+            </Link>
           </Magnetic>
         </div>
 
@@ -142,10 +163,10 @@ export function Navbar(): ReactNode {
         <nav
           aria-label="Primary navigation"
           className={`pointer-events-auto relative z-10 flex items-center gap-3 rounded-full px-3.5 py-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-6 sm:px-6 sm:py-2.5 ${
-            isScrolled ? "border-transparent bg-transparent shadow-none" : ""
+            isObsidianMode ? "border-transparent bg-transparent shadow-none" : ""
           }`}
           style={
-            isScrolled
+            isObsidianMode
               ? undefined
               : {
                   backgroundColor: "rgba(255, 255, 255, 0.14)",
@@ -170,7 +191,7 @@ export function Navbar(): ReactNode {
                     }}
                     onMouseLeave={() => setHoveredItem(null)}
                     className={`inline-block py-1 font-mono text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-300 sm:text-xs ${
-                      isScrolled
+                      isObsidianMode
                         ? "text-[#F4F6FA] hover:text-[#38BDF8]"
                         : "text-[#0B0C10] hover:text-[#0369A1]"
                     }`}
@@ -188,7 +209,7 @@ export function Navbar(): ReactNode {
           <span
             aria-hidden="true"
             className={`h-3.5 w-px transition-colors duration-300 ${
-              isScrolled ? "bg-[var(--border-chrome)]" : "bg-[#0B0C10]/20"
+              isObsidianMode ? "bg-[var(--border-chrome)]" : "bg-[#0B0C10]/20"
             }`}
           />
 
@@ -202,7 +223,7 @@ export function Navbar(): ReactNode {
               }
               aria-pressed={soundOn}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
-                isScrolled
+                isObsidianMode
                   ? "text-[#F4F6FA] hover:bg-white/10 hover:text-[#38BDF8]"
                   : "text-[#0B0C10] hover:bg-white/25"
               }`}
