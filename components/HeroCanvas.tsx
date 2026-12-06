@@ -745,7 +745,6 @@ export function HeroCanvas(): ReactNode {
   return (
     <section
       ref={heroRef}
-      data-cursor="X-RAY"
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onPointerUp={releaseHold}
