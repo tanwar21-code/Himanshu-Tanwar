@@ -4,7 +4,6 @@ import { FilmGrainOverlay } from "@/components/FilmGrainOverlay";
 import { LenisProvider } from "@/components/LenisProvider";
 import { LiquidTransitionProvider } from "@/components/LiquidTransition";
 import { MercuryCursor } from "@/components/MercuryCursor";
-import { MusicPlayer } from "@/components/MusicPlayer";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
 
@@ -92,7 +91,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <FilmGrainOverlay />
             <MercuryCursor />
             <Navbar />
-            <MusicPlayer />
             {children}
           </LiquidTransitionProvider>
         </LenisProvider>
