@@ -2,7 +2,6 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
-  type CSSProperties,
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -17,15 +16,6 @@ import { type SystemTelemetry, useSystem } from "@/context/SystemContext";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MAX_SHOCKWAVES = 3;
 const SHOCKWAVE_DURATION = 1.0;
-
-const CLEAR_GLASS_STYLE: CSSProperties = {
-  backgroundColor: "rgba(255, 255, 255, 0.12)",
-  backdropFilter: "blur(20px) saturate(160%)",
-  WebkitBackdropFilter: "blur(20px) saturate(160%)",
-  border: "1px solid rgba(255, 255, 255, 0.35)",
-  boxShadow:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 32px rgba(11, 12, 16, 0.08)",
-};
 
 function subscribeReducedMotion(callback: () => void): () => void {
   const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -54,6 +44,8 @@ type InteractionState = {
   mouseY: number;
   prevMouseX: number;
   prevMouseY: number;
+  smoothMouseX: number;
+  smoothMouseY: number;
   velX: number;
   velY: number;
   lastMoveTime: number;
@@ -75,6 +67,89 @@ type TrailFboResources = {
   simGeo: THREE.PlaneGeometry;
   simMat: THREE.ShaderMaterial;
 };
+
+function drawTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  startX: number,
+  y: number,
+  trackingPx: number
+) {
+  let cursorX = startX;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    ctx.fillText(ch, cursorX, y);
+    cursorX += ctx.measureText(ch).width + trackingPx;
+  }
+}
+
+function createTypographyTexture(
+  viewWidth: number,
+  viewHeight: number,
+  displayFamily: string,
+  monoFamily: string
+): THREE.CanvasTexture {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(320, Math.round(viewWidth * dpr));
+  const h = Math.max(320, Math.round(viewHeight * dpr));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+
+    const isDesktop = viewWidth >= 768;
+    const baseFontSize = isDesktop
+      ? Math.max(76 * dpr, Math.min(w * 0.104, h * 0.195))
+      : Math.max(42 * dpr, Math.min(w * 0.135, h * 0.135));
+
+    const leftX = isDesktop ? w * 0.012 : w * 0.024;
+    const indentX = leftX + (isDesktop ? w * 0.014 : w * 0.025);
+    const topY = isDesktop ? h * 0.285 : h * 0.21;
+    const lineHeight = 0.86;
+
+    // Minimal tracked uppercase JetBrains Mono role tag directly above HIMANSHU
+    const roleFontSize = isDesktop
+      ? Math.max(11 * dpr, Math.round(w * 0.0085))
+      : Math.max(10 * dpr, Math.round(w * 0.025));
+    ctx.font = `500 ${roleFontSize}px ${monoFamily}`;
+    drawTrackedText(
+      ctx,
+      "AI ENGINEER",
+      leftX + 2 * dpr,
+      topY - roleFontSize * 2.1,
+      roleFontSize * 0.28
+    );
+
+    // Layer 1 (Upper): HIMANSHU in bold oversized Space Grotesk
+    ctx.font = `700 ${baseFontSize}px ${displayFamily}`;
+    drawTrackedText(ctx, "HIMANSHU", leftX, topY, baseFontSize * -0.04);
+
+    // Layer 2 (Lower): TANWAR stacked cleanly with 0.86 tight leading & slight right indent
+    drawTrackedText(
+      ctx,
+      "TANWAR",
+      indentX,
+      topY + baseFontSize * lineHeight,
+      baseFontSize * -0.04
+    );
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 const PASS_THROUGH_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -156,15 +231,23 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
 
   uniform sampler2D uTextureBase;
   uniform sampler2D uTextureReveal;
+  uniform sampler2D uMaskTexture;
+  uniform sampler2D uTextTexture;
   uniform sampler2D uTrailTex;
   uniform vec2 uResolution;
   uniform vec2 uImageSize;
+  uniform vec2 uMouse;
+  uniform float uScrollProgress;
   uniform vec4 uShockwaves[3];
   uniform vec2 uHoldOrigin;
   uniform float uHoldCharge;
   uniform vec3 uBgObsidian;
   uniform vec3 uAccentCyan;
+  uniform vec3 uTextInkBottom;
+  uniform vec3 uTextInkTop;
   uniform float uTexturesReady;
+  uniform float uHasMaskTexture;
+  uniform float uTextReady;
   uniform float uAudioBass;
   uniform float uAudioEnergy;
 
@@ -229,9 +312,6 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
       }
     }
 
-    // Object-fit cover UV mapping across the full 100vw x 100vh hero viewport
-    vec2 coverUv = getCoverUv(vUv, uResolution, uImageSize);
-
     // Reveal mask driven by decaying fluid trail with soft feathered organic edge
     float liquidMask = smoothstep(0.06, 0.42, trailC.r);
     float maskEdge = trailEdge * smoothstep(0.02, 0.36, trailC.r);
@@ -250,6 +330,18 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
 
     vec2 totalDisp = edgeDisp * (1.0 + uAudioBass * 0.35) + shockDisp + holdDisp + audioShimmerDisp;
 
+    // 1. Dynamic Z-Depth Parallax: background text shifts vs. minimally counter-anchored foreground
+    vec2 mouseOffset = uMouse - 0.5;
+    vec2 textUv = clamp(
+      vUv + mouseOffset * vec2(0.022, 0.014) + vec2(0.0, uScrollProgress * 0.04) + totalDisp * 0.55,
+      0.0,
+      1.0
+    );
+
+    vec2 fgParallax = mouseOffset * vec2(-0.005, -0.004);
+    vec2 coverUv = getCoverUv(clamp(vUv + fgParallax, 0.0, 1.0), uResolution, uImageSize);
+    vec2 distortedUv = clamp(coverUv + totalDisp, 0.0, 1.0);
+
     // Chromatic Wake: blue/cyan shifts further than red/green
     vec2 uvR = clamp(coverUv + totalDisp * 0.80, 0.0, 1.0);
     vec2 uvG = clamp(coverUv + totalDisp * 1.00, 0.0, 1.0);
@@ -267,11 +359,44 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
       texture2D(uTextureReveal, uvB).b
     );
 
-    vec3 portraitColor = mix(baseColor, revealColor, liquidMask);
-    float perimeterGlow = perimeterMask * (uAudioBass * 0.055 + uAudioEnergy * 0.02);
-    portraitColor += uAccentCyan * ((maskEdge * 0.22 + shockCyan * 0.48) * audioWakeBoost + holdRing * 0.38 + perimeterGlow);
+    // 2. Subject Occlusion Mask (Cutout Alpha primary + cool-sky procedural fallback)
+    float subjectMask = 0.0;
+    float contactShadowMask = 0.0;
+    if (uHasMaskTexture > 0.5) {
+      float rawAlpha = texture2D(uMaskTexture, distortedUv).a;
+      subjectMask = smoothstep(0.15, 0.85, rawAlpha);
 
-    vec3 color = mix(uBgObsidian, portraitColor, uTexturesReady);
+      vec2 shadowUv = clamp(distortedUv + vec2(-0.008, 0.006), 0.0, 1.0);
+      float rawShadowAlpha = texture2D(uMaskTexture, shadowUv).a;
+      contactShadowMask = smoothstep(0.15, 0.85, rawShadowAlpha);
+    } else {
+      float baseLum = dot(baseColor, vec3(0.299, 0.587, 0.114));
+      float skyCoolness = baseColor.b - max(baseColor.r, baseColor.g) * 0.82;
+      float skyLikelihood = smoothstep(0.50, 0.78, baseLum) * smoothstep(0.02, 0.16, skyCoolness);
+      float rightBias = smoothstep(0.28, 0.74, distortedUv.x);
+      subjectMask = clamp((1.0 - skyLikelihood) * (0.45 + 0.55 * rightBias), 0.0, 1.0);
+      contactShadowMask = subjectMask;
+    }
+
+    // 3. Atmospheric Sky Embedding & Soft Contact Depth Shadow behind face profile
+    float textAlpha = texture2D(uTextTexture, textUv).a * uTextReady;
+    float horizonFade = mix(0.64, 1.0, smoothstep(0.08, 0.58, vUv.y));
+    float skyLum = dot(baseColor, vec3(0.299, 0.587, 0.114));
+    vec3 slateObsidian = mix(uTextInkBottom, uTextInkTop, vUv.y);
+    vec3 embeddedInk = mix(slateObsidian, baseColor * 0.34 + slateObsidian * 0.66, clamp(skyLum * 0.36, 0.0, 0.32));
+
+    float contactShadow = contactShadowMask * (1.0 - subjectMask);
+    vec3 skyWithText = mix(baseColor, embeddedInk, textAlpha * 0.82 * horizonFade);
+    skyWithText *= (1.0 - contactShadow * textAlpha * 0.18);
+
+    // 4. Composite BOTH normal and X-ray foreground portrait strictly in front of the letters
+    vec3 portraitColor = mix(baseColor, revealColor, liquidMask);
+    vec3 sceneColor = mix(skyWithText, portraitColor, subjectMask);
+
+    float perimeterGlow = perimeterMask * (uAudioBass * 0.055 + uAudioEnergy * 0.02);
+    sceneColor += uAccentCyan * ((maskEdge * 0.22 + shockCyan * 0.48) * audioWakeBoost + holdRing * 0.38 + perimeterGlow);
+
+    vec3 color = mix(uBgObsidian, sceneColor, uTexturesReady);
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
@@ -281,15 +406,21 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
 function HeroShaderPlane({
   interactionRef,
   telemetryRef,
+  displayFontProbeRef,
+  monoFontProbeRef,
 }: {
   interactionRef: React.RefObject<InteractionState>;
   telemetryRef: MutableRefObject<SystemTelemetry>;
+  displayFontProbeRef: React.RefObject<HTMLHeadingElement | null>;
+  monoFontProbeRef: React.RefObject<HTMLSpanElement | null>;
 }): ReactNode {
   const { size, viewport, gl } = useThree();
 
   const meshRef = useRef<THREE.Mesh>(null);
   const trailFboRef = useRef<TrailFboResources | null>(null);
   const heroMaterialRef = useRef<THREE.ShaderMaterial | null>(null);
+  const textTextureRef = useRef<THREE.CanvasTexture | null>(null);
+  const maskTextureRef = useRef<THREE.Texture | null>(null);
   const texturesRef = useRef<{
     base: THREE.Texture;
     reveal: THREE.Texture;
@@ -357,15 +488,28 @@ function HeroShaderPlane({
     fallbackTex.colorSpace = THREE.SRGBColorSpace;
     fallbackTex.needsUpdate = true;
 
+    const transparentFallbackData = new Uint8Array([0, 0, 0, 0]);
+    const transparentFallbackTex = new THREE.DataTexture(
+      transparentFallbackData,
+      1,
+      1,
+      THREE.RGBAFormat
+    );
+    transparentFallbackTex.needsUpdate = true;
+
     const heroMat = new THREE.ShaderMaterial({
       vertexShader: PASS_THROUGH_VERTEX_SHADER,
       fragmentShader: HERO_FRAGMENT_SHADER,
       uniforms: {
         uTextureBase: { value: fallbackTex },
         uTextureReveal: { value: fallbackTex },
+        uMaskTexture: { value: transparentFallbackTex },
+        uTextTexture: { value: transparentFallbackTex },
         uTrailTex: { value: rtA.texture },
         uResolution: { value: new THREE.Vector2(size.width, size.height) },
         uImageSize: { value: new THREE.Vector2(1536, 864) },
+        uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+        uScrollProgress: { value: 0 },
         uShockwaves: {
           value: Array.from(
             { length: MAX_SHOCKWAVES },
@@ -376,7 +520,11 @@ function HeroShaderPlane({
         uHoldCharge: { value: 0 },
         uBgObsidian: { value: new THREE.Color("#0B0C10") },
         uAccentCyan: { value: new THREE.Color("#38BDF8") },
+        uTextInkBottom: { value: new THREE.Color("#0B1220") },
+        uTextInkTop: { value: new THREE.Color("#0F172A") },
         uTexturesReady: { value: 0 },
+        uHasMaskTexture: { value: 0 },
+        uTextReady: { value: 0 },
         uAudioBass: { value: 0 },
         uAudioEnergy: { value: 0 },
       },
@@ -398,13 +546,16 @@ function HeroShaderPlane({
       simGeo.dispose();
       simMat.dispose();
       fallbackTex.dispose();
+      transparentFallbackTex.dispose();
+      textTextureRef.current?.dispose();
+      textTextureRef.current = null;
       heroMat.dispose();
     };
     // Initialized once on mount; resize handled in dedicated effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load dual-layer portrait textures and dispose cleanly on unmount
+  // Load dual-layer portrait textures + optional portrait-cutout occlusion mask
   useEffect(() => {
     let active = true;
     const loader = new THREE.TextureLoader();
@@ -442,13 +593,90 @@ function HeroShaderPlane({
         // Keep obsidian canvas clean if image load fails
       });
 
+    loader
+      .loadAsync("/portrait-cutout.png")
+      .then((maskTex) => {
+        if (!active) {
+          maskTex.dispose();
+          return;
+        }
+        maskTex.minFilter = THREE.LinearFilter;
+        maskTex.magFilter = THREE.LinearFilter;
+        maskTex.wrapS = THREE.ClampToEdgeWrapping;
+        maskTex.wrapT = THREE.ClampToEdgeWrapping;
+        maskTextureRef.current = maskTex;
+
+        const mat = heroMaterialRef.current;
+        if (mat) {
+          mat.uniforms.uMaskTexture.value = maskTex;
+          mat.uniforms.uHasMaskTexture.value = 1.0;
+        }
+      })
+      .catch(() => {
+        // Procedural subject fallback in shader remains active when cutout PNG is absent
+      });
+
     return () => {
       active = false;
       texturesRef.current?.base.dispose();
       texturesRef.current?.reveal.dispose();
       texturesRef.current = null;
+      maskTextureRef.current?.dispose();
+      maskTextureRef.current = null;
     };
   }, []);
+
+  // Build and debounced-regenerate the high-DPI stacked CanvasTexture after fonts load
+  useEffect(() => {
+    let active = true;
+    let resizeTimer: number | null = null;
+
+    const rebuildTextTexture = async () => {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Proceed with computed fallback font stack if fonts.ready rejects
+      }
+      if (!active) return;
+
+      const displayFamily = displayFontProbeRef.current
+        ? getComputedStyle(displayFontProbeRef.current).fontFamily
+        : '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+      const monoFamily = monoFontProbeRef.current
+        ? getComputedStyle(monoFontProbeRef.current).fontFamily
+        : '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
+
+      const nextTex = createTypographyTexture(
+        size.width,
+        size.height,
+        displayFamily,
+        monoFamily
+      );
+
+      const prevTex = textTextureRef.current;
+      textTextureRef.current = nextTex;
+      if (prevTex) {
+        prevTex.dispose();
+      }
+
+      const mat = heroMaterialRef.current;
+      if (mat) {
+        mat.uniforms.uTextTexture.value = nextTex;
+        mat.uniforms.uTextReady.value = 1.0;
+      }
+    };
+
+    resizeTimer = window.setTimeout(() => {
+      void rebuildTextTexture();
+    }, 120);
+
+    return () => {
+      active = false;
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+      }
+    };
+  }, [displayFontProbeRef, monoFontProbeRef, size.height, size.width]);
 
   // Resize offscreen trail FBO proportionally while keeping it fast
   useEffect(() => {
@@ -480,6 +708,31 @@ function HeroShaderPlane({
       texturesReadyRef.current = Math.min(1, texturesReadyRef.current + dt * 4.5);
     }
     heroMaterial.uniforms.uTexturesReady.value = texturesReadyRef.current;
+
+    if (maskTextureRef.current) {
+      heroMaterial.uniforms.uMaskTexture.value = maskTextureRef.current;
+      heroMaterial.uniforms.uHasMaskTexture.value = 1.0;
+    }
+
+    if (textTextureRef.current) {
+      heroMaterial.uniforms.uTextTexture.value = textTextureRef.current;
+      heroMaterial.uniforms.uTextReady.value = 1.0;
+    }
+
+    // Smooth Z-depth parallax mouse target (returns gently to 0.5 center when idle)
+    const targetParallaxX = state.pointerActive ? state.mouseX : 0.5;
+    const targetParallaxY = state.pointerActive ? state.mouseY : 0.5;
+    const parallaxLerp = 1 - Math.exp(-dt * 5.5);
+    state.smoothMouseX = THREE.MathUtils.lerp(
+      state.smoothMouseX,
+      targetParallaxX,
+      parallaxLerp
+    );
+    state.smoothMouseY = THREE.MathUtils.lerp(
+      state.smoothMouseY,
+      targetParallaxY,
+      parallaxLerp
+    );
 
     // Update pointer velocity with high sensitivity to slow & slight movements
     const dx = state.mouseX - state.prevMouseX;
@@ -569,9 +822,20 @@ function HeroShaderPlane({
     state.prevMouseX = state.mouseX;
     state.prevMouseY = state.mouseY;
 
+    const scrollProgress =
+      typeof window !== "undefined"
+        ? THREE.MathUtils.clamp(
+            window.scrollY / Math.max(window.innerHeight, 1),
+            0,
+            1
+          )
+        : 0;
+
     // Update main hero uniforms
     heroMaterial.uniforms.uTrailTex.value = writeRT.texture;
     heroMaterial.uniforms.uResolution.value.set(size.width, size.height);
+    heroMaterial.uniforms.uMouse.value.set(state.smoothMouseX, state.smoothMouseY);
+    heroMaterial.uniforms.uScrollProgress.value = scrollProgress;
     heroMaterial.uniforms.uHoldOrigin.value.set(state.holdX, state.holdY);
     heroMaterial.uniforms.uHoldCharge.value = state.holdCharge;
     heroMaterial.uniforms.uAudioBass.value = telemetryRef.current.audioBass;
@@ -588,11 +852,11 @@ function HeroShaderPlane({
 
 /**
  * Full-viewport (100vw x 100vh) Obsidian & Liquid Chrome Hero Canvas featuring:
- * - Full-bleed dual-layer WebGL portrait with object-fit: cover UV math
- * - Self-healing liquid cursor distortion with 1-second decay and #38BDF8 chromatic wake
- * - Hover X-ray portrait reveal driven by fluid velocity trail
- * - Click-and-hold cyan shockwave ripples
- * - Top-center high-glassmorphism header overlay
+ * - Monumental deep-embedded CanvasTexture editorial typography occluded behind the subject profile
+ * - Full-bleed dual-layer WebGL portrait with object-fit: cover UV math and cutout occlusion
+ * - Self-healing liquid cursor distortion with 2-second decay and #38BDF8 chromatic wake
+ * - Hover X-ray portrait reveal rendered in front of embedded typography
+ * - Click-and-hold cyan shockwave ripples + Lenis/cursor Z-depth parallax
  */
 export function HeroCanvas(): ReactNode {
   const { telemetryRef } = useSystem();
@@ -603,6 +867,8 @@ export function HeroCanvas(): ReactNode {
   );
 
   const heroRef = useRef<HTMLElement>(null);
+  const displayFontProbeRef = useRef<HTMLHeadingElement>(null);
+  const monoFontProbeRef = useRef<HTMLSpanElement>(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   const interactionRef = useRef<InteractionState>({
@@ -610,6 +876,8 @@ export function HeroCanvas(): ReactNode {
     mouseY: 0.5,
     prevMouseX: 0.5,
     prevMouseY: 0.5,
+    smoothMouseX: 0.5,
+    smoothMouseY: 0.5,
     velX: 0,
     velY: 0,
     lastMoveTime: 0,
@@ -795,14 +1063,54 @@ export function HeroCanvas(): ReactNode {
       className="relative h-screen w-screen max-w-full overflow-hidden bg-[var(--bg-obsidian)] text-[var(--text-ice)] select-none"
       style={{ touchAction: "pan-y" }}
     >
-      {/* Full-Screen WebGL Dual-Layer Portrait Canvas or Static Reduced-Motion Fallback */}
+      {/* Visually hidden semantic heading & font probes for WebGL CanvasTexture */}
+      <h1 ref={displayFontProbeRef} className="sr-only font-display font-bold">
+        Himanshu Tanwar — AI Engineer
+      </h1>
+      <span
+        ref={monoFontProbeRef}
+        aria-hidden="true"
+        className="sr-only font-mono font-medium"
+      >
+        AI ENGINEER
+      </span>
+
+      {/* CV_MODE Detection Anchor over left-side typography region */}
+      <div
+        aria-hidden="true"
+        data-cv-label="IDENTITY_HEADER"
+        data-cv-conf="0.98"
+        className="pointer-events-none absolute top-[22%] left-[1.2vw] z-10 h-[36vh] w-[46vw] max-w-2xl"
+      />
+
+      {/* Full-Screen WebGL Dual-Layer Portrait Canvas or Static Reduced-Motion Layered Fallback */}
       {prefersReducedMotion ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/images/portrait-base.webp"
-          alt="Portrait of Himanshu Tanwar"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[50%_42%]"
-        />
+        <div className="pointer-events-none absolute inset-0 z-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/portrait-base.webp"
+            alt="Portrait of Himanshu Tanwar"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_42%]"
+          />
+          <div className="absolute top-[24vh] left-[1.2vw] flex flex-col items-start">
+            <span className="mb-2 font-mono text-xs tracking-[0.28em] text-[#0B1220]/80 uppercase">
+              AI ENGINEER
+            </span>
+            <p className="font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] text-[#0B1220]/82 md:text-[10.4vw]">
+              HIMANSHU
+            </p>
+            <p className="ml-[1.4vw] font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] text-[#0B1220]/82 md:text-[10.4vw]">
+              TANWAR
+            </p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/portrait-cutout.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_42%]"
+          />
+        </div>
       ) : (
         <div className="pointer-events-none absolute inset-0 z-0">
           <Canvas
@@ -820,26 +1128,12 @@ export function HeroCanvas(): ReactNode {
             <HeroShaderPlane
               interactionRef={interactionRef}
               telemetryRef={telemetryRef}
+              displayFontProbeRef={displayFontProbeRef}
+              monoFontProbeRef={monoFontProbeRef}
             />
           </Canvas>
         </div>
       )}
-
-      {/* Left-Side Clear Glassmorphism Identity Overlay */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-start px-5 pt-[10.5vh] pb-[5vh] sm:px-[4vw] sm:pt-[6vh] sm:pb-[8vh]">
-        {/* Top-Left Identity Card */}
-        <header
-          className="pointer-events-none w-fit max-w-full rounded-2xl px-6 py-4 text-left sm:rounded-3xl sm:px-7 sm:py-5"
-          style={CLEAR_GLASS_STYLE}
-        >
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#0B0C10] sm:text-3xl md:text-[2.15rem] md:leading-tight">
-            Himanshu Tanwar
-          </h1>
-          <p className="mt-1 font-sans text-xs font-semibold tracking-[0.22em] text-[#0F172A] uppercase sm:text-sm">
-            AI Engineer
-          </p>
-        </header>
-      </div>
     </section>
   );
 }
