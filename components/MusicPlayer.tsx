@@ -110,7 +110,8 @@ export function MusicPlayer({
   initialTracks?: readonly PlaylistTrack[];
 }): ReactNode {
   const pathname = usePathname();
-  const { telemetryRef, registerAudioControls, syncAudioState } = useSystem();
+  const { recruiterMode, telemetryRef, registerAudioControls, syncAudioState } =
+    useSystem();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -137,7 +138,7 @@ export function MusicPlayer({
   const audioGraphRef = useRef<AudioGraphNodes | null>(null);
   const smoothedEqRef = useRef([0.28, 0.28, 0.28, 0.28]);
 
-  const isObsidianMode = pathname !== "/" || isScrolled;
+  const isObsidianMode = recruiterMode || pathname !== "/" || isScrolled;
   const activeTrack = tracks[currentIndex] ?? tracks[0];
   const progressRatio =
     duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
@@ -584,7 +585,7 @@ export function MusicPlayer({
         /* Collapsed Sleek Capsule Pill */
         <div
           data-cursor={isPlaying ? "PAUSE" : "PLAY"}
-          className={`flex items-center gap-2 rounded-full py-1.5 pr-2 pl-3.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] ${primaryTextClass}`}
+          className={`mobile-light-blur flex items-center gap-2 rounded-full py-1.5 pr-2 pl-3.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02] ${primaryTextClass}`}
           style={glassStyle}
         >
           <button
@@ -655,7 +656,7 @@ export function MusicPlayer({
         /* Expanded Liquid Chrome Mini-Deck */
         <section
           aria-label="Audio Player Deck"
-          className={`w-[280px] origin-bottom-right rounded-2xl p-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[300px] sm:p-5 ${primaryTextClass}`}
+          className={`mobile-light-blur w-[280px] origin-bottom-right rounded-2xl p-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[300px] sm:p-5 ${primaryTextClass}`}
           style={glassStyle}
         >
           {/* Deck Header */}

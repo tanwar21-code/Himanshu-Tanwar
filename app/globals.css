@@ -101,6 +101,13 @@ samp {
   animation: palette-fade-in 180ms ease-out forwards;
 }
 
+@media (max-width: 767px) {
+  .mobile-light-blur {
+    backdrop-filter: blur(10px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

@@ -27,13 +27,18 @@ const NAV_ITEMS = [
 export function Navbar(): ReactNode {
   const pathname = usePathname();
   const { navigateWithWave } = useLiquidTransition();
-  const { openCommandPalette } = useSystem();
+  const {
+    openCommandPalette,
+    recruiterMode,
+    setRecruiterMode,
+    toggleRecruiterMode,
+  } = useSystem();
   const [isScrolled, setIsScrolled] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const lenis = useLenis();
 
-  const isObsidianMode = pathname !== "/" || isScrolled;
+  const isObsidianMode = recruiterMode || pathname !== "/" || isScrolled;
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -62,6 +67,9 @@ export function Navbar(): ReactNode {
 
     if (href === "/") {
       e.preventDefault();
+      if (recruiterMode) {
+        setRecruiterMode(false);
+      }
       if (pathname === "/") {
         if (lenis && !prefersReducedMotion) {
           lenis.scrollTo(0, { duration: 1.1 });
@@ -80,8 +88,17 @@ export function Navbar(): ReactNode {
     if (href.startsWith("/#")) {
       const hash = href.slice(1);
       if (pathname === "/") {
-        const target = document.querySelector(hash);
         e.preventDefault();
+        if (recruiterMode) {
+          setRecruiterMode(false);
+          window.setTimeout(() => {
+            document.querySelector(hash)?.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+            });
+          }, 80);
+          return;
+        }
+        const target = document.querySelector(hash);
         if (target) {
           if (lenis && !prefersReducedMotion) {
             lenis.scrollTo(target as HTMLElement, { duration: 1.1 });
@@ -117,7 +134,7 @@ export function Navbar(): ReactNode {
         {/* Dark-Glass Morphing Backdrop (visible past 80vh or on Obsidian subpages) */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`mobile-light-blur pointer-events-none absolute inset-0 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isObsidianMode ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
           }`}
           style={{
@@ -164,7 +181,7 @@ export function Navbar(): ReactNode {
         {/* Navigation Pill (clear sky glass over Hero -> seamlessly merges into dark bar) */}
         <nav
           aria-label="Primary navigation"
-          className={`pointer-events-auto relative z-10 flex items-center gap-3 rounded-full px-3.5 py-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-6 sm:px-6 sm:py-2.5 ${
+          className={`mobile-light-blur pointer-events-auto relative z-10 flex items-center gap-2.5 rounded-full px-3 py-1.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-5 sm:px-6 sm:py-2.5 ${
             isObsidianMode ? "border-transparent bg-transparent shadow-none" : ""
           }`}
           style={
@@ -180,7 +197,51 @@ export function Navbar(): ReactNode {
                 }
           }
         >
-          <ul className="flex items-center gap-3 sm:gap-6">
+          <button
+            type="button"
+            onClick={() => {
+              playClickSound();
+              if (pathname !== "/") {
+                setRecruiterMode(!recruiterMode);
+                navigateWithWave("/");
+              } else {
+                toggleRecruiterMode();
+              }
+            }}
+            onMouseEnter={() => playHoverSound()}
+            data-cursor="TOGGLE"
+            aria-pressed={recruiterMode}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.14em] whitespace-nowrap uppercase transition-all duration-300 sm:text-[11px] ${
+              recruiterMode
+                ? "border-[#38BDF8] bg-[#38BDF8] font-bold text-[#0B0C10] shadow-[0_0_18px_rgba(56,189,248,0.35)]"
+                : `border-[#38BDF8]/65 bg-[#38BDF8]/12 font-medium shadow-[0_0_14px_rgba(56,189,248,0.24)] hover:border-[#38BDF8] hover:bg-[#38BDF8]/20 ${
+                    isObsidianMode ? "text-[#F4F6FA]" : "text-[#0B0C10]"
+                  }`
+            }`}
+          >
+            {!recruiterMode && (
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+              </span>
+            )}
+            <span>{recruiterMode ? "[ STUDIO VIEW ]" : "[ RECRUITER ]"}</span>
+          </button>
+
+          <span
+            aria-hidden="true"
+            className={`h-3.5 w-px transition-colors duration-300 ${
+              recruiterMode ? "hidden sm:inline-block" : "inline-block"
+            } ${
+              isObsidianMode ? "bg-[var(--border-chrome)]" : "bg-[#0B0C10]/20"
+            }`}
+          />
+
+          <ul
+            className={`items-center gap-3 sm:gap-6 ${
+              recruiterMode ? "hidden sm:flex" : "flex"
+            }`}
+          >
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>
                 <Magnetic strength={0.28}>
@@ -210,7 +271,7 @@ export function Navbar(): ReactNode {
 
           <span
             aria-hidden="true"
-            className={`h-3.5 w-px transition-colors duration-300 ${
+            className={`hidden h-3.5 w-px transition-colors duration-300 sm:inline-block ${
               isObsidianMode ? "bg-[var(--border-chrome)]" : "bg-[#0B0C10]/20"
             }`}
           />
@@ -225,7 +286,7 @@ export function Navbar(): ReactNode {
               onMouseEnter={() => playHoverSound()}
               data-cursor="OPEN"
               aria-label="Open command palette (Cmd+K or Ctrl+K)"
-              className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-wider whitespace-nowrap transition-all duration-300 ${
+              className={`hidden items-center rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-wider whitespace-nowrap transition-all duration-300 sm:inline-flex ${
                 isObsidianMode
                   ? "border-[rgba(244,246,250,0.14)] bg-transparent text-[#8E95A5] hover:border-[#38BDF8]/50 hover:text-[#F4F6FA]"
                   : "border-[#0B0C10]/20 bg-white/10 text-[#0B0C10] hover:border-[#0B0C10]/45"

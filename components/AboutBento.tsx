@@ -240,34 +240,8 @@ export function AboutBento(): ReactNode {
 
         {/* Right Scrollable Column (60%) */}
         <div className="flex flex-col space-y-20 lg:col-span-7">
-          {/* Block A — Engineering Statement (Open Editorial Typography) */}
-          <div>
-            <p className="font-display text-xl leading-relaxed font-medium tracking-tight text-[#A1A8B8] md:text-2xl">
-              I architect{" "}
-              <span className="font-semibold text-[#F4F6FA]">
-                end-to-end AI systems
-              </span>
-              —from sub-pixel planetary computer vision engines (
-              <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
-                VYOM
-              </span>{" "}
-              for ISRO / SIH 2026) and semantic LLM routing proxies (
-              <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
-                SPARC
-              </span>
-              ) to low-latency C++ TensorRT INT8 inference pipelines (
-              <span className="font-semibold text-[#F4F6FA] underline decoration-[#38BDF8]/75 decoration-[1.5px] underline-offset-4">
-                OPTIC
-              </span>
-              )—paired with tactile, fluid web interfaces.
-            </p>
-          </div>
-
           {/* Block B — Interactive Domain-Filtered Tech Index */}
-          <div
-            className="flex flex-col gap-7 border-t pt-14"
-            style={{ borderColor: audioHairlineBorder }}
-          >
+          <div className="flex flex-col gap-7">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <span className="font-mono text-xs tracking-[0.22em] text-[#8E95A5] uppercase">
                 TECH INDEX

@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -32,10 +33,14 @@ type AudioStateSnapshot = {
 };
 
 type SystemContextValue = {
+  isHydrated: boolean;
   commandPaletteOpen: boolean;
   openCommandPalette: () => void;
   closeCommandPalette: () => void;
   toggleCommandPalette: () => void;
+  recruiterMode: boolean;
+  setRecruiterMode: (enabled: boolean) => void;
+  toggleRecruiterMode: () => void;
   telemetryRef: MutableRefObject<SystemTelemetry>;
   isPlaying: boolean;
   currentTrackIndex: number;
@@ -60,11 +65,13 @@ export function useSystem(): SystemContextValue {
 }
 
 /**
- * Global System Context managing Command Palette state, shared MusicPlayer
- * controls/state, and high-frequency mutable telemetry refs.
+ * Global System Context managing Recruiter Mode, Command Palette state,
+ * shared MusicPlayer controls/state, and high-frequency mutable telemetry refs.
  */
 export function SystemProvider({ children }: { children: ReactNode }): ReactNode {
+  const [isHydrated, setIsHydrated] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [recruiterMode, setRecruiterModeState] = useState(false);
   const [audioState, setAudioState] = useState<AudioStateSnapshot>({
     isPlaying: false,
     currentTrackIndex: 0,
@@ -79,6 +86,45 @@ export function SystemProvider({ children }: { children: ReactNode }): ReactNode
     audioBass: 0,
     audioEnergy: 0,
   });
+
+  // Resolve initial Recruiter Mode safely on client mount:
+  // 1. Explicit URL override (?mode=recruiter | ?mode=studio)
+  // 2. Mobile viewport default (max-width: 767px -> Recruiter Mode)
+  // 3. Desktop/tablet default (Studio Mode)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = params.get("mode");
+      let initialRecruiter = false;
+      if (urlMode === "recruiter") {
+        initialRecruiter = true;
+      } else if (urlMode === "studio") {
+        initialRecruiter = false;
+      } else {
+        initialRecruiter = window.matchMedia("(max-width: 767px)").matches;
+      }
+      setRecruiterModeState(initialRecruiter);
+      setIsHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const setRecruiterMode = useCallback((enabled: boolean) => {
+    setRecruiterModeState(enabled);
+    if (enabled && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  const toggleRecruiterMode = useCallback(() => {
+    setRecruiterModeState((prev) => {
+      const next = !prev;
+      if (next && typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return next;
+    });
+  }, []);
 
   const openCommandPalette = useCallback(() => {
     setCommandPaletteOpen(true);
@@ -136,10 +182,14 @@ export function SystemProvider({ children }: { children: ReactNode }): ReactNode
   return (
     <SystemContext.Provider
       value={{
+        isHydrated,
         commandPaletteOpen,
         openCommandPalette,
         closeCommandPalette,
         toggleCommandPalette,
+        recruiterMode,
+        setRecruiterMode,
+        toggleRecruiterMode,
         telemetryRef,
         isPlaying: audioState.isPlaying,
         currentTrackIndex: audioState.currentTrackIndex,

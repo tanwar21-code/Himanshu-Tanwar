@@ -98,6 +98,9 @@ export function CommandPalette(): ReactNode {
     commandPaletteOpen,
     closeCommandPalette,
     toggleCommandPalette,
+    recruiterMode,
+    setRecruiterMode,
+    toggleRecruiterMode,
     isPlaying,
     currentTrackIndex,
     currentTrack,
@@ -531,6 +534,15 @@ export function CommandPalette(): ReactNode {
 
     const systemActions: PaletteAction[] = [
       {
+        id: "system-recruiter",
+        group: "SYSTEM & AUDIO",
+        label: "Toggle Recruiter Mode",
+        hint: recruiterMode ? "Switch to Studio View" : "Executive Resume View",
+        badge: recruiterMode ? "ACTIVE" : "OFF",
+        keywords: "recruiter resume executive mode studio cv view",
+        icon: <Compass className="h-3.5 w-3.5" />,
+      },
+      {
         id: "audio-toggle",
         group: "SYSTEM & AUDIO",
         label: isPlaying ? "Pause Music" : "Play Music",
@@ -635,14 +647,36 @@ export function CommandPalette(): ReactNode {
     currentTrackIndex,
     isPlaying,
     playlist,
+    recruiterMode,
   ]);
 
   const executeAction = useCallback(
     async (actionId: string) => {
-      if (actionId === "nav-hero") return scrollToSection("#hero");
-      if (actionId === "nav-work") return scrollToSection("#work");
-      if (actionId === "nav-about") return scrollToSection("#about");
-      if (actionId === "nav-contact") return scrollToSection("#contact");
+      if (actionId === "system-recruiter") {
+        if (pathname !== "/") {
+          setRecruiterMode(true);
+          return navigateRoute("/");
+        }
+        toggleRecruiterMode();
+        closeCommandPalette();
+        return;
+      }
+      if (actionId === "nav-hero") {
+        setRecruiterMode(false);
+        return scrollToSection("#hero");
+      }
+      if (actionId === "nav-work") {
+        setRecruiterMode(false);
+        return scrollToSection("#work");
+      }
+      if (actionId === "nav-about") {
+        setRecruiterMode(false);
+        return scrollToSection("#about");
+      }
+      if (actionId === "nav-contact") {
+        setRecruiterMode(false);
+        return scrollToSection("#contact");
+      }
       if (actionId === "nav-explore") return navigateRoute("/explore");
 
       if (actionId.startsWith("case-")) {
@@ -701,10 +735,13 @@ export function CommandPalette(): ReactNode {
       handleResume,
       navigateRoute,
       nextTrack,
+      pathname,
       prevTrack,
       scrollToSection,
       selectTrack,
+      setRecruiterMode,
       togglePlay,
+      toggleRecruiterMode,
     ]
   );
 

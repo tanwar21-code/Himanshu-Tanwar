@@ -1,11 +1,12 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSystem } from "@/context/SystemContext";
 
 const DESKTOP_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-type CursorBadge = "VIEW" | "OPEN" | "COPY" | "X-RAY" | "PLAY" | "PAUSE";
+type CursorBadge = "VIEW" | "OPEN" | "COPY" | "X-RAY" | "PLAY" | "PAUSE" | "TOGGLE";
 const ALLOWED_BADGES = new Set<string>([
   "VIEW",
   "OPEN",
@@ -13,6 +14,7 @@ const ALLOWED_BADGES = new Set<string>([
   "X-RAY",
   "PLAY",
   "PAUSE",
+  "TOGGLE",
 ]);
 
 function subscribeMedia(query: string) {
@@ -42,6 +44,7 @@ function getServerFalseSnapshot(): boolean {
  * - Morphs into a sleek labeled pill for data-cursor="VIEW" | "OPEN" | "COPY" | "X-RAY"
  */
 export function MercuryCursor(): ReactNode {
+  const { recruiterMode } = useSystem();
   const isDesktopPointer = useSyncExternalStore(
     subscribeMedia(DESKTOP_POINTER_QUERY),
     getDesktopSnapshot,
@@ -53,6 +56,8 @@ export function MercuryCursor(): ReactNode {
     getReducedMotionSnapshot,
     getServerFalseSnapshot
   );
+
+  const cursorActive = isDesktopPointer && !prefersReducedMotion && !recruiterMode;
 
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -71,17 +76,17 @@ export function MercuryCursor(): ReactNode {
   const [isInteractive, setIsInteractive] = useState(false);
   const [badge, setBadge] = useState<CursorBadge | null>(null);
 
-  // Hide native cursor only when MercuryCursor is active on desktop pointer devices
+  // Hide native cursor only when MercuryCursor is active on desktop Studio views
   useEffect(() => {
-    if (!isDesktopPointer) return;
+    if (!cursorActive) return;
     document.documentElement.classList.add("mercury-cursor-active");
     return () => {
       document.documentElement.classList.remove("mercury-cursor-active");
     };
-  }, [isDesktopPointer]);
+  }, [cursorActive]);
 
   useEffect(() => {
-    if (!isDesktopPointer) return;
+    if (!cursorActive) return;
 
     let rafId = 0;
 
@@ -168,9 +173,9 @@ export function MercuryCursor(): ReactNode {
       window.removeEventListener("pointerup", handlePointerUp);
       document.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [isDesktopPointer, prefersReducedMotion]);
+  }, [cursorActive, prefersReducedMotion]);
 
-  if (!isDesktopPointer) {
+  if (!cursorActive) {
     return null;
   }
 
