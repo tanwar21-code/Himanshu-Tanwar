@@ -12,6 +12,7 @@ import {
 } from "react";
 import { CipherText } from "@/components/CipherText";
 import { Magnetic } from "@/components/Magnetic";
+import { useSystem } from "@/context/SystemContext";
 import { playClickSound, playHoverSound } from "@/lib/sound";
 
 const EMAIL = "hitanwar@hotmail.com";
@@ -57,6 +58,7 @@ export function LiquidFooter(): ReactNode {
     getServerFalseSnapshot
   );
 
+  const { telemetryRef } = useSystem();
   const lenis = useLenis();
   const footerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,6 +76,7 @@ export function LiquidFooter(): ReactNode {
     lastMoveX: 0.5,
     lastMoveY: 0.5,
     energy: 0,
+    ambientBassEnergy: 0,
     lastMoveTime: 0,
     lastRippleTime: 0,
     isHoveringCta: false,
@@ -105,6 +108,7 @@ export function LiquidFooter(): ReactNode {
 
     const canvas = canvasRef.current;
     const container = footerRef.current;
+    const telemetry = telemetryRef.current;
     if (!canvas || !container) return;
 
     const ctx = canvas.getContext("2d");
@@ -151,21 +155,41 @@ export function LiquidFooter(): ReactNode {
         );
       }
 
+      // Bass-reactive radial blob energy settling over ~2.0 seconds when paused
+      const audioBass = telemetry.audioBass;
+      if (audioBass > 0.002) {
+        state.ambientBassEnergy = Math.max(
+          state.ambientBassEnergy,
+          Math.min(1, audioBass * 0.72)
+        );
+      } else {
+        state.ambientBassEnergy = Math.max(
+          0,
+          state.ambientBassEnergy * Math.exp(-dt * 1.75) - dt * 0.012
+        );
+      }
+
       ctx.clearRect(0, 0, width, height);
 
-      // Fluid cyan/obsidian radial glow blob
-      if (state.energy > 0.002) {
+      // Fluid cyan/obsidian radial glow blob modulated by cursor + bass energy
+      const combinedEnergy = Math.max(state.energy, state.ambientBassEnergy);
+      if (combinedEnergy > 0.002) {
         const cx = state.blobX * width;
         const cy = state.blobY * height;
-        const radius = Math.max(width, height) * (0.28 + state.energy * 0.16);
+        const bassScale = 1 + audioBass * 0.12;
+        const radius =
+          Math.max(width, height) *
+          (0.28 + combinedEnergy * 0.16) *
+          bassScale;
+        const alphaBoost = 1 + audioBass * 0.55;
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
         grad.addColorStop(
           0,
-          `rgba(56, 189, 248, ${(0.18 * state.energy).toFixed(4)})`
+          `rgba(56, 189, 248, ${(0.18 * combinedEnergy * alphaBoost).toFixed(4)})`
         );
         grad.addColorStop(
           0.45,
-          `rgba(56, 189, 248, ${(0.07 * state.energy).toFixed(4)})`
+          `rgba(56, 189, 248, ${(0.07 * combinedEnergy * alphaBoost).toFixed(4)})`
         );
         grad.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = grad;
@@ -174,11 +198,13 @@ export function LiquidFooter(): ReactNode {
 
       // Advance & draw self-healing concentric ripples (2.0s lifespan)
       const nextRipples: Ripple[] = [];
+      let maxRippleRemaining = 0;
       for (let i = 0; i < state.ripples.length; i++) {
         const r = state.ripples[i];
         r.age += dt / 2.0;
         if (r.age < 1) {
           nextRipples.push(r);
+          maxRippleRemaining = Math.max(maxRippleRemaining, 1 - r.age);
           const eased = 1 - Math.pow(1 - r.age, 2.4);
           const currentRadius = 18 + eased * r.maxRadius;
           const alpha = Math.pow(1 - r.age, 1.8) * 0.34 * r.strength;
@@ -191,6 +217,10 @@ export function LiquidFooter(): ReactNode {
         }
       }
       state.ripples = nextRipples;
+      telemetry.footerDecay = Math.max(
+        0,
+        Math.min(1, Math.max(state.energy, maxRippleRemaining))
+      );
 
       rafId = requestAnimationFrame(tick);
     };
@@ -200,8 +230,9 @@ export function LiquidFooter(): ReactNode {
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      telemetry.footerDecay = 0;
     };
-  }, [isFooterVisible, prefersReducedMotion]);
+  }, [isFooterVisible, prefersReducedMotion, telemetryRef]);
 
   useEffect(() => {
     return () => {

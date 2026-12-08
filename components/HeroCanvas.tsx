@@ -3,6 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   type CSSProperties,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
@@ -11,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import * as THREE from "three";
+import { type SystemTelemetry, useSystem } from "@/context/SystemContext";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MAX_SHOCKWAVES = 3;
@@ -163,6 +165,8 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uBgObsidian;
   uniform vec3 uAccentCyan;
   uniform float uTexturesReady;
+  uniform float uAudioBass;
+  uniform float uAudioEnergy;
 
   vec2 getCoverUv(vec2 uv, vec2 viewSize, vec2 imgSize) {
     float viewAspect = viewSize.x / max(viewSize.y, 1.0);
@@ -233,13 +237,23 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
     float maskEdge = trailEdge * smoothstep(0.02, 0.36, trailC.r);
 
     // Proportional UV distortion + cyan chromatic wake along the wider liquid glass edge
+    float audioWakeBoost = 1.0 + uAudioBass * 0.65;
     vec2 edgeDisp = (trailGrad * -0.095 + trailVel * 0.032) * maskEdge;
-    vec2 totalDisp = edgeDisp + shockDisp + holdDisp;
+
+    // Ultra-subtle radial perimeter shimmer driven by bass (keeps center face completely sharp)
+    vec2 centerDelta = vUv - 0.5;
+    float centerDist = length(centerDelta);
+    vec2 perimeterDir = centerDist > 1e-4 ? centerDelta / centerDist : vec2(0.0);
+    float perimeterMask = smoothstep(0.34, 0.72, centerDist);
+    float shimmerField = max(perimeterMask, clamp(maskEdge + shockCyan, 0.0, 1.0));
+    vec2 audioShimmerDisp = perimeterDir * (uAudioBass * 0.004) * shimmerField;
+
+    vec2 totalDisp = edgeDisp * (1.0 + uAudioBass * 0.35) + shockDisp + holdDisp + audioShimmerDisp;
 
     // Chromatic Wake: blue/cyan shifts further than red/green
     vec2 uvR = clamp(coverUv + totalDisp * 0.80, 0.0, 1.0);
     vec2 uvG = clamp(coverUv + totalDisp * 1.00, 0.0, 1.0);
-    vec2 uvB = clamp(coverUv + totalDisp * 1.65, 0.0, 1.0);
+    vec2 uvB = clamp(coverUv + totalDisp * (1.65 + uAudioBass * 0.35), 0.0, 1.0);
 
     vec3 baseColor = vec3(
       texture2D(uTextureBase, uvR).r,
@@ -254,7 +268,8 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
     );
 
     vec3 portraitColor = mix(baseColor, revealColor, liquidMask);
-    portraitColor += uAccentCyan * (maskEdge * 0.22 + shockCyan * 0.48 + holdRing * 0.38);
+    float perimeterGlow = perimeterMask * (uAudioBass * 0.055 + uAudioEnergy * 0.02);
+    portraitColor += uAccentCyan * ((maskEdge * 0.22 + shockCyan * 0.48) * audioWakeBoost + holdRing * 0.38 + perimeterGlow);
 
     vec3 color = mix(uBgObsidian, portraitColor, uTexturesReady);
 
@@ -265,8 +280,10 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
 
 function HeroShaderPlane({
   interactionRef,
+  telemetryRef,
 }: {
   interactionRef: React.RefObject<InteractionState>;
+  telemetryRef: MutableRefObject<SystemTelemetry>;
 }): ReactNode {
   const { size, viewport, gl } = useThree();
 
@@ -280,6 +297,7 @@ function HeroShaderPlane({
     height: number;
   } | null>(null);
   const texturesReadyRef = useRef(0);
+  const heroDecayTimerRef = useRef(0);
 
   // Create and manage WebGL resources (FBO, fallback texture, ShaderMaterial)
   useEffect(() => {
@@ -359,6 +377,8 @@ function HeroShaderPlane({
         uBgObsidian: { value: new THREE.Color("#0B0C10") },
         uAccentCyan: { value: new THREE.Color("#38BDF8") },
         uTexturesReady: { value: 0 },
+        uAudioBass: { value: 0 },
+        uAudioEnergy: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -497,6 +517,7 @@ function HeroShaderPlane({
     // Advance active shockwaves over 1 second
     const shockUniforms = heroMaterial.uniforms.uShockwaves
       .value as THREE.Vector4[];
+    let hasActiveShockwave = false;
     for (let i = 0; i < MAX_SHOCKWAVES; i++) {
       const sw = state.shockwaves[i];
       if (sw.active) {
@@ -505,10 +526,20 @@ function HeroShaderPlane({
           sw.active = false;
           sw.age = 1.0;
           sw.strength = 0;
+        } else {
+          hasActiveShockwave = true;
         }
       }
       shockUniforms[i].set(sw.x, sw.y, sw.age, sw.strength);
     }
+
+    // Track 2.0-second self-healing timer in shared telemetryRef (0.0 -> 1.0)
+    if (isMoving || state.isHolding || hasActiveShockwave) {
+      heroDecayTimerRef.current = 1.0;
+    } else {
+      heroDecayTimerRef.current = Math.max(0, heroDecayTimerRef.current - dt / 2.0);
+    }
+    telemetryRef.current.heroDecay = heroDecayTimerRef.current;
 
     // Step offscreen fluid trail ping-pong pass
     const readRT = trailFbo.targets[trailFbo.readIndex];
@@ -543,6 +574,8 @@ function HeroShaderPlane({
     heroMaterial.uniforms.uResolution.value.set(size.width, size.height);
     heroMaterial.uniforms.uHoldOrigin.value.set(state.holdX, state.holdY);
     heroMaterial.uniforms.uHoldCharge.value = state.holdCharge;
+    heroMaterial.uniforms.uAudioBass.value = telemetryRef.current.audioBass;
+    heroMaterial.uniforms.uAudioEnergy.value = telemetryRef.current.audioEnergy;
   });
 
   return (
@@ -562,6 +595,7 @@ function HeroShaderPlane({
  * - Top-center high-glassmorphism header overlay
  */
 export function HeroCanvas(): ReactNode {
+  const { telemetryRef } = useSystem();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -609,6 +643,7 @@ export function HeroCanvas(): ReactNode {
   // Pause R3F frameloop once the user scrolls past the hero section
   useEffect(() => {
     const heroEl = heroRef.current;
+    const telemetry = telemetryRef.current;
     if (!heroEl) return;
 
     const observer = new IntersectionObserver(
@@ -616,14 +651,20 @@ export function HeroCanvas(): ReactNode {
         const entry = entries[0];
         if (entry) {
           setIsHeroVisible(entry.isIntersecting);
+          if (!entry.isIntersecting) {
+            telemetry.heroDecay = 0;
+          }
         }
       },
       { threshold: 0.01 }
     );
 
     observer.observe(heroEl);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      telemetry.heroDecay = 0;
+    };
+  }, [telemetryRef]);
 
   // Trigger subtle ripples when scrolling on touch/mobile viewports
   useEffect(() => {
@@ -744,6 +785,7 @@ export function HeroCanvas(): ReactNode {
 
   return (
     <section
+      id="hero"
       ref={heroRef}
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
@@ -775,13 +817,16 @@ export function HeroCanvas(): ReactNode {
               powerPreference: "high-performance",
             }}
           >
-            <HeroShaderPlane interactionRef={interactionRef} />
+            <HeroShaderPlane
+              interactionRef={interactionRef}
+              telemetryRef={telemetryRef}
+            />
           </Canvas>
         </div>
       )}
 
-      {/* Left-Side Clear Glassmorphism Overlays */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-between gap-4 px-5 pt-[10.5vh] pb-[5vh] sm:px-[4vw] sm:pt-[6vh] sm:pb-[8vh]">
+      {/* Left-Side Clear Glassmorphism Identity Overlay */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-start justify-start px-5 pt-[10.5vh] pb-[5vh] sm:px-[4vw] sm:pt-[6vh] sm:pb-[8vh]">
         {/* Top-Left Identity Card */}
         <header
           className="pointer-events-none w-fit max-w-full rounded-2xl px-6 py-4 text-left sm:rounded-3xl sm:px-7 sm:py-5"
@@ -794,33 +839,6 @@ export function HeroCanvas(): ReactNode {
             AI Engineer
           </p>
         </header>
-
-        {/* Mid-to-Lower Left Philosophy & Bio Card */}
-        <aside
-          className="pointer-events-none flex w-full max-w-[320px] flex-col gap-3.5 rounded-3xl p-5 text-left sm:max-w-[370px] sm:p-7"
-          style={CLEAR_GLASS_STYLE}
-        >
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="h-[2px] w-6 rounded-full bg-[#38BDF8]"
-            />
-            <span className="font-mono text-[11px] font-medium tracking-[0.22em] text-[#0F172A] uppercase">
-              {"// PHILOSOPHY"}
-            </span>
-          </div>
-
-          <blockquote className="font-display text-lg font-medium leading-snug tracking-tight text-[#0B0C10] sm:text-xl">
-            &ldquo;Building intelligence that feels less like machinery, and
-            more like magic.&rdquo;
-          </blockquote>
-
-          <p className="font-sans text-xs leading-relaxed text-[#334155] sm:text-sm">
-            I engineer AI systems at the intersection of deep learning, fluid
-            interfaces, and human-centered design—turning complex models into
-            seamless, living experiences.
-          </p>
-        </aside>
       </div>
     </section>
   );

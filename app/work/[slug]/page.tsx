@@ -5,6 +5,7 @@ import { CipherText } from "@/components/CipherText";
 import { TransitionLink } from "@/components/LiquidTransition";
 import { Magnetic } from "@/components/Magnetic";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
+import { ProjectSimulator } from "@/components/simulators/ProjectSimulator";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
 
 export function generateStaticParams() {
@@ -123,32 +124,52 @@ export default async function CaseStudyPage({
             ))}
           </div>
 
-          {/* Primary Action: GitHub Link or Active Lab Build Badge */}
-          <div className="pt-2">
-            {project.githubUrl ? (
-              <Magnetic strength={0.25}>
+          {/* Primary Actions: Live Demo, GitHub Link, or Active Lab Build Badge */}
+          {(project.liveUrl || project.githubUrl || isInProgress) && (
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {project.liveUrl && (
                 <a
-                  href={project.githubUrl}
+                  href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="OPEN"
-                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-cyan)]/50 bg-[var(--accent-cyan)]/10 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-cyan-glow)] transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20 hover:text-white"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-cyan)]/55 bg-[var(--accent-cyan)]/12 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-cyan-glow)] transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/22 hover:text-white"
                 >
-                  <CipherText text="View Source on GitHub" />
+                  <span>LIVE DEMO</span>
                   <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
                 </a>
-              </Magnetic>
-            ) : (
-              <div className="inline-flex items-center gap-3 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)] px-5 py-3 font-mono text-xs tracking-[0.15em] text-[var(--text-slate)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
-                Active Lab Build — Repository Publishing Soon
-              </div>
-            )}
-          </div>
+              )}
+
+              {project.githubUrl && (
+                <Magnetic strength={0.25}>
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="OPEN"
+                    className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-cyan)]/50 bg-[var(--accent-cyan)]/10 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-cyan-glow)] transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20 hover:text-white"
+                  >
+                    <CipherText text="View Source on GitHub" />
+                    <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
+                  </a>
+                </Magnetic>
+              )}
+
+              {!project.githubUrl && !project.liveUrl && isInProgress && (
+                <div className="inline-flex items-center gap-3 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)] px-5 py-3 font-mono text-xs tracking-[0.15em] text-[var(--text-slate)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
+                  Active Lab Build — Repository Publishing Soon
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
         {/* Interactive Animated SVG Architecture Diagram */}
         <ProjectDiagram project={project} />
+
+        {/* Modular Client-Side Interactive Simulation Sandbox */}
+        <ProjectSimulator project={project} />
 
         {/* Core Challenge & System Architecture Cards */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -176,6 +197,65 @@ export default async function CaseStudyPage({
             </p>
           </article>
         </section>
+
+        {/* Optional 6-Step Interactive Learning Flow (SAKSHAM) */}
+        {project.learningFlow && project.learningFlow.length > 0 && (
+          <section className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+                03 // Hazard Learning Progression
+              </span>
+              <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
+                Learn. Practice. Measure. Respond.
+              </span>
+            </div>
+
+            <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              {project.learningFlow.map((step, idx) => (
+                <li
+                  key={step}
+                  className="flex flex-col justify-between gap-2 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/70 p-4"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)]">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-display text-sm font-semibold text-[var(--text-ice)]">
+                    {step}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* Optional Feature Breakdown Groups (SANCTUARY / SAKSHAM) */}
+        {project.featureGroups && project.featureGroups.length > 0 && (
+          <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {project.featureGroups.map((group) => (
+              <article
+                key={group.heading}
+                className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8"
+              >
+                <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+                  {group.heading}
+                </span>
+
+                <ul className="flex flex-col divide-y divide-[var(--border-chrome)]">
+                  {group.items.map((item) => (
+                    <li key={item.title} className="py-3.5 first:pt-0 last:pb-0">
+                      <h3 className="font-display text-base font-semibold text-[var(--text-ice)]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 font-sans text-sm leading-relaxed text-[var(--text-slate)]">
+                        {item.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </section>
+        )}
 
         {/* Optional Hardware Benchmark Matrix (OPTIC) */}
         {project.benchmarks && project.benchmarks.length > 0 && (

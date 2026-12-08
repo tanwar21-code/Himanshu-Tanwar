@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { CipherText } from "@/components/CipherText";
 import { useLiquidTransition } from "@/components/LiquidTransition";
 import { Magnetic } from "@/components/Magnetic";
+import { useSystem } from "@/context/SystemContext";
 import { playClickSound, playHoverSound, setSoundEnabled } from "@/lib/sound";
 
 const NAV_ITEMS = [
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
 export function Navbar(): ReactNode {
   const pathname = usePathname();
   const { navigateWithWave } = useLiquidTransition();
+  const { openCommandPalette } = useSystem();
   const [isScrolled, setIsScrolled] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
@@ -212,6 +214,26 @@ export function Navbar(): ReactNode {
               isObsidianMode ? "bg-[var(--border-chrome)]" : "bg-[#0B0C10]/20"
             }`}
           />
+
+          <Magnetic strength={0.25}>
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound();
+                openCommandPalette();
+              }}
+              onMouseEnter={() => playHoverSound()}
+              data-cursor="OPEN"
+              aria-label="Open command palette (Cmd+K or Ctrl+K)"
+              className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-wider whitespace-nowrap transition-all duration-300 ${
+                isObsidianMode
+                  ? "border-[rgba(244,246,250,0.14)] bg-transparent text-[#8E95A5] hover:border-[#38BDF8]/50 hover:text-[#F4F6FA]"
+                  : "border-[#0B0C10]/20 bg-white/10 text-[#0B0C10] hover:border-[#0B0C10]/45"
+              }`}
+            >
+              <span>⌘K</span>
+            </button>
+          </Magnetic>
 
           <Magnetic strength={0.3}>
             <button

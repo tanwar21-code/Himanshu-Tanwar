@@ -60,13 +60,57 @@ samp {
   }
 }
 
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes capsule-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-eq-bar {
+  animation: eq-bar 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.animate-capsule-marquee {
+  animation: capsule-marquee 10s linear infinite;
+}
+
+@keyframes palette-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-palette-fade {
+  animation: palette-fade-in 180ms ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
   .animate-ping,
-  .animate-pulse {
+  .animate-pulse,
+  .animate-eq-bar,
+  .animate-capsule-marquee,
+  .animate-palette-fade {
     animation: none !important;
   }
 }

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { CommandPalette } from "@/components/CommandPalette";
 import { FilmGrainOverlay } from "@/components/FilmGrainOverlay";
 import { LenisProvider } from "@/components/LenisProvider";
 import { LiquidTransitionProvider } from "@/components/LiquidTransition";
 import { MercuryCursor } from "@/components/MercuryCursor";
+import { MusicPlayer } from "@/components/MusicPlayer";
 import { Navbar } from "@/components/Navbar";
+import { SystemProvider } from "@/context/SystemContext";
 import "./globals.css";
 
 const spaceGrotesk = localFont({
@@ -86,14 +89,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--bg-obsidian)] text-[var(--text-ice)] font-sans selection:bg-[var(--accent-cyan-glow)] selection:text-[var(--text-ice)]">
-        <LenisProvider>
-          <LiquidTransitionProvider>
-            <FilmGrainOverlay />
-            <MercuryCursor />
-            <Navbar />
-            {children}
-          </LiquidTransitionProvider>
-        </LenisProvider>
+        <SystemProvider>
+          <LenisProvider>
+            <LiquidTransitionProvider>
+              <FilmGrainOverlay />
+              <MercuryCursor />
+              <Navbar />
+              <MusicPlayer />
+              <CommandPalette />
+              {children}
+            </LiquidTransitionProvider>
+          </LenisProvider>
+        </SystemProvider>
       </body>
     </html>
   );

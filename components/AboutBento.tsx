@@ -174,10 +174,14 @@ export function AboutBento(): ReactNode {
     setIsPlaqueHovered(false);
   };
 
+  const audioHairlineBorder =
+    "color-mix(in srgb, rgba(244, 246, 250, 0.08), rgba(56, 189, 248, calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))";
+
   return (
     <section
       id="about"
-      className="relative z-20 w-full border-t border-[rgba(244,246,250,0.08)] bg-[var(--bg-obsidian)] text-[var(--text-ice)]"
+      className="relative z-20 w-full border-t bg-[var(--bg-obsidian)] text-[var(--text-ice)]"
+      style={{ borderColor: audioHairlineBorder }}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-6 py-28 md:px-12 lg:grid-cols-12">
         {/* Left Sticky Column (40%) */}
@@ -199,28 +203,37 @@ export function AboutBento(): ReactNode {
               </h2>
             </div>
 
-            {/* Live Availability Pill */}
-            <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3.5 py-1.5">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_10px_var(--accent-cyan-glow)]" />
-              </span>
-              <span className="font-sans text-xs font-medium text-[#F4F6FA]">
-                Available for AI Engineering &amp; ML Systems roles
-              </span>
-            </div>
+            {/* Live Availability + IST Clock Telemetry Block */}
+            <div className="flex flex-col items-start gap-8">
+              {/* Live Availability Pill */}
+              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3.5 py-1.5">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_10px_var(--accent-cyan-glow)]" />
+                </span>
+                <span className="font-sans text-xs font-medium text-[#F4F6FA]">
+                  Available for AI Engineering &amp; ML Systems roles
+                </span>
+              </div>
 
-            {/* Live IST Clock */}
-            <div className="flex flex-col items-start gap-1.5 border-t border-[rgba(244,246,250,0.08)] pt-6">
-              <span
-                className="font-mono text-4xl font-semibold tracking-tight text-[#F4F6FA] tabular-nums md:text-5xl"
-                style={{ textShadow: "0 0 24px rgba(56, 189, 248, 0.18)" }}
+              {/* Live IST Clock */}
+              <div
+                className="flex flex-col items-start gap-1.5 border-t pt-6"
+                style={{ borderColor: audioHairlineBorder }}
               >
-                {istTime}
-              </span>
-              <span className="font-mono text-[11px] tracking-[0.2em] text-[#8E95A5] uppercase">
-                INDIA · IST (UTC+5:30)
-              </span>
+                <span
+                  className="font-mono text-4xl font-semibold tracking-tight text-[#F4F6FA] tabular-nums md:text-5xl"
+                  style={{
+                    textShadow:
+                      "0 0 calc(24px + var(--audio-bass, 0) * 20px) rgba(56, 189, 248, calc(0.18 + var(--audio-bass, 0) * 0.38))",
+                  }}
+                >
+                  {istTime}
+                </span>
+                <span className="font-mono text-[11px] tracking-[0.2em] text-[#8E95A5] uppercase">
+                  INDIA · IST (UTC+5:30)
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -251,7 +264,10 @@ export function AboutBento(): ReactNode {
           </div>
 
           {/* Block B — Interactive Domain-Filtered Tech Index */}
-          <div className="flex flex-col gap-7 border-t border-[rgba(244,246,250,0.08)] pt-14">
+          <div
+            className="flex flex-col gap-7 border-t pt-14"
+            style={{ borderColor: audioHairlineBorder }}
+          >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <span className="font-mono text-xs tracking-[0.22em] text-[#8E95A5] uppercase">
                 TECH INDEX
@@ -310,7 +326,10 @@ export function AboutBento(): ReactNode {
           </div>
 
           {/* Block C — Standalone Foil-Glass Credential Plaque */}
-          <div className="border-t border-[rgba(244,246,250,0.08)] pt-14">
+          <div
+            className="border-t pt-14"
+            style={{ borderColor: audioHairlineBorder }}
+          >
             <article
               ref={plaqueRef}
               onMouseMove={handlePlaqueMouseMove}
@@ -321,9 +340,10 @@ export function AboutBento(): ReactNode {
                   "radial-gradient(circle at top left, rgba(255, 255, 255, 0.03), transparent 60%), var(--surface-glass)",
                 backdropFilter: "blur(16px)",
                 WebkitBackdropFilter: "blur(16px)",
-                border: "1px solid rgba(244, 246, 250, 0.12)",
+                border:
+                  "1px solid color-mix(in srgb, rgba(244, 246, 250, 0.12), rgba(56, 189, 248, calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))",
                 boxShadow:
-                  "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.4)",
+                  "inset 0 1px 0 rgba(255, 255, 255, calc(0.10 + var(--audio-bass, 0) * 0.14)), 0 16px 40px rgba(0, 0, 0, 0.4)",
               }}
             >
               {/* 1px Specular Border Spotlight */}
@@ -449,7 +469,10 @@ export function AboutBento(): ReactNode {
           </div>
 
           {/* Block D — Connected Chronological Timeline */}
-          <div className="flex flex-col gap-8 border-t border-[rgba(244,246,250,0.08)] pt-14">
+          <div
+            className="flex flex-col gap-8 border-t pt-14"
+            style={{ borderColor: audioHairlineBorder }}
+          >
             <span className="font-mono text-xs tracking-[0.22em] text-[#8E95A5] uppercase">
               ENGINEERING MILESTONES
             </span>

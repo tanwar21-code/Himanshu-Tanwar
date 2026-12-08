@@ -148,6 +148,73 @@ const NODE_DETAILS: Record<Project["slug"], Record<string, NodeInfo>> = {
         "Zero-overhead asynchronous CUDA execution engine delivering real-time 60+ FPS throughput on edge GPUs.",
     },
   },
+  sanctuary: {
+    student: {
+      id: "student",
+      label: "Student Portal",
+      status: "INPUT // 4-7-8 & MOOD LOGS",
+      description:
+        "Mobile-first interface providing 30-day mood check-ins, 4-7-8 guided breathing exercises, and live counsellor matching.",
+    },
+    counsellor: {
+      id: "counsellor",
+      label: "Counsellor Workspace",
+      status: "TRIAGE // INBOX & SCHEDULING",
+      description:
+        "Dedicated clinical workflow with request inbox, availability schedule management, session tracking, and resource curation.",
+    },
+    ai_companion: {
+      id: "ai_companion",
+      label: "Sanctuary AI Companion",
+      status: "INFERENCE // DEEPSEEK & LING-2.6-1T",
+      description:
+        "24/7 empathetic conversational engine served via HuggingFace Inference API for immediate emotional de-escalation.",
+    },
+    postgres: {
+      id: "postgres",
+      label: "PostgreSQL (Supabase / Neon)",
+      status: "STORAGE // 30-DAY ANALYTICS",
+      description:
+        "Relational persistence layer for mood trends, counsellor availability slots, session continuity, and curated media libraries.",
+    },
+    vercel_edge: {
+      id: "vercel_edge",
+      label: "Next.js App Router + CSS Modules",
+      status: "DEPLOY // VERCEL PRODUCTION",
+      description:
+        "Pure CSS Modules/Variables glassmorphism system with zero Tailwind reliance, staggered entrances, and skeleton loaders.",
+    },
+  },
+  saksham: {
+    hazards: {
+      id: "hazards",
+      label: "Hazard Curriculum",
+      status: "MODULES // EARTHQUAKE • FLOOD • FIRE",
+      description:
+        "Domain-structured institutional safety modules replacing passive theory with interactive visual protocols.",
+    },
+    learning_flow: {
+      id: "learning_flow",
+      label: "6-Stage Learning Flow",
+      status: "FLOW // BEFORE → DURING → AFTER",
+      description:
+        "Structured pedagogy: What happens? → BEFORE → DURING → AFTER → Do's & Don'ts → Quick Assessment.",
+    },
+    scenarios: {
+      id: "scenarios",
+      label: "Scenario Practice Engine",
+      status: "SIMULATION // DECISION TREES",
+      description:
+        "Realistic emergency branching drills identifying response gaps and weak areas under simulated time pressure.",
+    },
+    readiness: {
+      id: "readiness",
+      label: "SAKSHAM Readiness Score",
+      status: "OUTPUT // INSTITUTIONAL METRIC",
+      description:
+        "Automated Student Dashboard readiness score aggregating quizzes, scenario mastery, and instant emergency resources.",
+    },
+  },
 };
 
 function VyomDiagram({
@@ -1622,9 +1689,757 @@ function OpticDiagram({
   );
 }
 
+type DiagramProps = {
+  activeNodeId: string | null;
+  onHoverNode: (id: string | null) => void;
+  reducedMotion: boolean;
+};
+
+function SanctuaryDiagram({
+  activeNodeId,
+  onHoverNode,
+  reducedMotion,
+}: DiagramProps): ReactNode {
+  const isLit = (id: string) => activeNodeId === id;
+
+  return (
+    <svg
+      viewBox="0 0 960 360"
+      className="w-full h-auto select-none"
+      role="img"
+      aria-label="Sanctuary mental health and student wellness architecture diagram"
+    >
+      <defs>
+        <filter id="sanctuary-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <path id="sanc-p1" d="M 225 110 C 265 110, 275 110, 310 110" />
+        <path id="sanc-p2" d="M 225 250 C 265 250, 275 250, 310 250" />
+        <path id="sanc-p3" d="M 415 154 L 415 206" />
+        <path id="sanc-p4" d="M 520 110 C 585 110, 615 160, 690 168" />
+        <path id="sanc-p5" d="M 520 250 C 585 250, 615 200, 690 192" />
+      </defs>
+
+      {/* Connector Lines */}
+      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+        <use href="#sanc-p1" />
+        <use href="#sanc-p2" />
+        <use href="#sanc-p3" />
+        <use href="#sanc-p4" />
+        <use href="#sanc-p5" />
+      </g>
+
+      {/* Animated Signal Flow */}
+      <g
+        fill="none"
+        stroke="#38BDF8"
+        strokeOpacity="0.7"
+        strokeWidth="1.8"
+        strokeDasharray="6 8"
+      >
+        <use href="#sanc-p1">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="1.4s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sanc-p2">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="1.4s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sanc-p3">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="1.1s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sanc-p4">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="1.3s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sanc-p5">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="1.3s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+      </g>
+
+      {/* Traveling Data Pulses */}
+      {!reducedMotion && (
+        <g filter="url(#sanctuary-glow)">
+          <circle r="3.5" fill="#38BDF8">
+            <animateMotion dur="2.6s" repeatCount="indefinite">
+              <mpath href="#sanc-p1" />
+            </animateMotion>
+          </circle>
+          <circle r="3.5" fill="#F4F6FA">
+            <animateMotion dur="2.8s" begin="0.5s" repeatCount="indefinite">
+              <mpath href="#sanc-p2" />
+            </animateMotion>
+          </circle>
+          <circle r="3.5" fill="#38BDF8">
+            <animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite">
+              <mpath href="#sanc-p4" />
+            </animateMotion>
+          </circle>
+          <circle r="3.5" fill="#38BDF8">
+            <animateMotion dur="2.4s" begin="0.9s" repeatCount="indefinite">
+              <mpath href="#sanc-p5" />
+            </animateMotion>
+          </circle>
+        </g>
+      )}
+
+      {/* Node 1: Student Portal */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("student")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("student")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="30"
+          y="64"
+          width="195"
+          height="92"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.92"
+          stroke={isLit("student") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          strokeWidth={isLit("student") ? "2" : "1.2"}
+        />
+        <text
+          x="48"
+          y="90"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          CLIENT // ROLE 01
+        </text>
+        <text
+          x="48"
+          y="114"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          Student Portal
+        </text>
+        <text x="48" y="136" fill="#8E95A5" fontSize="11" className="font-mono">
+          Mood • 4-7-8 • Match
+        </text>
+      </g>
+
+      {/* Node 2: Counsellor Workspace */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("counsellor")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("counsellor")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="30"
+          y="204"
+          width="195"
+          height="92"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.92"
+          stroke={isLit("counsellor") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          strokeWidth={isLit("counsellor") ? "2" : "1.2"}
+        />
+        <text
+          x="48"
+          y="230"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          CLIENT // ROLE 02
+        </text>
+        <text
+          x="48"
+          y="254"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          Counsellor Hub
+        </text>
+        <text x="48" y="276" fill="#8E95A5" fontSize="11" className="font-mono">
+          Inbox • Slots • Notes
+        </text>
+      </g>
+
+      {/* Node 3: Sanctuary AI Companion */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("ai_companion")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("ai_companion")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="310"
+          y="64"
+          width="210"
+          height="90"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.96"
+          stroke={isLit("ai_companion") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          strokeWidth={isLit("ai_companion") ? "2.2" : "1.4"}
+        />
+        <text
+          x="328"
+          y="90"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          HUGGINGFACE API
+        </text>
+        <text
+          x="328"
+          y="114"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          AI Companion 24/7
+        </text>
+        <text x="328" y="136" fill="#8E95A5" fontSize="11" className="font-mono">
+          DeepSeek / Ling-2.6-1T
+        </text>
+      </g>
+
+      {/* Node 4: PostgreSQL Data Core */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("postgres")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("postgres")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="310"
+          y="206"
+          width="210"
+          height="90"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.96"
+          stroke={isLit("postgres") ? "#38BDF8" : "rgba(244,246,250,0.2)"}
+          strokeWidth={isLit("postgres") ? "2.2" : "1.3"}
+        />
+        <text
+          x="328"
+          y="232"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          SUPABASE / NEON
+        </text>
+        <text
+          x="328"
+          y="256"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          PostgreSQL Core
+        </text>
+        <text x="328" y="278" fill="#8E95A5" fontSize="11" className="font-mono">
+          30d Mood + Sessions
+        </text>
+      </g>
+
+      {/* Node 5: Next.js App Router + CSS Modules */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("vercel_edge")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("vercel_edge")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="690"
+          y="108"
+          width="240"
+          height="144"
+          rx="16"
+          fill="#16181F"
+          fillOpacity="0.96"
+          stroke={isLit("vercel_edge") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          strokeWidth={isLit("vercel_edge") ? "2.2" : "1.5"}
+        />
+        <circle cx="888" cy="144" r="18" fill="rgba(56,189,248,0.08)" stroke="#38BDF8" strokeOpacity="0.45">
+          {!reducedMotion && (
+            <animate
+              attributeName="r"
+              values="14;22;14"
+              dur="4.5s"
+              repeatCount="indefinite"
+            />
+          )}
+        </circle>
+        <circle cx="888" cy="144" r="6" fill="#38BDF8" filter="url(#sanctuary-glow)" />
+        <text
+          x="712"
+          y="140"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          VERCEL EDGE
+        </text>
+        <text
+          x="712"
+          y="168"
+          fill="#F4F6FA"
+          fontSize="15"
+          fontWeight="600"
+          className="font-display"
+        >
+          Next.js App Router
+        </text>
+        <text x="712" y="192" fill="#8E95A5" fontSize="11" className="font-mono">
+          Pure CSS Modules
+        </text>
+        <text x="712" y="210" fill="#8E95A5" fontSize="11" className="font-mono">
+          Sage &amp; Lavender Glass
+        </text>
+        <rect
+          x="712"
+          y="224"
+          width="148"
+          height="18"
+          rx="9"
+          fill="rgba(56,189,248,0.12)"
+          stroke="rgba(56,189,248,0.4)"
+        />
+        <text x="786" y="236" textAnchor="middle" fill="#38BDF8" fontSize="9.5" className="font-mono">
+          4-7-8 PACED CADENCE
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+function SakshamDiagram({
+  activeNodeId,
+  onHoverNode,
+  reducedMotion,
+}: DiagramProps): ReactNode {
+  const isLit = (id: string) => activeNodeId === id;
+
+  return (
+    <svg
+      viewBox="0 0 960 360"
+      className="w-full h-auto select-none"
+      role="img"
+      aria-label="SAKSHAM digital disaster preparedness pipeline diagram"
+    >
+      <defs>
+        <filter id="saksham-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <path id="sak-p1" d="M 218 180 L 254 180" />
+        <path id="sak-p2" d="M 454 180 L 490 180" />
+        <path id="sak-p3" d="M 678 180 L 714 180" />
+        <path id="sak-stream" d="M 218 180 L 714 180" />
+      </defs>
+
+      {/* Connector Lines */}
+      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+        <use href="#sak-p1" />
+        <use href="#sak-p2" />
+        <use href="#sak-p3" />
+      </g>
+
+      {/* Animated Signal Flow */}
+      <g
+        fill="none"
+        stroke="#38BDF8"
+        strokeOpacity="0.7"
+        strokeWidth="1.8"
+        strokeDasharray="6 8"
+      >
+        <use href="#sak-p1">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="0.85s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sak-p2">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="0.85s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+        <use href="#sak-p3">
+          {!reducedMotion && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="14"
+              to="0"
+              dur="0.7s"
+              repeatCount="indefinite"
+            />
+          )}
+        </use>
+      </g>
+
+      {/* Traveling Pulses */}
+      {!reducedMotion && (
+        <g filter="url(#saksham-glow)">
+          <circle r="3.5" fill="#38BDF8">
+            <animateMotion dur="2.4s" repeatCount="indefinite">
+              <mpath href="#sak-stream" />
+            </animateMotion>
+          </circle>
+          <circle r="3.5" fill="#F4F6FA">
+            <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite">
+              <mpath href="#sak-stream" />
+            </animateMotion>
+          </circle>
+        </g>
+      )}
+
+      {/* Stage 1: Hazard Curriculum */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("hazards")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("hazards")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="30"
+          y="96"
+          width="188"
+          height="168"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.92"
+          stroke={isLit("hazards") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          strokeWidth={isLit("hazards") ? "2" : "1.2"}
+        />
+        <text
+          x="48"
+          y="124"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          STAGE 01 // HAZARDS
+        </text>
+        <text
+          x="48"
+          y="150"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          Hazard Modules
+        </text>
+        <rect x="48" y="170" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
+        <text x="58" y="185" fill="#F4F6FA" fontSize="10.5" className="font-mono">Earthquakes</text>
+        <rect x="48" y="198" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
+        <text x="58" y="213" fill="#F4F6FA" fontSize="10.5" className="font-mono">Floods</text>
+        <rect x="48" y="226" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
+        <text x="58" y="241" fill="#F4F6FA" fontSize="10.5" className="font-mono">Fire Emergencies</text>
+      </g>
+
+      {/* Stage 2: 6-Stage Learning Flow */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("learning_flow")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("learning_flow")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="254"
+          y="78"
+          width="200"
+          height="204"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.96"
+          stroke={isLit("learning_flow") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          strokeWidth={isLit("learning_flow") ? "2.2" : "1.4"}
+        />
+        <text
+          x="272"
+          y="106"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          STAGE 02 // PEDAGOGY
+        </text>
+        <text
+          x="272"
+          y="132"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          6-Step Progression
+        </text>
+        <text x="272" y="158" fill="#8E95A5" fontSize="10.5" className="font-mono">01. What happens?</text>
+        <text x="272" y="177" fill="#F4F6FA" fontSize="10.5" className="font-mono">02. BEFORE Protocol</text>
+        <text x="272" y="196" fill="#38BDF8" fontSize="10.5" className="font-mono">03. DURING Action</text>
+        <text x="272" y="215" fill="#F4F6FA" fontSize="10.5" className="font-mono">04. AFTER Recovery</text>
+        <text x="272" y="234" fill="#8E95A5" fontSize="10.5" className="font-mono">05. Do&apos;s &amp; Don&apos;ts</text>
+        <text x="272" y="253" fill="#8E95A5" fontSize="10.5" className="font-mono">06. Quick Assessment</text>
+      </g>
+
+      {/* Stage 3: Scenario Practice Engine */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("scenarios")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("scenarios")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="490"
+          y="96"
+          width="188"
+          height="168"
+          rx="14"
+          fill="#16181F"
+          fillOpacity="0.92"
+          stroke={isLit("scenarios") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          strokeWidth={isLit("scenarios") ? "2" : "1.2"}
+        />
+        <text
+          x="508"
+          y="124"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          STAGE 03 // DRILLS
+        </text>
+        <text
+          x="508"
+          y="150"
+          fill="#F4F6FA"
+          fontSize="14"
+          fontWeight="600"
+          className="font-display"
+        >
+          Scenario Practice
+        </text>
+        <text x="508" y="176" fill="#8E95A5" fontSize="11" className="font-mono">
+          Branching Decisions
+        </text>
+        <text x="508" y="196" fill="#8E95A5" fontSize="11" className="font-mono">
+          Weak-Area Detection
+        </text>
+        <text x="508" y="216" fill="#8E95A5" fontSize="11" className="font-mono">
+          Timed Quizzes
+        </text>
+        <rect
+          x="508"
+          y="230"
+          width="150"
+          height="18"
+          rx="9"
+          fill="rgba(244,246,250,0.06)"
+          stroke="rgba(244,246,250,0.14)"
+        />
+        <text x="583" y="242" textAnchor="middle" fill="#F4F6FA" fontSize="9.5" className="font-mono">
+          PRACTICE → MEASURE
+        </text>
+      </g>
+
+      {/* Stage 4: SAKSHAM Readiness Score */}
+      <g
+        tabIndex={0}
+        onMouseEnter={() => onHoverNode("readiness")}
+        onMouseLeave={() => onHoverNode(null)}
+        onFocus={() => onHoverNode("readiness")}
+        onBlur={() => onHoverNode(null)}
+        className="cursor-pointer outline-none"
+      >
+        <rect
+          x="714"
+          y="78"
+          width="216"
+          height="204"
+          rx="16"
+          fill="#16181F"
+          fillOpacity="0.96"
+          stroke={isLit("readiness") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          strokeWidth={isLit("readiness") ? "2.2" : "1.5"}
+        />
+        <text
+          x="734"
+          y="108"
+          fill="#38BDF8"
+          fontSize="10"
+          className="font-mono"
+          letterSpacing="1.6"
+        >
+          STAGE 04 // DASHBOARD
+        </text>
+        <text
+          x="734"
+          y="134"
+          fill="#F4F6FA"
+          fontSize="15"
+          fontWeight="600"
+          className="font-display"
+        >
+          Readiness Score
+        </text>
+
+        {/* Animated Readiness Bar */}
+        <g transform="translate(734, 158)">
+          <text x="0" y="10" fill="#8E95A5" fontSize="10" className="font-mono">
+            INSTITUTIONAL SCORE
+          </text>
+          <rect
+            x="0"
+            y="20"
+            width="176"
+            height="12"
+            rx="6"
+            fill="rgba(244,246,250,0.08)"
+          />
+          <rect
+            x="0"
+            y="20"
+            width="154"
+            height="12"
+            rx="6"
+            fill="#38BDF8"
+            filter="url(#saksham-glow)"
+          >
+            {!reducedMotion && (
+              <animate
+                attributeName="width"
+                values="124;162;148;168;124"
+                dur="3.0s"
+                repeatCount="indefinite"
+              />
+            )}
+          </rect>
+        </g>
+
+        <text x="734" y="218" fill="#8E95A5" fontSize="10.5" className="font-mono">
+          Progress Tracking
+        </text>
+        <text x="734" y="236" fill="#8E95A5" fontSize="10.5" className="font-mono">
+          Emergency Resources
+        </text>
+
+        <rect
+          x="734"
+          y="248"
+          width="176"
+          height="22"
+          rx="11"
+          fill="rgba(56,189,248,0.14)"
+          stroke="rgba(56,189,248,0.5)"
+        />
+        <text
+          x="822"
+          y="262"
+          textAnchor="middle"
+          fill="#38BDF8"
+          fontSize="10"
+          fontWeight="600"
+          className="font-mono"
+        >
+          ACTIVE READINESS
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 /**
  * Interactive animated SVG architecture diagram tailored to each project's
- * system pipeline (`vyom`, `sparc`, `optic`), respecting prefers-reduced-motion.
+ * system pipeline (`vyom`, `sparc`, `optic`, `sanctuary`, `saksham`), respecting prefers-reduced-motion.
  */
 export function ProjectDiagram({ project }: { project: Project }): ReactNode {
   const prefersReducedMotion = useSyncExternalStore(
@@ -1692,6 +2507,20 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
         )}
         {project.slug === "optic" && (
           <OpticDiagram
+            activeNodeId={activeNodeId}
+            onHoverNode={handleHoverNode}
+            reducedMotion={prefersReducedMotion}
+          />
+        )}
+        {project.slug === "sanctuary" && (
+          <SanctuaryDiagram
+            activeNodeId={activeNodeId}
+            onHoverNode={handleHoverNode}
+            reducedMotion={prefersReducedMotion}
+          />
+        )}
+        {project.slug === "saksham" && (
+          <SakshamDiagram
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
