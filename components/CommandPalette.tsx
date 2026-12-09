@@ -11,6 +11,7 @@ import {
   FileDown,
   Globe,
   Music2,
+  Palette,
   Pause,
   Play,
   SkipBack,
@@ -30,6 +31,12 @@ import {
 import { useLiquidTransition } from "@/components/LiquidTransition";
 import { useSystem } from "@/context/SystemContext";
 import { PROJECTS } from "@/data/projects";
+import {
+  getNextThemeId,
+  resolveThemeInput,
+  THEME_MAP,
+  THEMES,
+} from "@/data/themes";
 import { playClickSound, playHoverSound } from "@/lib/sound";
 
 const EMAIL = "hitanwar@hotmail.com";
@@ -39,6 +46,16 @@ const CREDENTIAL_URL =
 const CLI_COMMANDS = [
   "help",
   "whoami",
+  "theme",
+  "theme --list",
+  "theme --chrome",
+  "theme --amber",
+  "theme --mint",
+  "theme --mercury",
+  "theme --crimson",
+  "theme --daylight",
+  "theme --next",
+  "theme --random",
   "stack --ai",
   "stack --all",
   "projects --list",
@@ -50,12 +67,17 @@ const CLI_COMMANDS = [
   "clear",
 ] as const;
 
-type ActionGroup = "NAVIGATION" | "SYSTEM & AUDIO" | "RESOURCES & LINKS";
+type ActionGroup =
+  | "NAVIGATION"
+  | "APPEARANCE // THEMES"
+  | "SYSTEM & AUDIO"
+  | "RESOURCES & LINKS";
 
 type PaletteAction = {
   id: string;
   group: ActionGroup;
   label: string;
+  subtitle?: string;
   hint?: string;
   badge?: string;
   keywords: string;
@@ -87,7 +109,7 @@ function fuzzyMatch(query: string, target: string): boolean {
 }
 
 /**
- * Global Obsidian & Liquid Chrome Command Palette & Native Terminal Overlay
+ * Global Command Palette & Native Terminal Overlay
  * activated via Cmd+K / Ctrl+K or the Navbar ⌘K chip.
  */
 export function CommandPalette(): ReactNode {
@@ -95,6 +117,9 @@ export function CommandPalette(): ReactNode {
   const lenis = useLenis();
   const { navigateWithWave } = useLiquidTransition();
   const {
+    theme,
+    setTheme,
+    cycleTheme,
     commandPaletteOpen,
     closeCommandPalette,
     toggleCommandPalette,
@@ -296,9 +321,11 @@ export function CommandPalette(): ReactNode {
       const cmd = trimmed.toLowerCase();
       if (!cmd) return false;
 
+      const isThemeCmd = cmd === "theme" || cmd.startsWith("theme ");
       const isKnown =
         cmd === "help" ||
         cmd === "whoami" ||
+        isThemeCmd ||
         cmd === "stack" ||
         cmd === "stack --ai" ||
         cmd === "stack --all" ||
@@ -329,14 +356,90 @@ export function CommandPalette(): ReactNode {
         appendTerminalOutput(trimmed, [
           { text: "help             Show available CLI commands", tone: "cyan" },
           { text: "whoami           Display engineer dossier & status" },
+          { text: "theme --list     List all 6 portfolio themes & flags", tone: "cyan" },
+          { text: "theme --<name>   Switch theme (chrome|amber|mint|mercury|crimson|daylight)" },
+          { text: "theme --next     Cycle to next theme (--random also supported)" },
           { text: "stack --ai       List AI & ML engineering stack" },
           { text: "stack --all      List full AI, Web & Systems stack" },
           { text: "projects --list  List systems with case study links" },
-          { text: "music --toggle   Play or pause Liquid Chrome Capsule" },
+          { text: "music --toggle   Play or pause audio capsule" },
           { text: "music --next     Advance to next playlist track" },
           { text: "contact --copy   Copy hitanwar@hotmail.com to clipboard" },
           { text: "resume           Download /resume.pdf" },
           { text: "clear            Clear terminal console output" },
+        ]);
+        return true;
+      }
+
+      if (isThemeCmd) {
+        const arg = cmd.slice(5).trim();
+        if (!arg || arg === "--list" || arg === "list") {
+          appendTerminalOutput(
+            trimmed,
+            THEMES.map((t) => {
+              const marker = t.id === theme ? "*" : " ";
+              const mode = t.isLight ? "LIGHT" : "DARK ";
+              const flagCol = t.cliFlag.padEnd(11, " ");
+              const nameCol = t.name.padEnd(25, " ");
+              return {
+                text: `${marker} ${flagCol} ${nameCol} ${t.accent}  [${mode}]`,
+                tone: t.id === theme ? ("cyan" as const) : ("default" as const),
+              };
+            })
+          );
+          return true;
+        }
+
+        if (arg === "--next" || arg === "next") {
+          const nextId = getNextThemeId(theme);
+          const nextConfig = THEME_MAP[nextId];
+          setTheme(nextId);
+          appendTerminalOutput(trimmed, [
+            {
+              text: `[THEME] Active palette -> ${nextConfig.name} (${nextConfig.cliFlag})`,
+              tone: "cyan",
+            },
+          ]);
+          return true;
+        }
+
+        if (arg === "--random" || arg === "random") {
+          const candidates = THEMES.filter((t) => t.id !== theme);
+          const picked =
+            candidates[Math.floor(Math.random() * candidates.length)] ??
+            THEMES[0];
+          setTheme(picked.id);
+          appendTerminalOutput(trimmed, [
+            {
+              text: `[THEME] Active palette -> ${picked.name} (${picked.cliFlag})`,
+              tone: "cyan",
+            },
+          ]);
+          return true;
+        }
+
+        const resolvedId = resolveThemeInput(arg);
+        if (resolvedId) {
+          const resolvedConfig = THEME_MAP[resolvedId];
+          setTheme(resolvedId);
+          appendTerminalOutput(trimmed, [
+            {
+              text: `[THEME] Active palette -> ${resolvedConfig.name} (${resolvedConfig.cliFlag})`,
+              tone: "cyan",
+            },
+          ]);
+          return true;
+        }
+
+        appendTerminalOutput(trimmed, [
+          {
+            text: `[ERR] Unknown theme flag "${arg}".`,
+            tone: "error",
+          },
+          {
+            text: "Valid flags: --chrome, --amber, --mint, --mercury, --crimson, --daylight, --next, --random, --list",
+            tone: "muted",
+          },
         ]);
         return true;
       }
@@ -399,7 +502,11 @@ export function CommandPalette(): ReactNode {
                 ? "ISRO / SIH 2026"
                 : p.slug === "sparc"
                   ? "LLM Gateway"
-                  : "TensorRT INT8 · IN PROGRESS"
+                  : p.slug === "sanctuary"
+                    ? "Wellness AI"
+                    : p.slug === "saksham"
+                      ? "Safety EdTech"
+                      : "TensorRT INT8 · IN PROGRESS"
             }]`,
             tone: p.status === "IN PROGRESS" ? "cyan" : "default",
             link: { label: `/work/${p.slug}`, href: `/work/${p.slug}` },
@@ -474,6 +581,8 @@ export function CommandPalette(): ReactNode {
       nextTrack,
       playlist,
       prevTrack,
+      setTheme,
+      theme,
       togglePlay,
     ]
   );
@@ -530,6 +639,46 @@ export function CommandPalette(): ReactNode {
         keywords: `${p.title} ${p.subtitle} ${p.tags.join(" ")} case study`,
         icon: <ArrowUpRight className="h-3.5 w-3.5" />,
       })),
+    ];
+
+    const themeActions: PaletteAction[] = [
+      ...THEMES.map((t) => ({
+        id: `theme-${t.id}`,
+        group: "APPEARANCE // THEMES" as const,
+        label: t.name,
+        subtitle: t.tagline,
+        hint: `theme ${t.cliFlag}`,
+        badge: t.id === theme ? "ACTIVE" : t.isLight ? "LIGHT" : undefined,
+        keywords: `theme appearance color palette ${t.id} ${t.name} ${t.tagline} ${t.aliases.join(" ")}`,
+        icon: (
+          <span
+            aria-hidden="true"
+            className="inline-flex items-center -space-x-1"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full border border-[var(--border-chrome-strong)]"
+              style={{ backgroundColor: t.bg }}
+            />
+            <span
+              className="h-2.5 w-2.5 rounded-full border border-[var(--border-chrome-strong)]"
+              style={{ backgroundColor: t.surface }}
+            />
+            <span
+              className="h-2.5 w-2.5 rounded-full border border-[var(--border-chrome-strong)]"
+              style={{ backgroundColor: t.accent }}
+            />
+          </span>
+        ),
+      })),
+      {
+        id: "theme-cycle",
+        group: "APPEARANCE // THEMES",
+        label: "Cycle Next Theme",
+        subtitle: "Step through all 6 curated palettes",
+        hint: "theme --next",
+        keywords: "theme cycle next switch palette appearance",
+        icon: <Palette className="h-3.5 w-3.5" />,
+      },
     ];
 
     const systemActions: PaletteAction[] = [
@@ -601,7 +750,7 @@ export function CommandPalette(): ReactNode {
         badge: copiedEmail ? "COPIED ✓" : "COPY",
         keywords: "email copy contact hitanwar hotmail",
         icon: copiedEmail ? (
-          <Check className="h-3.5 w-3.5 text-[#38BDF8]" />
+          <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
         ) : (
           <Copy className="h-3.5 w-3.5" />
         ),
@@ -640,7 +789,7 @@ export function CommandPalette(): ReactNode {
       },
     ];
 
-    return [...navActions, ...systemActions, ...resourceActions];
+    return [...navActions, ...themeActions, ...systemActions, ...resourceActions];
   }, [
     copiedEmail,
     currentTrack?.title,
@@ -648,10 +797,39 @@ export function CommandPalette(): ReactNode {
     isPlaying,
     playlist,
     recruiterMode,
+    theme,
   ]);
 
   const executeAction = useCallback(
     async (actionId: string) => {
+      if (actionId === "theme-cycle") {
+        const nextId = getNextThemeId(theme);
+        const nextConfig = THEME_MAP[nextId];
+        cycleTheme();
+        appendTerminalOutput("theme --next", [
+          {
+            text: `[THEME] Active palette -> ${nextConfig.name}`,
+            tone: "cyan",
+          },
+        ]);
+        return;
+      }
+
+      if (actionId.startsWith("theme-")) {
+        const targetId = resolveThemeInput(actionId.slice(6));
+        if (targetId) {
+          const targetConfig = THEME_MAP[targetId];
+          setTheme(targetId);
+          appendTerminalOutput(`theme ${targetConfig.cliFlag}`, [
+            {
+              text: `[THEME] Active palette -> ${targetConfig.name}`,
+              tone: "cyan",
+            },
+          ]);
+        }
+        return;
+      }
+
       if (actionId === "system-recruiter") {
         if (pathname !== "/") {
           setRecruiterMode(true);
@@ -730,7 +908,9 @@ export function CommandPalette(): ReactNode {
       }
     },
     [
+      appendTerminalOutput,
       closeCommandPalette,
+      cycleTheme,
       handleCopyEmail,
       handleResume,
       navigateRoute,
@@ -740,6 +920,8 @@ export function CommandPalette(): ReactNode {
       scrollToSection,
       selectTrack,
       setRecruiterMode,
+      setTheme,
+      theme,
       togglePlay,
       toggleRecruiterMode,
     ]
@@ -748,7 +930,10 @@ export function CommandPalette(): ReactNode {
   const filteredActions = useMemo(() => {
     if (!query.trim()) return actions;
     return actions.filter((a) =>
-      fuzzyMatch(query, `${a.group} ${a.label} ${a.hint ?? ""} ${a.keywords}`)
+      fuzzyMatch(
+        query,
+        `${a.group} ${a.label} ${a.subtitle ?? ""} ${a.hint ?? ""} ${a.keywords}`
+      )
     );
   }, [actions, query]);
 
@@ -758,9 +943,13 @@ export function CommandPalette(): ReactNode {
       : 0;
 
   const groupedActions = useMemo(() => {
-    const groups: { group: ActionGroup; items: { action: PaletteAction; flatIndex: number }[] }[] = [];
+    const groups: {
+      group: ActionGroup;
+      items: { action: PaletteAction; flatIndex: number }[];
+    }[] = [];
     const order: ActionGroup[] = [
       "NAVIGATION",
+      "APPEARANCE // THEMES",
       "SYSTEM & AUDIO",
       "RESOURCES & LINKS",
     ];
@@ -888,7 +1077,7 @@ export function CommandPalette(): ReactNode {
       }}
       className="animate-palette-fade fixed inset-0 z-[9970] flex items-start justify-center px-4 pt-[8vh] sm:pt-[12vh]"
       style={{
-        backgroundColor: "rgba(11, 12, 16, 0.72)",
+        backgroundColor: "var(--overlay-backdrop)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
       }}
@@ -896,27 +1085,27 @@ export function CommandPalette(): ReactNode {
       <div
         className="relative flex w-[92vw] max-w-2xl flex-col overflow-hidden rounded-2xl"
         style={{
-          backgroundColor: "rgba(22, 24, 31, 0.88)",
+          backgroundColor: "var(--surface-modal)",
           backdropFilter: "blur(24px) saturate(160%)",
           WebkitBackdropFilter: "blur(24px) saturate(160%)",
-          border: "1px solid rgba(244, 246, 250, 0.14)",
+          border: "1px solid var(--border-chrome-strong)",
           boxShadow:
-            "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 28px 80px rgba(0, 0, 0, 0.65)",
+            "inset 0 1px 0 var(--inset-specular), 0 28px 80px var(--shadow-ambient)",
         }}
       >
-        {/* Razor-thin #38BDF8 top accent gradient hairline */}
+        {/* Razor-thin theme-accent top gradient hairline */}
         <div
           aria-hidden="true"
-          className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#38BDF8] to-transparent"
+          className="h-[2px] w-full bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent"
         />
 
         {/* Terminal Input Row */}
-        <div className="flex items-center gap-3 border-b border-[rgba(244,246,250,0.08)] px-4 py-3.5 sm:px-5">
-          <Terminal className="h-4 w-4 shrink-0 text-[#38BDF8]" />
+        <div className="flex items-center gap-3 border-b border-[var(--border-chrome)] px-4 py-3.5 sm:px-5">
+          <Terminal className="h-4 w-4 shrink-0 text-[var(--accent)]" />
           <label htmlFor="cmd-palette-input" className="sr-only">
             Command input
           </label>
-          <span className="shrink-0 font-mono text-xs font-medium text-[#38BDF8] drop-shadow-[0_0_8px_rgba(56,189,248,0.45)] sm:text-sm">
+          <span className="shrink-0 font-mono text-xs font-medium text-[var(--accent)] drop-shadow-[0_0_8px_rgba(var(--accent-rgb),0.45)] sm:text-sm">
             himanshu@ai:~$
           </span>
           <input
@@ -930,14 +1119,14 @@ export function CommandPalette(): ReactNode {
               setHistoryCursor(-1);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Type a command (whoami, stack --ai, projects --list) or search..."
+            placeholder="Type a command (theme --list, whoami, stack --ai) or search..."
             autoComplete="off"
             spellCheck={false}
-            className="w-full bg-transparent font-mono text-xs text-[#F4F6FA] placeholder-[#8E95A5]/70 focus:outline-none sm:text-sm"
+            className="w-full bg-transparent font-mono text-xs text-[var(--text-ice)] placeholder-[var(--text-slate)]/70 focus:outline-none sm:text-sm"
           />
 
           {copiedEmail && (
-            <span className="shrink-0 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-[#38BDF8] uppercase">
+            <span className="shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-[var(--accent)] uppercase">
               COPIED TO CLIPBOARD ✓
             </span>
           )}
@@ -947,14 +1136,14 @@ export function CommandPalette(): ReactNode {
         {terminalEntries.length > 0 && (
           <div
             ref={consoleRef}
-            className="max-h-52 overflow-y-auto border-b border-[rgba(244,246,250,0.08)] bg-[#0B0C10]/80 px-4 py-3 font-mono text-xs sm:px-5"
+            className="max-h-52 overflow-y-auto border-b border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/80 px-4 py-3 font-mono text-xs sm:px-5"
           >
             <div className="flex flex-col gap-3">
               {terminalEntries.map((entry) => (
                 <div key={entry.id} className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 text-[#8E95A5]">
-                    <span className="text-[#38BDF8]">himanshu@ai:~$</span>
-                    <span className="text-[#F4F6FA]">{entry.command}</span>
+                  <div className="flex items-center gap-2 text-[var(--text-slate)]">
+                    <span className="text-[var(--accent)]">himanshu@ai:~$</span>
+                    <span className="text-[var(--text-ice)]">{entry.command}</span>
                   </div>
                   <div className="flex flex-col gap-1 pl-4">
                     {entry.lines.map((line, lineIdx) => (
@@ -963,15 +1152,15 @@ export function CommandPalette(): ReactNode {
                         className="flex flex-wrap items-center justify-between gap-2"
                       >
                         <span
-                          className={
+                          className={`whitespace-pre-wrap ${
                             line.tone === "cyan"
-                              ? "text-[#38BDF8]"
+                              ? "text-[var(--accent)]"
                               : line.tone === "error"
-                                ? "text-[#F87171]"
+                                ? "text-[var(--status-error-text)]"
                                 : line.tone === "muted"
-                                  ? "text-[#8E95A5]"
-                                  : "text-[#F4F6FA]"
-                          }
+                                  ? "text-[var(--text-slate)]"
+                                  : "text-[var(--text-ice)]"
+                          }`}
                         >
                           {line.text}
                         </span>
@@ -982,7 +1171,7 @@ export function CommandPalette(): ReactNode {
                               <button
                                 type="button"
                                 onClick={() => navigateRoute(line.link!.href)}
-                                className="text-[#38BDF8] underline underline-offset-2 hover:text-white"
+                                className="text-[var(--accent)] underline underline-offset-2 hover:text-[var(--text-hover)]"
                               >
                                 {line.link.label}
                               </button>
@@ -992,7 +1181,7 @@ export function CommandPalette(): ReactNode {
                                 href={line.secondaryLink.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[#8E95A5] hover:text-[#F4F6FA]"
+                                className="text-[var(--text-slate)] hover:text-[var(--text-ice)]"
                               >
                                 {line.secondaryLink.label}
                               </a>
@@ -1014,16 +1203,16 @@ export function CommandPalette(): ReactNode {
           className="max-h-[48vh] overflow-y-auto px-2 py-2 sm:px-3"
         >
           {groupedActions.length === 0 ? (
-            <div className="px-4 py-8 text-center font-mono text-xs text-[#8E95A5]">
+            <div className="px-4 py-8 text-center font-mono text-xs text-[var(--text-slate)]">
               No matching actions. Press{" "}
-              <span className="text-[#38BDF8]">↵</span> to run CLI or type{" "}
-              <span className="text-[#38BDF8]">help</span>.
+              <span className="text-[var(--accent)]">↵</span> to run CLI or type{" "}
+              <span className="text-[var(--accent)]">help</span>.
             </div>
           ) : (
             <div className="flex flex-col gap-3 py-1">
               {groupedActions.map((group) => (
                 <div key={group.group} className="flex flex-col gap-1">
-                  <div className="px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#8E95A5] uppercase">
+                  <div className="px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[var(--text-slate)] uppercase">
                     {group.group}
                   </div>
                   {group.items.map(({ action, flatIndex }) => {
@@ -1043,26 +1232,35 @@ export function CommandPalette(): ReactNode {
                         }}
                         className={`flex w-full items-center justify-between gap-3 rounded-lg border-l-2 px-3 py-2 text-left transition-colors duration-150 ${
                           isSelected
-                            ? "border-[#38BDF8] bg-[#38BDF8]/10 text-[#F4F6FA]"
-                            : "border-transparent bg-transparent text-[#CBD5E1] hover:bg-white/[0.03]"
+                            ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-ice)]"
+                            : "border-transparent bg-transparent text-[var(--text-body)] hover:bg-[var(--surface-subtle)]"
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span
                             className={
-                              isSelected ? "text-[#38BDF8]" : "text-[#8E95A5]"
+                              isSelected
+                                ? "text-[var(--accent)]"
+                                : "text-[var(--text-slate)]"
                             }
                           >
                             {action.icon}
                           </span>
-                          <span className="truncate font-sans text-xs font-medium sm:text-sm">
-                            {action.label}
+                          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="truncate font-sans text-xs font-medium sm:text-sm">
+                              {action.label}
+                            </span>
+                            {action.subtitle && (
+                              <span className="truncate font-mono text-[10px] text-[var(--text-slate)]">
+                                {action.subtitle}
+                              </span>
+                            )}
                           </span>
                         </span>
 
                         <span className="flex shrink-0 items-center gap-2">
                           {action.hint && (
-                            <span className="hidden font-mono text-[11px] text-[#8E95A5] sm:inline">
+                            <span className="hidden font-mono text-[11px] text-[var(--text-slate)] sm:inline">
                               {action.hint}
                             </span>
                           )}
@@ -1073,8 +1271,8 @@ export function CommandPalette(): ReactNode {
                                 action.badge === "ACTIVE" ||
                                 action.badge === "PLAYING" ||
                                 action.badge === "COPIED ✓"
-                                  ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]"
-                                  : "border-[rgba(244,246,250,0.12)] bg-white/[0.04] text-[#8E95A5]"
+                                  ? "border-[var(--accent)]/50 bg-[var(--accent)]/15 text-[var(--accent)] shadow-[0_0_10px_rgba(var(--accent-rgb),0.2)]"
+                                  : "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] text-[var(--text-slate)]"
                               }`}
                             >
                               {action.badge}
@@ -1091,9 +1289,9 @@ export function CommandPalette(): ReactNode {
         </div>
 
         {/* Footer Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(244,246,250,0.08)] bg-[#0B0C10]/55 px-4 py-2.5 font-mono text-[10px] tracking-[0.14em] text-[#8E95A5] uppercase sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/55 px-4 py-2.5 font-mono text-[10px] tracking-[0.14em] text-[var(--text-slate)] uppercase sm:px-5">
           <span>↑↓ NAVIGATE · ↵ RUN · TAB COMPLETE · ESC CLOSE</span>
-          <span className="text-[#38BDF8]">CLI READY</span>
+          <span className="text-[var(--accent)]">CLI READY</span>
         </div>
       </div>
     </div>

@@ -65,7 +65,7 @@ export default async function CaseStudyPage({
             <TransitionLink
               href="/#work"
               data-cursor="OPEN"
-              className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[var(--text-slate)] uppercase transition-colors hover:text-[var(--accent-cyan)]"
+              className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[var(--text-slate)] uppercase transition-colors hover:text-[var(--accent)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <CipherText text="Back to Selected Work" />
@@ -80,15 +80,15 @@ export default async function CaseStudyPage({
         {/* Case Study Hero Header */}
         <header className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)] uppercase">
+            <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)] uppercase">
               {project.role}
             </span>
 
             {isInProgress ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-cyan)]/30 bg-[var(--accent-cyan)]/10 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)] uppercase">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-cyan)] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-cyan)]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
                 </span>
                 IN PROGRESS // LAB
               </span>
@@ -103,7 +103,7 @@ export default async function CaseStudyPage({
             <h1 className="font-display text-5xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-6xl md:text-7xl">
               {project.title}
             </h1>
-            <p className="font-display text-xl font-medium text-[#CBD5E1] sm:text-2xl">
+            <p className="font-display text-xl font-medium text-[var(--text-body)] sm:text-2xl">
               {project.subtitle}
             </p>
           </div>
@@ -133,10 +133,10 @@ export default async function CaseStudyPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="OPEN"
-                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-cyan)]/55 bg-[var(--accent-cyan)]/12 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-cyan-glow)] transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/22 hover:text-white"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/55 bg-[var(--accent)]/12 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/22 hover:text-[var(--text-hover)]"
                 >
                   <span>LIVE DEMO</span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
+                  <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
                 </a>
               )}
 
@@ -147,17 +147,17 @@ export default async function CaseStudyPage({
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="OPEN"
-                    className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-cyan)]/50 bg-[var(--accent-cyan)]/10 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-cyan-glow)] transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20 hover:text-white"
+                    className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/20 hover:text-[var(--text-hover)]"
                   >
                     <CipherText text="View Source on GitHub" />
-                    <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
+                    <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
                   </a>
                 </Magnetic>
               )}
 
               {!project.githubUrl && !project.liveUrl && isInProgress && (
                 <div className="inline-flex items-center gap-3 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)] px-5 py-3 font-mono text-xs tracking-[0.15em] text-[var(--text-slate)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
                   Active Lab Build — Repository Publishing Soon
                 </div>
               )}
@@ -173,26 +173,26 @@ export default async function CaseStudyPage({
 
         {/* Core Challenge & System Architecture Cards */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8">
+          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                 01 // Core Challenge
               </span>
               <ShieldAlert className="h-4 w-4 text-[var(--text-slate)]" />
             </div>
-            <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+            <p className="font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
               {project.challenge}
             </p>
           </article>
 
-          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8">
+          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                 02 // System Architecture
               </span>
               <Layers className="h-4 w-4 text-[var(--text-slate)]" />
             </div>
-            <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+            <p className="font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
               {project.architecture}
             </p>
           </article>
@@ -200,9 +200,9 @@ export default async function CaseStudyPage({
 
         {/* Optional 6-Step Interactive Learning Flow (SAKSHAM) */}
         {project.learningFlow && project.learningFlow.length > 0 && (
-          <section className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8">
+          <section className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                 03 // Hazard Learning Progression
               </span>
               <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
@@ -216,7 +216,7 @@ export default async function CaseStudyPage({
                   key={step}
                   className="flex flex-col justify-between gap-2 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/70 p-4"
                 >
-                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)]">
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent)]">
                     0{idx + 1}
                   </span>
                   <span className="font-display text-sm font-semibold text-[var(--text-ice)]">
@@ -234,9 +234,9 @@ export default async function CaseStudyPage({
             {project.featureGroups.map((group) => (
               <article
                 key={group.heading}
-                className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8"
+                className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8"
               >
-                <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+                <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                   {group.heading}
                 </span>
 
@@ -259,11 +259,11 @@ export default async function CaseStudyPage({
 
         {/* Optional Hardware Benchmark Matrix (OPTIC) */}
         {project.benchmarks && project.benchmarks.length > 0 && (
-          <section className="flex flex-col gap-6 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/85 p-7 backdrop-blur-md sm:p-8">
+          <section className="flex flex-col gap-6 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2.5">
-                <Cpu className="h-4 w-4 text-[var(--accent-cyan)]" />
-                <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent-cyan)] uppercase">
+                <Cpu className="h-4 w-4 text-[var(--accent)]" />
+                <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                   03 // Hardware Benchmark Matrix (FP32 vs. FP16 vs. INT8)
                 </h2>
               </div>
@@ -289,7 +289,7 @@ export default async function CaseStudyPage({
                     return (
                       <tr
                         key={row.precision}
-                        className="transition-colors hover:bg-white/[0.02]"
+                        className="transition-colors hover:bg-[var(--surface-subtle)]"
                       >
                         <td className="py-4 pr-4 font-medium text-[var(--text-ice)]">
                           {row.precision}
@@ -297,26 +297,26 @@ export default async function CaseStudyPage({
                         <td
                           className={`py-4 px-4 ${
                             isActiveTarget
-                              ? "text-[var(--accent-cyan)] font-semibold"
-                              : "text-[#CBD5E1]"
+                              ? "text-[var(--accent)] font-semibold"
+                              : "text-[var(--text-body)]"
                           }`}
                         >
                           {row.fps}
                         </td>
-                        <td className="py-4 px-4 text-[#CBD5E1]">{row.vram}</td>
-                        <td className="py-4 px-4 text-[#CBD5E1]">{row.map}</td>
+                        <td className="py-4 px-4 text-[var(--text-body)]">{row.vram}</td>
+                        <td className="py-4 px-4 text-[var(--text-body)]">{row.map}</td>
                         <td className="py-4 pl-4 text-right">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase ${
                               isActiveTarget
-                                ? "border-[var(--accent-cyan)]/40 bg-[var(--accent-cyan)]/10 text-[var(--accent-cyan)]"
+                                ? "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]"
                                 : row.status === "Verified"
-                                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                                  : "border-[var(--border-chrome)] bg-white/[0.03] text-[var(--text-slate)]"
+                                  ? "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]"
+                                  : "border-[var(--border-chrome)] bg-[var(--surface-subtle)] text-[var(--text-slate)]"
                             }`}
                           >
                             {isActiveTarget && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
                             )}
                             {row.status}
                           </span>
@@ -335,18 +335,18 @@ export default async function CaseStudyPage({
           <TransitionLink
             href={`/work/${nextProject.slug}`}
             data-cursor="VIEW"
-            className="group flex flex-col justify-between gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/50 p-7 transition-all duration-300 hover:border-[var(--accent-cyan)]/40 hover:bg-[var(--surface-charcoal)] sm:flex-row sm:items-center sm:p-8"
+            className="group flex flex-col justify-between gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 transition-all duration-300 hover:border-[var(--accent)]/40 hover:bg-[var(--surface-charcoal)] sm:flex-row sm:items-center sm:p-8"
           >
             <div className="flex flex-col gap-1.5">
               <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--text-slate)] uppercase">
                 Next Case Study // {nextProject.number}
               </span>
-              <span className="font-display text-2xl font-semibold tracking-tight text-[var(--text-ice)] transition-colors group-hover:text-[var(--accent-cyan)] sm:text-3xl">
+              <span className="font-display text-2xl font-semibold tracking-tight text-[var(--text-ice)] transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
                 {nextProject.title} — {nextProject.subtitle}
               </span>
             </div>
 
-            <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[var(--accent-cyan)] uppercase">
+            <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[var(--accent)] uppercase">
               <CipherText text="Explore" />
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>

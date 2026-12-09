@@ -533,12 +533,12 @@ export function MusicPlayer({
 
   const glassStyle: CSSProperties = isObsidianMode
     ? {
-        backgroundColor: "rgba(22, 24, 31, 0.78)",
+        backgroundColor: "var(--surface-glass-strong)",
         backdropFilter: "blur(16px) saturate(160%)",
         WebkitBackdropFilter: "blur(16px) saturate(160%)",
-        border: "1px solid rgba(244, 246, 250, 0.12)",
+        border: "1px solid var(--border-chrome-strong)",
         boxShadow:
-          "inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.45)",
+          "inset 0 1px 0 var(--inset-specular), 0 16px 40px var(--shadow-ambient)",
       }
     : {
         backgroundColor: "rgba(255, 255, 255, 0.14)",
@@ -549,9 +549,9 @@ export function MusicPlayer({
           "inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 32px rgba(11, 12, 16, 0.08)",
       };
 
-  const primaryTextClass = isObsidianMode ? "text-[#F4F6FA]" : "text-[#0B0C10]";
+  const primaryTextClass = isObsidianMode ? "text-[var(--text-ice)]" : "text-[#0B0C10]";
   const secondaryTextClass = isObsidianMode
-    ? "text-[#8E95A5]"
+    ? "text-[var(--text-slate)]"
     : "text-[#334155]";
   const isLongTitle = activeTrack.title.length > 18;
 
@@ -612,7 +612,7 @@ export function MusicPlayer({
                   ref={(el) => {
                     eqBarRefs.current[idx] = el;
                   }}
-                  className={`w-[2px] origin-bottom rounded-full bg-[#38BDF8] will-change-transform ${heightClass}`}
+                  className={`w-[2px] origin-bottom rounded-full bg-[var(--accent)] will-change-transform ${heightClass}`}
                   style={{ transform: "scaleY(0.28)" }}
                 />
               ))}
@@ -641,7 +641,7 @@ export function MusicPlayer({
             data-cursor={isPlaying ? "PAUSE" : "PLAY"}
             className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
               isObsidianMode
-                ? "border-[rgba(244,246,250,0.14)] bg-white/[0.04] hover:border-[#38BDF8] hover:text-[#38BDF8]"
+                ? "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 : "border-[#0B0C10]/20 bg-white/25 hover:border-[#0B0C10]/45"
             }`}
           >
@@ -673,12 +673,12 @@ export function MusicPlayer({
                       ref={(el) => {
                         eqBarRefs.current[idx] = el;
                       }}
-                      className={`w-[2px] origin-bottom rounded-full bg-[#38BDF8] will-change-transform ${heightClass}`}
+                      className={`w-[2px] origin-bottom rounded-full bg-[var(--accent)] will-change-transform ${heightClass}`}
                       style={{ transform: "scaleY(0.28)" }}
                     />
                   ))}
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
+                <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
                   {isPlaying ? "NOW PLAYING" : "PAUSED"}
                 </span>
               </div>
@@ -700,7 +700,7 @@ export function MusicPlayer({
               aria-label="Collapse music player"
               className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors ${
                 isObsidianMode
-                  ? "border-[rgba(244,246,250,0.12)] text-[#8E95A5] hover:border-[#38BDF8]/50 hover:text-[#F4F6FA]"
+                  ? "border-[var(--border-chrome-strong)] text-[var(--text-slate)] hover:border-[var(--accent)]/50 hover:text-[var(--text-ice)]"
                   : "border-[#0B0C10]/20 text-[#334155] hover:border-[#0B0C10]/45 hover:text-[#0B0C10]"
               }`}
             >
@@ -739,14 +739,14 @@ export function MusicPlayer({
             >
               <div
                 className={`relative h-[2px] w-full rounded-full ${
-                  isObsidianMode ? "bg-white/10" : "bg-[#0B0C10]/15"
+                  isObsidianMode ? "bg-[var(--surface-track)]" : "bg-[#0B0C10]/15"
                 }`}
               >
                 <div
-                  className="h-full origin-left rounded-full bg-[#38BDF8]"
+                  className="h-full origin-left rounded-full bg-[var(--accent)]"
                   style={{
                     width: `${progressRatio * 100}%`,
-                    boxShadow: "0 0 10px rgba(56, 189, 248, 0.35)",
+                    boxShadow: "0 0 10px rgba(var(--accent-rgb), 0.35)",
                   }}
                 />
               </div>
@@ -769,7 +769,7 @@ export function MusicPlayer({
                 aria-label="Previous track"
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
                   isObsidianMode
-                    ? "border-[rgba(244,246,250,0.1)] hover:border-[#38BDF8]/50 hover:text-[#38BDF8]"
+                    ? "border-[var(--border-chrome)] hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                     : "border-[#0B0C10]/15 hover:border-[#0B0C10]/40"
                 }`}
               >
@@ -781,7 +781,7 @@ export function MusicPlayer({
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause audio" : "Play audio"}
                 data-cursor={isPlaying ? "PAUSE" : "PLAY"}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#38BDF8]/65 bg-[#38BDF8]/15 text-[#38BDF8] shadow-[0_0_16px_rgba(56,189,248,0.28)] transition-all hover:bg-[#38BDF8]/25"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/65 bg-[var(--accent)]/15 text-[var(--accent)] shadow-[0_0_16px_rgba(var(--accent-rgb),0.28)] transition-all hover:bg-[var(--accent)]/25"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4" />
@@ -796,7 +796,7 @@ export function MusicPlayer({
                 aria-label="Next track"
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
                   isObsidianMode
-                    ? "border-[rgba(244,246,250,0.1)] hover:border-[#38BDF8]/50 hover:text-[#38BDF8]"
+                    ? "border-[var(--border-chrome)] hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                     : "border-[#0B0C10]/15 hover:border-[#0B0C10]/40"
                 }`}
               >
@@ -812,12 +812,12 @@ export function MusicPlayer({
                 aria-pressed={isMuted}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
                   isObsidianMode
-                    ? "border-[rgba(244,246,250,0.1)] hover:border-[#38BDF8]/50 hover:text-[#38BDF8]"
+                    ? "border-[var(--border-chrome)] hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                     : "border-[#0B0C10]/15 hover:border-[#0B0C10]/40"
                 }`}
               >
                 {isMuted ? (
-                  <VolumeX className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  <VolumeX className="h-3.5 w-3.5 text-[var(--accent)]" />
                 ) : (
                   <Volume2 className="h-3.5 w-3.5" />
                 )}
@@ -833,7 +833,7 @@ export function MusicPlayer({
                 aria-expanded={isTracklistOpen}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
                   isObsidianMode
-                    ? "border-[rgba(244,246,250,0.1)] hover:border-[#38BDF8]/50 hover:text-[#38BDF8]"
+                    ? "border-[var(--border-chrome)] hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
                     : "border-[#0B0C10]/15 hover:border-[#0B0C10]/40"
                 }`}
               >
@@ -848,7 +848,11 @@ export function MusicPlayer({
 
           {/* Collapsible Tracklist */}
           {isTracklistOpen && (
-            <div className="mt-4 border-t border-[rgba(244,246,250,0.08)] pt-3">
+            <div
+              className={`mt-4 border-t pt-3 ${
+                isObsidianMode ? "border-[var(--border-chrome)]" : "border-[#0B0C10]/15"
+              }`}
+            >
               <div
                 className={`mb-2 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] uppercase ${secondaryTextClass}`}
               >
@@ -856,7 +860,11 @@ export function MusicPlayer({
                 <span>{String(tracks.length).padStart(2, "0")} TRACKS</span>
               </div>
 
-              <ul className="max-h-36 overflow-y-auto divide-y divide-[rgba(244,246,250,0.06)]">
+              <ul
+                className={`max-h-36 overflow-y-auto divide-y ${
+                  isObsidianMode ? "divide-[var(--border-subtle)]" : "divide-[#0B0C10]/10"
+                }`}
+              >
                 {tracks.map((track, idx) => {
                   const isActive = idx === currentIndex;
                   return (
@@ -867,10 +875,10 @@ export function MusicPlayer({
                         onMouseEnter={() => playHoverSound()}
                         className={`flex w-full items-center justify-between gap-2 py-2 text-left transition-colors ${
                           isActive
-                            ? "text-[#38BDF8]"
+                            ? "text-[var(--accent)]"
                             : isObsidianMode
-                              ? "text-[#CBD5E1] hover:text-[#F4F6FA]"
-                              : "text-[#0B0C10] hover:text-[#0369A1]"
+                              ? "text-[var(--text-body)] hover:text-[var(--text-ice)]"
+                              : "text-[#0B0C10] hover:text-[var(--hero-light-hover)]"
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2">

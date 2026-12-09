@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Flame, RotateCcw, ShieldCheck, Waves } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { useSystem } from "@/context/SystemContext";
 
 type HazardKey = "earthquake" | "flood" | "fire";
 
@@ -314,6 +315,20 @@ const HAZARDS: Record<
 };
 
 export function SakshamSimulator(): ReactNode {
+  const { themeConfig } = useSystem();
+  const isWarmTheme = themeConfig.id === "amber" || themeConfig.id === "crimson";
+  const safeColor = isWarmTheme ? "#34D399" : themeConfig.accent;
+  const safeBorderStrong = isWarmTheme ? "rgba(52, 211, 153, 0.85)" : themeConfig.accent;
+  const safeBgStrong = isWarmTheme
+    ? "rgba(52, 211, 153, 0.14)"
+    : `rgba(${themeConfig.accentRgb.join(",")}, 0.14)`;
+  const safeBorderSoft = isWarmTheme
+    ? "rgba(52, 211, 153, 0.45)"
+    : `rgba(${themeConfig.accentRgb.join(",")}, 0.45)`;
+  const safeBgSoft = isWarmTheme
+    ? "rgba(52, 211, 153, 0.06)"
+    : `rgba(${themeConfig.accentRgb.join(",")}, 0.06)`;
+
   const [hazard, setHazard] = useState<HazardKey>("earthquake");
   const [stageIdx, setStageIdx] = useState(0);
   const [answers, setAnswers] = useState<(DrillChoice | null)[]>([null, null, null]);
@@ -380,7 +395,7 @@ export function SakshamSimulator(): ReactNode {
   return (
     <div className="flex flex-col gap-5">
       {/* Header: Hazard Selector Chips + Pinned SAKSHAM Readiness Score Meter */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/70 p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/70 p-4 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-2">
           {(["earthquake", "flood", "fire"] as HazardKey[]).map((key) => {
             const active = hazard === key;
@@ -391,8 +406,8 @@ export function SakshamSimulator(): ReactNode {
                 onClick={() => handleSelectHazard(key)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
                   active
-                    ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]"
-                    : "border-[rgba(244,246,250,0.12)] bg-[#16181F]/60 text-[#8E95A5] hover:text-[#F4F6FA]"
+                    ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]"
+                    : "border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/60 text-[var(--text-slate)] hover:text-[var(--text-ice)]"
                 }`}
               >
                 {key === "earthquake" && <AlertTriangle className="h-3.5 w-3.5" />}
@@ -407,12 +422,12 @@ export function SakshamSimulator(): ReactNode {
         {/* Live SAKSHAM Readiness Score Meter */}
         <div className="flex min-w-[230px] flex-col gap-1.5">
           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[#8E95A5]">SAKSHAM READINESS</span>
-            <span className="font-semibold text-[#38BDF8]">{readinessScore}%</span>
+            <span className="text-[var(--text-slate)]">SAKSHAM READINESS</span>
+            <span className="font-semibold text-[var(--accent)]">{readinessScore}%</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
             <div
-              className="h-full rounded-full bg-[#38BDF8] transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
               style={{ width: `${readinessScore}%` }}
             />
           </div>
@@ -421,9 +436,9 @@ export function SakshamSimulator(): ReactNode {
 
       {/* Drill Content OR Final Preparedness Report */}
       {!showReport ? (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/75 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/75 p-5 sm:p-6">
           {/* 3-Stage Stepper Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(244,246,250,0.08)] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-chrome)] pb-3">
             <div className="flex items-center gap-2">
               {currentHazard.stages.map((st, idx) => {
                 const isDone = answers[idx] !== null;
@@ -433,10 +448,10 @@ export function SakshamSimulator(): ReactNode {
                     key={st.stageCode}
                     className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase ${
                       isCurrent
-                        ? "border-[#38BDF8] bg-[#38BDF8]/14 text-[#38BDF8]"
+                        ? "border-[var(--accent)] bg-[var(--accent)]/14 text-[var(--accent)]"
                         : isDone
-                          ? "border-[rgba(244,246,250,0.2)] bg-white/[0.05] text-[#F4F6FA]"
-                          : "border-[rgba(244,246,250,0.08)] text-[#8E95A5]"
+                          ? "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] text-[var(--text-ice)]"
+                          : "border-[var(--border-chrome)] text-[var(--text-slate)]"
                     }`}
                   >
                     {st.stageCode}
@@ -445,12 +460,12 @@ export function SakshamSimulator(): ReactNode {
               })}
             </div>
 
-            <span className="font-mono text-[11px] text-[#8E95A5] uppercase">
+            <span className="font-mono text-[11px] text-[var(--text-slate)] uppercase">
               {currentHazard.label} Drill
             </span>
           </div>
 
-          <h4 className="font-display text-lg font-semibold text-[#F4F6FA] sm:text-xl">
+          <h4 className="font-display text-lg font-semibold text-[var(--text-ice)] sm:text-xl">
             {currentStage.prompt}
           </h4>
 
@@ -460,19 +475,30 @@ export function SakshamSimulator(): ReactNode {
               const isPicked = selectedChoice?.id === choice.id;
               const isOptimal = choice.rating === "optimal";
               let borderClass =
-                "border-[rgba(244,246,250,0.12)] bg-[#16181F]/65 hover:border-[#38BDF8]/60 hover:bg-[#16181F]";
+                "border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/65 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-charcoal)]";
+              let choiceStyle: React.CSSProperties | undefined;
 
               if (selectedChoice) {
                 if (isPicked && isOptimal) {
-                  borderClass = "border-[#38BDF8] bg-[#38BDF8]/14";
+                  borderClass = "";
+                  choiceStyle = {
+                    borderColor: safeBorderStrong,
+                    backgroundColor: safeBgStrong,
+                  };
                 } else if (isPicked && choice.rating === "risk") {
-                  borderClass = "border-[#F87171] bg-[#F87171]/12";
+                  borderClass =
+                    "border-[var(--status-error-border)] bg-[var(--status-error-bg)]";
                 } else if (isPicked) {
-                  borderClass = "border-amber-400/70 bg-amber-400/12";
+                  borderClass =
+                    "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)]";
                 } else if (isOptimal) {
-                  borderClass = "border-[#38BDF8]/40 bg-[#38BDF8]/5";
+                  borderClass = "";
+                  choiceStyle = {
+                    borderColor: safeBorderSoft,
+                    backgroundColor: safeBgSoft,
+                  };
                 } else {
-                  borderClass = "border-[rgba(244,246,250,0.06)] opacity-60";
+                  borderClass = "border-[var(--border-subtle)] opacity-60";
                 }
               }
 
@@ -482,18 +508,20 @@ export function SakshamSimulator(): ReactNode {
                   type="button"
                   disabled={selectedChoice !== null}
                   onClick={() => handlePickChoice(choice)}
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left font-sans text-xs text-[#F4F6FA] transition-colors sm:text-sm ${borderClass}`}
+                  style={choiceStyle}
+                  className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left font-sans text-xs text-[var(--text-ice)] transition-colors sm:text-sm ${borderClass}`}
                 >
                   <span>{choice.label}</span>
                   {isPicked && (
                     <span
                       className={`shrink-0 font-mono text-[10px] tracking-[0.14em] uppercase ${
                         isOptimal
-                          ? "text-[#38BDF8]"
+                          ? ""
                           : choice.rating === "risk"
-                            ? "text-[#F87171]"
-                            : "text-amber-300"
+                            ? "text-[var(--status-error-text)]"
+                            : "text-[var(--status-warning-text)]"
                       }`}
+                      style={isOptimal ? { color: safeColor } : undefined}
                     >
                       {isOptimal
                         ? "SAFE PROTOCOL ✓"
@@ -509,22 +537,27 @@ export function SakshamSimulator(): ReactNode {
 
           {/* Feedback + Next Button */}
           {selectedChoice && (
-            <div className="mt-1 flex flex-col justify-between gap-4 rounded-xl border border-[rgba(244,246,250,0.12)] bg-[#16181F]/80 p-4 sm:flex-row sm:items-center">
+            <div className="mt-1 flex flex-col justify-between gap-4 rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/80 p-4 sm:flex-row sm:items-center">
               <div className="flex flex-col gap-1">
                 <span
                   className={`font-mono text-[11px] font-semibold tracking-[0.16em] uppercase ${
                     selectedChoice.rating === "optimal"
-                      ? "text-[#38BDF8]"
+                      ? ""
                       : selectedChoice.rating === "risk"
-                        ? "text-[#F87171]"
-                        : "text-amber-300"
+                        ? "text-[var(--status-error-text)]"
+                        : "text-[var(--status-warning-text)]"
                   }`}
+                  style={
+                    selectedChoice.rating === "optimal"
+                      ? { color: safeColor }
+                      : undefined
+                  }
                 >
                   {selectedChoice.rating === "optimal"
                     ? "SAFE PROTOCOL ✓"
                     : "HAZARD RISK ✕ // DO'S & DON'TS"}
                 </span>
-                <p className="font-sans text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+                <p className="font-sans text-xs leading-relaxed text-[var(--text-body)] sm:text-sm">
                   {selectedChoice.feedback}
                 </p>
               </div>
@@ -532,7 +565,7 @@ export function SakshamSimulator(): ReactNode {
               <button
                 type="button"
                 onClick={handleAdvance}
-                className="shrink-0 rounded-full border border-[#38BDF8] bg-[#38BDF8]/15 px-5 py-2 font-mono text-xs font-medium tracking-[0.14em] text-[#F4F6FA] uppercase transition-colors hover:bg-[#38BDF8]/25"
+                className="shrink-0 rounded-full border border-[var(--accent)] bg-[var(--accent)]/15 px-5 py-2 font-mono text-xs font-medium tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:bg-[var(--accent)]/25"
               >
                 {stageIdx < currentHazard.stages.length - 1
                   ? "Next Stage →"
@@ -543,16 +576,16 @@ export function SakshamSimulator(): ReactNode {
         </div>
       ) : (
         /* Final Preparedness Report */
-        <div className="flex flex-col gap-5 rounded-2xl border border-[rgba(56,189,248,0.3)] bg-[#0B0C10]/80 p-6">
+        <div className="flex flex-col gap-5 rounded-2xl border border-[var(--accent)]/30 bg-[var(--bg-obsidian)]/80 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-[#38BDF8]" />
-              <span className="font-mono text-xs tracking-[0.18em] text-[#38BDF8] uppercase">
+              <ShieldCheck className="h-5 w-5 text-[var(--accent)]" />
+              <span className="font-mono text-xs tracking-[0.18em] text-[var(--accent)] uppercase">
                 Preparedness Report // {currentHazard.label}
               </span>
             </div>
 
-            <span className="rounded-full border border-[#38BDF8]/45 bg-[#38BDF8]/12 px-3.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#38BDF8] uppercase">
+            <span className="rounded-full border border-[var(--accent)]/45 bg-[var(--accent)]/12 px-3.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent)] uppercase">
               Readiness Tier: {readinessTier} ({readinessScore}%)
             </span>
           </div>
@@ -566,22 +599,22 @@ export function SakshamSimulator(): ReactNode {
                   key={st.stageCode}
                   className={`flex flex-col justify-between gap-2 rounded-xl border p-4 ${
                     isWeak
-                      ? "border-[#F87171]/45 bg-[#F87171]/8"
-                      : "border-[rgba(244,246,250,0.1)] bg-[#16181F]/70"
+                      ? "border-[var(--status-error-border)] bg-[var(--status-error-bg)]"
+                      : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/70"
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="text-[#8E95A5]">{st.stageCode}</span>
+                    <span className="text-[var(--text-slate)]">{st.stageCode}</span>
                     {ans?.rating === "optimal" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#38BDF8]" />
+                      <CheckCircle2 className="h-3.5 w-3.5" style={{ color: safeColor }} />
                     ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-[#F87171]" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-[var(--status-error-text)]" />
                     )}
                   </div>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#F4F6FA]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[var(--text-ice)]">
                     {ans?.points ?? 0}% Score
                   </span>
-                  <span className="font-sans text-xs text-[#8E95A5]">
+                  <span className="font-sans text-xs text-[var(--text-slate)]">
                     {isWeak ? "Priority Review Recommended" : "Protocol Verified"}
                   </span>
                 </div>
@@ -593,9 +626,9 @@ export function SakshamSimulator(): ReactNode {
             <button
               type="button"
               onClick={handleRetry}
-              className="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/55 bg-[#38BDF8]/12 px-5 py-2 font-mono text-xs tracking-[0.14em] text-[#F4F6FA] uppercase transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/22"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/55 bg-[var(--accent)]/12 px-5 py-2 font-mono text-xs tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]/22"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <RotateCcw className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Retry {currentHazard.label}</span>
             </button>
 
@@ -607,7 +640,7 @@ export function SakshamSimulator(): ReactNode {
                     key={k}
                     type="button"
                     onClick={() => handleSelectHazard(k)}
-                    className="rounded-full border border-[rgba(244,246,250,0.14)] px-4 py-2 font-mono text-xs tracking-[0.12em] text-[#8E95A5] uppercase transition-colors hover:border-[#38BDF8]/60 hover:text-[#F4F6FA]"
+                    className="rounded-full border border-[var(--border-chrome-strong)] px-4 py-2 font-mono text-xs tracking-[0.12em] text-[var(--text-slate)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--text-ice)]"
                   >
                     Switch to {HAZARDS[k].label}
                   </button>

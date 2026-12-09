@@ -138,12 +138,12 @@ export function Navbar(): ReactNode {
             isObsidianMode ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
           }`}
           style={{
-            backgroundColor: "var(--surface-glass)",
+            backgroundColor: "var(--surface-glass-strong)",
             backdropFilter: "blur(16px) saturate(160%)",
             WebkitBackdropFilter: "blur(16px) saturate(160%)",
-            border: "1px solid var(--border-chrome)",
+            border: "1px solid var(--border-chrome-strong)",
             boxShadow:
-              "inset 0 1px 0 rgba(244, 246, 250, 0.08), 0 16px 40px rgba(0, 0, 0, 0.45)",
+              "inset 0 1px 0 var(--inset-specular), 0 16px 40px var(--shadow-ambient)",
           }}
         />
 
@@ -166,9 +166,9 @@ export function Navbar(): ReactNode {
               onMouseLeave={() => setHoveredItem(null)}
               tabIndex={isObsidianMode ? 0 : -1}
               aria-hidden={!isObsidianMode}
-              className="inline-flex items-center gap-2 py-2 font-display text-base font-semibold tracking-tight text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
+              className="inline-flex items-center gap-2 py-2 font-display text-base font-semibold tracking-tight text-[var(--text-ice)] transition-colors hover:text-[var(--accent)]"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_var(--accent-cyan-glow)]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]" />
               <CipherText
                 text="HT"
                 active={hoveredItem === "HT"}
@@ -213,16 +213,16 @@ export function Navbar(): ReactNode {
             aria-pressed={recruiterMode}
             className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.14em] whitespace-nowrap uppercase transition-all duration-300 sm:text-[11px] ${
               recruiterMode
-                ? "border-[#38BDF8] bg-[#38BDF8] font-bold text-[#0B0C10] shadow-[0_0_18px_rgba(56,189,248,0.35)]"
-                : `border-[#38BDF8]/65 bg-[#38BDF8]/12 font-medium shadow-[0_0_14px_rgba(56,189,248,0.24)] hover:border-[#38BDF8] hover:bg-[#38BDF8]/20 ${
-                    isObsidianMode ? "text-[#F4F6FA]" : "text-[#0B0C10]"
+                ? "border-[var(--accent)] bg-[var(--accent)] font-bold text-[var(--text-on-accent)] shadow-[0_0_18px_rgba(var(--accent-rgb),0.35)]"
+                : `border-[var(--accent)]/65 bg-[var(--accent)]/12 font-medium shadow-[0_0_14px_rgba(var(--accent-rgb),0.24)] hover:border-[var(--accent)] hover:bg-[var(--accent)]/20 ${
+                    isObsidianMode ? "text-[var(--text-ice)]" : "text-[#0B0C10]"
                   }`
             }`}
           >
             {!recruiterMode && (
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               </span>
             )}
             <span>{recruiterMode ? "[ STUDIO VIEW ]" : "[ RECRUITER ]"}</span>
@@ -255,8 +255,8 @@ export function Navbar(): ReactNode {
                     onMouseLeave={() => setHoveredItem(null)}
                     className={`inline-block py-1 font-mono text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-300 sm:text-xs ${
                       isObsidianMode
-                        ? "text-[#F4F6FA] hover:text-[#38BDF8]"
-                        : "text-[#0B0C10] hover:text-[#0369A1]"
+                        ? "text-[var(--text-ice)] hover:text-[var(--accent)]"
+                        : "text-[#0B0C10] hover:text-[var(--hero-light-hover)]"
                     }`}
                   >
                     <CipherText
@@ -288,7 +288,7 @@ export function Navbar(): ReactNode {
               aria-label="Open command palette (Cmd+K or Ctrl+K)"
               className={`hidden items-center rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-wider whitespace-nowrap transition-all duration-300 sm:inline-flex ${
                 isObsidianMode
-                  ? "border-[rgba(244,246,250,0.14)] bg-transparent text-[#8E95A5] hover:border-[#38BDF8]/50 hover:text-[#F4F6FA]"
+                  ? "border-[var(--border-chrome-strong)] bg-transparent text-[var(--text-slate)] hover:border-[var(--accent)]/50 hover:text-[var(--text-ice)]"
                   : "border-[#0B0C10]/20 bg-white/10 text-[#0B0C10] hover:border-[#0B0C10]/45"
               }`}
             >
@@ -307,12 +307,12 @@ export function Navbar(): ReactNode {
               aria-pressed={soundOn}
               className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ${
                 isObsidianMode
-                  ? "text-[#F4F6FA] hover:bg-white/10 hover:text-[#38BDF8]"
+                  ? "text-[var(--text-ice)] hover:bg-[var(--surface-subtle-hover)] hover:text-[var(--accent)]"
                   : "text-[#0B0C10] hover:bg-white/25"
               }`}
             >
               {soundOn ? (
-                <Volume2 className="h-3.5 w-3.5 text-[#38BDF8]" />
+                <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />
               ) : (
                 <VolumeX className="h-3.5 w-3.5" />
               )}

@@ -8,6 +8,7 @@ import { MercuryCursor } from "@/components/MercuryCursor";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { Navbar } from "@/components/Navbar";
 import { SystemProvider } from "@/context/SystemContext";
+import { DEFAULT_THEME, THEME_IDS } from "@/data/themes";
 import "./globals.css";
 
 const spaceGrotesk = localFont({
@@ -82,13 +83,19 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_BOOT_SCRIPT = `(function(){var v=${JSON.stringify(THEME_IDS)};var t="${DEFAULT_THEME}";try{var q=new URLSearchParams(window.location.search).get("theme");if(q&&v.indexOf(q)!==-1){t=q;}else{try{var s=window.localStorage.getItem("portfolio-theme");if(s&&v.indexOf(s)!==-1)t=s;}catch(e){}}}catch(e){}document.documentElement.dataset.theme=t;})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg-obsidian)] text-[var(--text-ice)] font-sans selection:bg-[var(--accent-cyan-glow)] selection:text-[var(--text-ice)]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--bg-obsidian)] text-[var(--text-ice)] font-sans selection:bg-[var(--accent-glow)] selection:text-[var(--text-ice)]">
         <SystemProvider>
           <LenisProvider>
             <LiquidTransitionProvider>

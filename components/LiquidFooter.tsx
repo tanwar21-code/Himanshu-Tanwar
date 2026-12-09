@@ -171,7 +171,9 @@ export function LiquidFooter(): ReactNode {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Fluid cyan/obsidian radial glow blob modulated by cursor + bass energy
+      const [sr, sg, sb] = telemetry.theme.shaderAccentRgb;
+
+      // Fluid theme-accent radial glow blob modulated by cursor + bass energy
       const combinedEnergy = Math.max(state.energy, state.ambientBassEnergy);
       if (combinedEnergy > 0.002) {
         const cx = state.blobX * width;
@@ -185,13 +187,13 @@ export function LiquidFooter(): ReactNode {
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
         grad.addColorStop(
           0,
-          `rgba(56, 189, 248, ${(0.18 * combinedEnergy * alphaBoost).toFixed(4)})`
+          `rgba(${sr}, ${sg}, ${sb}, ${(0.18 * combinedEnergy * alphaBoost).toFixed(4)})`
         );
         grad.addColorStop(
           0.45,
-          `rgba(56, 189, 248, ${(0.07 * combinedEnergy * alphaBoost).toFixed(4)})`
+          `rgba(${sr}, ${sg}, ${sb}, ${(0.07 * combinedEnergy * alphaBoost).toFixed(4)})`
         );
-        grad.addColorStop(1, "rgba(11, 12, 16, 0)");
+        grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
       }
@@ -211,7 +213,7 @@ export function LiquidFooter(): ReactNode {
 
           ctx.beginPath();
           ctx.arc(r.x * width, r.y * height, currentRadius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(4)})`;
+          ctx.strokeStyle = `rgba(${sr}, ${sg}, ${sb}, ${alpha.toFixed(4)})`;
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
@@ -373,7 +375,7 @@ export function LiquidFooter(): ReactNode {
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="h-[2px] w-6 rounded-full bg-[var(--accent-cyan)]"
+              className="h-[2px] w-6 rounded-full bg-[var(--accent)]"
             />
             <span className="font-mono text-xs tracking-[0.22em] text-[var(--text-slate)] uppercase">
               04 // INITIATE CONTACT
@@ -381,7 +383,7 @@ export function LiquidFooter(): ReactNode {
           </div>
 
           {/* Oversized Display Headline */}
-          <h2 className="font-display text-6xl font-semibold tracking-tight text-[#F4F6FA] sm:text-7xl md:text-8xl lg:text-[7rem] lg:leading-[0.98]">
+          <h2 className="font-display text-6xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-7xl md:text-8xl lg:text-[7rem] lg:leading-[0.98]">
             Let&apos;s Talk
           </h2>
 
@@ -397,14 +399,14 @@ export function LiquidFooter(): ReactNode {
               onMouseLeave={() => setHoveredTarget(null)}
               data-cursor="COPY"
               aria-label={`Copy ${EMAIL} to clipboard`}
-              className="group relative inline-flex items-center gap-3 py-1.5 text-left font-display text-2xl font-medium tracking-tight text-[#F4F6FA] transition-all duration-300 hover:text-white hover:drop-shadow-[0_0_24px_rgba(56,189,248,0.55)] sm:text-3xl md:text-4xl"
+              className="group relative inline-flex items-center gap-3 py-1.5 text-left font-display text-2xl font-medium tracking-tight text-[var(--text-ice)] transition-all duration-300 hover:text-[var(--text-hover)] hover:drop-shadow-[0_0_24px_rgba(var(--accent-rgb),0.55)] sm:text-3xl md:text-4xl"
             >
               <span>{EMAIL}</span>
-              <Copy className="h-4 w-4 text-[var(--text-slate)] transition-colors duration-300 group-hover:text-[var(--accent-cyan)] sm:h-5 sm:w-5" />
+              <Copy className="h-4 w-4 text-[var(--text-slate)] transition-colors duration-300 group-hover:text-[var(--accent)] sm:h-5 sm:w-5" />
               {/* Underline Sweep */}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#F4F6FA] via-[#38BDF8] to-[#38BDF8] shadow-[0_0_12px_var(--accent-cyan-glow)] transition-transform duration-500 ease-out group-hover:scale-x-100"
+                className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[var(--text-ice)] via-[var(--accent)] to-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-500 ease-out group-hover:scale-x-100"
               />
             </button>
 
@@ -418,7 +420,7 @@ export function LiquidFooter(): ReactNode {
                 }}
                 onMouseLeave={() => setHoveredTarget(null)}
                 data-cursor="OPEN"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/75 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent-cyan)]/60 hover:bg-[var(--accent-cyan)]/10 hover:text-[var(--accent-cyan)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/75 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
               >
                 <CipherText
                   text="OPEN MAIL"
@@ -436,7 +438,7 @@ export function LiquidFooter(): ReactNode {
               aria-live="polite"
               className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[11px] tracking-[0.18em] uppercase transition-all duration-300 ${
                 copied
-                  ? "translate-y-0 border-[#38BDF8]/45 bg-[#38BDF8]/12 text-[#38BDF8] opacity-100 shadow-[0_0_16px_var(--accent-cyan-glow)]"
+                  ? "translate-y-0 border-[var(--accent)]/45 bg-[var(--accent)]/12 text-[var(--accent)] opacity-100 shadow-[0_0_16px_var(--accent-glow)]"
                   : hoveredTarget === "email"
                     ? "translate-y-0 border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/60 text-[var(--text-slate)] opacity-100"
                     : "-translate-y-1 border-transparent bg-transparent text-transparent opacity-0 pointer-events-none"
@@ -458,7 +460,7 @@ export function LiquidFooter(): ReactNode {
       {/* Minimal Bottom Footer Bar */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 border-t border-[var(--border-chrome)] pt-7 sm:flex-row sm:items-center">
         {/* Left: Copyright */}
-        <p className="font-mono text-xs tracking-[0.14em] text-[#8E95A5]">
+        <p className="font-mono text-xs tracking-[0.14em] text-[var(--text-slate)]">
           © 2026 Himanshu Tanwar
         </p>
 
@@ -479,7 +481,7 @@ export function LiquidFooter(): ReactNode {
                       playHoverSound();
                     }}
                     onMouseLeave={() => setHoveredTarget(null)}
-                    className="inline-flex items-center gap-1.5 py-1 font-mono text-xs tracking-[0.16em] text-[var(--text-slate)] uppercase transition-colors duration-300 hover:text-[#38BDF8]"
+                    className="inline-flex items-center gap-1.5 py-1 font-mono text-xs tracking-[0.16em] text-[var(--text-slate)] uppercase transition-colors duration-300 hover:text-[var(--accent)]"
                   >
                     <CipherText
                       text={link.label}
@@ -503,7 +505,7 @@ export function LiquidFooter(): ReactNode {
               playHoverSound();
             }}
             onMouseLeave={() => setHoveredTarget(null)}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/60 px-4 py-2 font-mono text-xs tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[#38BDF8]/60 hover:bg-[#38BDF8]/10 hover:text-[#38BDF8]"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/60 px-4 py-2 font-mono text-xs tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
           >
             <CipherText text="Back to Top" active={hoveredTarget === "top"} />
             <ArrowUp className="h-3.5 w-3.5" />

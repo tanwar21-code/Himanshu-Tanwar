@@ -220,14 +220,14 @@ export function LiquidTransitionProvider({
             preserveAspectRatio="none"
             className="h-full w-full"
           >
-            <path ref={fillPathRef} fill="#0B0C10" />
+            <path ref={fillPathRef} fill="var(--bg-obsidian)" />
             <path
               ref={edgePathRef}
               fill="none"
-              stroke="#38BDF8"
+              stroke="var(--accent)"
               strokeWidth="3"
               style={{
-                filter: "drop-shadow(0 0 12px rgba(56, 189, 248, 0.65))",
+                filter: "drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.65))",
               }}
             />
           </svg>

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { CipherText } from "@/components/CipherText";
 import { Magnetic } from "@/components/Magnetic";
+import { useSystem } from "@/context/SystemContext";
 import { playClickSound, playHoverSound } from "@/lib/sound";
 
 const CREDENTIAL_URL =
@@ -103,16 +104,16 @@ function TechSkillPill({
       onMouseLeave={() => setHovered(false)}
       className={`inline-flex cursor-default items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs tracking-[0.06em] transition-all duration-300 ${
         isDimmed
-          ? "border-[rgba(244,246,250,0.06)] bg-transparent text-[#8E95A5] opacity-25"
+          ? "border-[var(--border-subtle)] bg-transparent text-[var(--text-slate)] opacity-25"
           : isHighlighted
-            ? "border-[#38BDF8]/55 bg-[#38BDF8]/10 text-[#F4F6FA] opacity-100 shadow-[0_0_16px_rgba(56,189,248,0.12)]"
-            : "border-[rgba(244,246,250,0.12)] bg-[#16181F]/65 text-[#CBD5E1] opacity-100 hover:border-[#38BDF8]/65 hover:bg-[#38BDF8]/10 hover:text-[#F4F6FA]"
+            ? "border-[var(--accent)]/55 bg-[var(--accent)]/10 text-[var(--text-ice)] opacity-100 shadow-[0_0_16px_rgba(var(--accent-rgb),0.12)]"
+            : "border-[var(--border-chrome-strong)] bg-[var(--surface-glass)] text-[var(--text-body)] opacity-100 hover:border-[var(--accent)]/65 hover:bg-[var(--accent)]/10 hover:text-[var(--text-ice)]"
       }`}
     >
       {isHighlighted && (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]"
+          className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
         />
       )}
       <CipherText text={skill.label} active={hovered} />
@@ -127,6 +128,7 @@ function TechSkillPill({
  *   standalone foil-glass credential plaque, and connected milestone timeline.
  */
 export function AboutBento(): ReactNode {
+  const { themeConfig } = useSystem();
   const plaqueRef = useRef<HTMLDivElement>(null);
   const [isPlaqueHovered, setIsPlaqueHovered] = useState(false);
   const [istTime, setIstTime] = useState<string>("--:--:--");
@@ -175,7 +177,7 @@ export function AboutBento(): ReactNode {
   };
 
   const audioHairlineBorder =
-    "color-mix(in srgb, rgba(244, 246, 250, 0.08), rgba(56, 189, 248, calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))";
+    "color-mix(in srgb, var(--border-chrome), rgba(var(--accent-rgb), calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))";
 
   return (
     <section
@@ -191,14 +193,14 @@ export function AboutBento(): ReactNode {
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="h-[2px] w-6 rounded-full bg-[#38BDF8]"
+                  className="h-[2px] w-6 rounded-full bg-[var(--accent)]"
                 />
-                <span className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+                <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                   02 // ABOUT &amp; CAPABILITIES
                 </span>
               </div>
 
-              <h2 className="font-display text-4xl font-semibold tracking-tight text-[#F4F6FA] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04]">
+              <h2 className="font-display text-4xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04]">
                 Engineering Intelligence.
               </h2>
             </div>
@@ -206,12 +208,12 @@ export function AboutBento(): ReactNode {
             {/* Live Availability + IST Clock Telemetry Block */}
             <div className="flex flex-col items-start gap-8">
               {/* Live Availability Pill */}
-              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-3.5 py-1.5">
+              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3.5 py-1.5">
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_10px_var(--accent-cyan-glow)]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent-glow)]" />
                 </span>
-                <span className="font-sans text-xs font-medium text-[#F4F6FA]">
+                <span className="font-sans text-xs font-medium text-[var(--text-ice)]">
                   Available for AI Engineering &amp; ML Systems roles
                 </span>
               </div>
@@ -222,15 +224,15 @@ export function AboutBento(): ReactNode {
                 style={{ borderColor: audioHairlineBorder }}
               >
                 <span
-                  className="font-mono text-4xl font-semibold tracking-tight text-[#F4F6FA] tabular-nums md:text-5xl"
+                  className="font-mono text-4xl font-semibold tracking-tight text-[var(--text-ice)] tabular-nums md:text-5xl"
                   style={{
                     textShadow:
-                      "0 0 calc(24px + var(--audio-bass, 0) * 20px) rgba(56, 189, 248, calc(0.18 + var(--audio-bass, 0) * 0.38))",
+                      "0 0 calc(24px + var(--audio-bass, 0) * 20px) rgba(var(--accent-rgb), calc(0.18 + var(--audio-bass, 0) * 0.38))",
                   }}
                 >
                   {istTime}
                 </span>
-                <span className="font-mono text-[11px] tracking-[0.2em] text-[#8E95A5] uppercase">
+                <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--text-slate)] uppercase">
                   INDIA · IST (UTC+5:30)
                 </span>
               </div>
@@ -243,7 +245,7 @@ export function AboutBento(): ReactNode {
           {/* Block B — Interactive Domain-Filtered Tech Index */}
           <div className="flex flex-col gap-7">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <span className="font-mono text-xs tracking-[0.22em] text-[#8E95A5] uppercase">
+              <span className="font-mono text-xs tracking-[0.22em] text-[var(--text-slate)] uppercase">
                 TECH INDEX
               </span>
 
@@ -272,8 +274,8 @@ export function AboutBento(): ReactNode {
                       }}
                       className={`rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-200 ${
                         isSelected || isHoveredTab
-                          ? "border-[#38BDF8]/65 bg-[#38BDF8]/12 text-[#38BDF8]"
-                          : "border-[rgba(244,246,250,0.1)] bg-transparent text-[#8E95A5] hover:border-[rgba(244,246,250,0.25)] hover:text-[#F4F6FA]"
+                          ? "border-[var(--accent)]/65 bg-[var(--accent)]/12 text-[var(--accent)]"
+                          : "border-[var(--border-chrome)] bg-transparent text-[var(--text-slate)] hover:border-[var(--border-chrome-strong)] hover:text-[var(--text-ice)]"
                       }`}
                     >
                       {tab}
@@ -311,13 +313,13 @@ export function AboutBento(): ReactNode {
               className="relative overflow-hidden rounded-3xl p-6 sm:p-8"
               style={{
                 background:
-                  "radial-gradient(circle at top left, rgba(255, 255, 255, 0.03), transparent 60%), var(--surface-glass)",
+                  "radial-gradient(circle at top left, var(--surface-subtle), transparent 60%), var(--surface-glass)",
                 backdropFilter: "blur(16px)",
                 WebkitBackdropFilter: "blur(16px)",
                 border:
-                  "1px solid color-mix(in srgb, rgba(244, 246, 250, 0.12), rgba(56, 189, 248, calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))",
+                  "1px solid color-mix(in srgb, var(--border-chrome-strong), rgba(var(--accent-rgb), calc(0.10 + var(--audio-bass, 0) * 0.35)) calc(var(--audio-bass, 0) * 100%))",
                 boxShadow:
-                  "inset 0 1px 0 rgba(255, 255, 255, calc(0.10 + var(--audio-bass, 0) * 0.14)), 0 16px 40px rgba(0, 0, 0, 0.4)",
+                  "inset 0 1px 0 color-mix(in srgb, var(--inset-specular), rgba(255, 255, 255, 0.24) calc(var(--audio-bass, 0) * 100%)), 0 16px 40px var(--shadow-ambient)",
               }}
             >
               {/* 1px Specular Border Spotlight */}
@@ -328,7 +330,7 @@ export function AboutBento(): ReactNode {
                 }`}
                 style={{
                   background:
-                    "radial-gradient(360px circle at var(--spot-x, -999px) var(--spot-y, -999px), rgba(56, 189, 248, 0.8), rgba(244, 246, 250, 0.4) 38%, transparent 72%)",
+                    "radial-gradient(360px circle at var(--spot-x, -999px) var(--spot-y, -999px), rgba(var(--accent-rgb), 0.85), rgba(var(--accent-rgb), 0.28) 38%, transparent 72%)",
                   mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                   WebkitMask:
                     "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
@@ -341,7 +343,9 @@ export function AboutBento(): ReactNode {
               <svg
                 aria-hidden="true"
                 viewBox="0 0 180 180"
-                className="pointer-events-none absolute -top-8 -right-8 h-48 w-48 text-[#F4F6FA] opacity-[0.04]"
+                className={`pointer-events-none absolute -top-8 -right-8 h-48 w-48 text-[var(--text-ice)] ${
+                  themeConfig.isLight ? "opacity-[0.06]" : "opacity-[0.04]"
+                }`}
               >
                 <circle
                   cx="90"
@@ -374,37 +378,51 @@ export function AboutBento(): ReactNode {
               <div className="relative z-10 flex flex-col gap-6">
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+                    <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
                       VERIFIED CREDENTIAL · JUNE 2026
                     </span>
-                    <Award className="h-4 w-4 shrink-0 text-[#8E95A5]" />
+                    <Award className="h-4 w-4 shrink-0 text-[var(--text-slate)]" />
                   </div>
 
-                  <h3 className="font-display text-2xl font-semibold tracking-tight text-[#F4F6FA] sm:text-3xl">
+                  <h3 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-3xl">
                     Machine Learning Specialization
                   </h3>
 
                   {/* Co-Branded Translucent Issuer Pills */}
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center rounded-full border border-[#E25858]/40 bg-[#E25858]/15 px-3 py-1 font-sans text-xs font-medium tracking-wide text-[#F87171]">
+                    <span
+                      className="inline-flex items-center rounded-full border px-3 py-1 font-sans text-xs font-medium tracking-wide"
+                      style={{
+                        backgroundColor: "var(--cred-dl-bg)",
+                        borderColor: "var(--cred-dl-border)",
+                        color: "var(--cred-dl-text)",
+                      }}
+                    >
                       DeepLearning.AI
                     </span>
                     <span
                       aria-hidden="true"
-                      className="font-mono text-xs text-[#8E95A5]"
+                      className="font-mono text-xs text-[var(--text-slate)]"
                     >
                       ×
                     </span>
-                    <span className="inline-flex items-center rounded-full border border-[#B83A3A]/50 bg-[#8C1515]/20 px-3 py-1 font-sans text-xs font-medium tracking-wide text-[#FCA5A5]">
+                    <span
+                      className="inline-flex items-center rounded-full border px-3 py-1 font-sans text-xs font-medium tracking-wide"
+                      style={{
+                        backgroundColor: "var(--cred-st-bg)",
+                        borderColor: "var(--cred-st-border)",
+                        color: "var(--cred-st-text)",
+                      }}
+                    >
                       Stanford Online
                     </span>
                   </div>
 
                   {/* 3 Completed Modules */}
-                  <ol className="mt-1 flex flex-col gap-2 text-sm text-[#8E95A5]">
+                  <ol className="mt-1 flex flex-col gap-2 text-sm text-[var(--text-slate)]">
                     {SPECIALIZATION_MODULES.map((mod, idx) => (
                       <li key={mod} className="flex items-baseline gap-2.5">
-                        <span className="font-mono text-[11px] text-[#38BDF8]">
+                        <span className="font-mono text-[11px] text-[var(--accent)]">
                           0{idx + 1}
                         </span>
                         <span className="leading-snug">{mod}</span>
@@ -413,12 +431,12 @@ export function AboutBento(): ReactNode {
                   </ol>
                 </div>
 
-                <div className="flex flex-col justify-between gap-4 border-t border-[rgba(244,246,250,0.08)] pt-4 sm:flex-row sm:items-end">
+                <div className="flex flex-col justify-between gap-4 border-t border-[var(--border-chrome)] pt-4 sm:flex-row sm:items-end">
                   <div className="flex flex-col gap-1">
-                    <span className="font-sans text-xs font-medium text-[#CBD5E1]">
+                    <span className="font-sans text-xs font-medium text-[var(--text-body)]">
                       Andrew Ng · Adjunct Faculty, Stanford University
                     </span>
-                    <span className="font-mono text-[11px] tracking-[0.06em] text-[#8E95A5]">
+                    <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--text-slate)]">
                       ID: {CREDENTIAL_ID}
                     </span>
                   </div>
@@ -431,10 +449,10 @@ export function AboutBento(): ReactNode {
                       data-cursor="OPEN"
                       onClick={() => playClickSound()}
                       onMouseEnter={() => playHoverSound()}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#38BDF8]/45 bg-[#38BDF8]/10 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[#F4F6FA] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:bg-[#38BDF8]/10 hover:text-[#38BDF8] hover:shadow-[0_0_20px_var(--accent-cyan-glow)]"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent)]/45 bg-[var(--accent)]/10 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/15 hover:text-[var(--accent)] hover:shadow-[0_0_20px_var(--accent-glow)]"
                     >
                       <CipherText text="VERIFY CREDENTIAL" />
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent)]" />
                     </a>
                   </Magnetic>
                 </div>
@@ -447,7 +465,7 @@ export function AboutBento(): ReactNode {
             className="flex flex-col gap-8 border-t pt-14"
             style={{ borderColor: audioHairlineBorder }}
           >
-            <span className="font-mono text-xs tracking-[0.22em] text-[#8E95A5] uppercase">
+            <span className="font-mono text-xs tracking-[0.22em] text-[var(--text-slate)] uppercase">
               ENGINEERING MILESTONES
             </span>
 
@@ -455,7 +473,11 @@ export function AboutBento(): ReactNode {
               {/* 1px Vertical Gradient Rail */}
               <span
                 aria-hidden="true"
-                className="absolute top-2 bottom-2 left-0 w-px bg-gradient-to-b from-[#38BDF8]/50 via-white/15 to-transparent"
+                className="absolute top-2 bottom-2 left-0 w-px"
+                style={{
+                  background:
+                    "linear-gradient(to bottom, rgba(var(--accent-rgb), 0.55), var(--border-chrome-strong), transparent)",
+                }}
               />
 
               {MILESTONES.map((milestone, index) => {
@@ -469,14 +491,14 @@ export function AboutBento(): ReactNode {
                       aria-hidden="true"
                       className={`absolute -left-[28px] top-1.5 h-2.5 w-2.5 rounded-full border ${
                         isFirst
-                          ? "border-[#38BDF8] bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.7)]"
-                          : "border-[#8E95A5] bg-[#0B0C10]"
+                          ? "border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_12px_rgba(var(--accent-rgb),0.7)]"
+                          : "border-[var(--text-slate)] bg-[var(--bg-obsidian)]"
                       }`}
                     />
-                    <h3 className="font-display text-base font-semibold tracking-tight text-[#F4F6FA] sm:text-lg">
+                    <h3 className="font-display text-base font-semibold tracking-tight text-[var(--text-ice)] sm:text-lg">
                       {milestone.title}
                     </h3>
-                    <p className="font-sans text-sm leading-relaxed text-[#8E95A5]">
+                    <p className="font-sans text-sm leading-relaxed text-[var(--text-slate)]">
                       {milestone.detail}
                     </p>
                   </li>

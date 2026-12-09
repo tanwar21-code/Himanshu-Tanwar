@@ -245,6 +245,8 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uAccentCyan;
   uniform vec3 uTextInkBottom;
   uniform vec3 uTextInkTop;
+  uniform vec3 uChromaticWeights;
+  uniform float uXrayDesaturate;
   uniform float uTexturesReady;
   uniform float uHasMaskTexture;
   uniform float uTextReady;
@@ -342,10 +344,15 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
     vec2 coverUv = getCoverUv(clamp(vUv + fgParallax, 0.0, 1.0), uResolution, uImageSize);
     vec2 distortedUv = clamp(coverUv + totalDisp, 0.0, 1.0);
 
-    // Chromatic Wake: blue/cyan shifts further than red/green
-    vec2 uvR = clamp(coverUv + totalDisp * 0.80, 0.0, 1.0);
-    vec2 uvG = clamp(coverUv + totalDisp * 1.00, 0.0, 1.0);
-    vec2 uvB = clamp(coverUv + totalDisp * (1.65 + uAudioBass * 0.35), 0.0, 1.0);
+    // Chromatic Wake: dominant channel weighted by active theme
+    float maxWeight = max(uChromaticWeights.r, max(uChromaticWeights.g, uChromaticWeights.b));
+    float rBoost = step(maxWeight - 0.01, uChromaticWeights.r) * (uAudioBass * 0.35);
+    float gBoost = step(maxWeight - 0.01, uChromaticWeights.g) * (uAudioBass * 0.35);
+    float bBoost = step(maxWeight - 0.01, uChromaticWeights.b) * (uAudioBass * 0.35);
+
+    vec2 uvR = clamp(coverUv + totalDisp * (uChromaticWeights.r + rBoost), 0.0, 1.0);
+    vec2 uvG = clamp(coverUv + totalDisp * (uChromaticWeights.g + gBoost), 0.0, 1.0);
+    vec2 uvB = clamp(coverUv + totalDisp * (uChromaticWeights.b + bBoost), 0.0, 1.0);
 
     vec3 baseColor = vec3(
       texture2D(uTextureBase, uvR).r,
@@ -358,6 +365,11 @@ const HERO_FRAGMENT_SHADER = /* glsl */ `
       texture2D(uTextureReveal, uvG).g,
       texture2D(uTextureReveal, uvB).b
     );
+
+    if (uXrayDesaturate > 0.01) {
+      float revLuma = dot(revealColor.rgb, vec3(0.299, 0.587, 0.114));
+      revealColor.rgb = mix(revealColor.rgb, vec3(revLuma * 1.08), uXrayDesaturate);
+    }
 
     // 2. Subject Occlusion Mask (Cutout Alpha primary + cool-sky procedural fallback)
     float subjectMask = 0.0;
@@ -408,11 +420,13 @@ function HeroShaderPlane({
   telemetryRef,
   displayFontProbeRef,
   monoFontProbeRef,
+  fallbackBg,
 }: {
   interactionRef: React.RefObject<InteractionState>;
   telemetryRef: MutableRefObject<SystemTelemetry>;
   displayFontProbeRef: React.RefObject<HTMLHeadingElement | null>;
   monoFontProbeRef: React.RefObject<HTMLSpanElement | null>;
+  fallbackBg: string;
 }): ReactNode {
   const { size, viewport, gl } = useThree();
 
@@ -429,6 +443,11 @@ function HeroShaderPlane({
   } | null>(null);
   const texturesReadyRef = useRef(0);
   const heroDecayTimerRef = useRef(0);
+  const targetBgColorRef = useRef(new THREE.Color());
+  const targetAccentColorRef = useRef(new THREE.Color());
+  const targetInkBottomRef = useRef(new THREE.Color());
+  const targetInkTopRef = useRef(new THREE.Color());
+  const targetChromaticRef = useRef(new THREE.Vector3(0.8, 1.0, 1.65));
 
   // Create and manage WebGL resources (FBO, fallback texture, ShaderMaterial)
   useEffect(() => {
@@ -497,6 +516,8 @@ function HeroShaderPlane({
     );
     transparentFallbackTex.needsUpdate = true;
 
+    const initialTheme = telemetryRef.current.theme;
+
     const heroMat = new THREE.ShaderMaterial({
       vertexShader: PASS_THROUGH_VERTEX_SHADER,
       fragmentShader: HERO_FRAGMENT_SHADER,
@@ -518,10 +539,18 @@ function HeroShaderPlane({
         },
         uHoldOrigin: { value: new THREE.Vector2(0.5, 0.5) },
         uHoldCharge: { value: 0 },
-        uBgObsidian: { value: new THREE.Color("#0B0C10") },
-        uAccentCyan: { value: new THREE.Color("#38BDF8") },
-        uTextInkBottom: { value: new THREE.Color("#0B1220") },
-        uTextInkTop: { value: new THREE.Color("#0F172A") },
+        uBgObsidian: { value: new THREE.Color(initialTheme.bg) },
+        uAccentCyan: { value: new THREE.Color(initialTheme.shaderAccent) },
+        uTextInkBottom: { value: new THREE.Color(initialTheme.skyInkBottom) },
+        uTextInkTop: { value: new THREE.Color(initialTheme.skyInkTop) },
+        uChromaticWeights: {
+          value: new THREE.Vector3(
+            initialTheme.chromaticWeights[0],
+            initialTheme.chromaticWeights[1],
+            initialTheme.chromaticWeights[2]
+          ),
+        },
+        uXrayDesaturate: { value: initialTheme.xrayDesaturate },
         uTexturesReady: { value: 0 },
         uHasMaskTexture: { value: 0 },
         uTextReady: { value: 0 },
@@ -831,6 +860,45 @@ function HeroShaderPlane({
           )
         : 0;
 
+    // Smoothly morph shader palette uniforms toward the active theme without remounting WebGL
+    const activeTheme = telemetryRef.current.theme;
+    const themeLerp = Math.min(1, 0.12 + dt * 2.5);
+    targetBgColorRef.current.set(activeTheme.bg);
+    targetAccentColorRef.current.set(activeTheme.shaderAccent);
+    targetInkBottomRef.current.set(activeTheme.skyInkBottom);
+    targetInkTopRef.current.set(activeTheme.skyInkTop);
+    targetChromaticRef.current.set(
+      activeTheme.chromaticWeights[0],
+      activeTheme.chromaticWeights[1],
+      activeTheme.chromaticWeights[2]
+    );
+
+    (heroMaterial.uniforms.uBgObsidian.value as THREE.Color).lerp(
+      targetBgColorRef.current,
+      themeLerp
+    );
+    (heroMaterial.uniforms.uAccentCyan.value as THREE.Color).lerp(
+      targetAccentColorRef.current,
+      themeLerp
+    );
+    (heroMaterial.uniforms.uTextInkBottom.value as THREE.Color).lerp(
+      targetInkBottomRef.current,
+      themeLerp
+    );
+    (heroMaterial.uniforms.uTextInkTop.value as THREE.Color).lerp(
+      targetInkTopRef.current,
+      themeLerp
+    );
+    (heroMaterial.uniforms.uChromaticWeights.value as THREE.Vector3).lerp(
+      targetChromaticRef.current,
+      themeLerp
+    );
+    heroMaterial.uniforms.uXrayDesaturate.value = THREE.MathUtils.lerp(
+      heroMaterial.uniforms.uXrayDesaturate.value as number,
+      activeTheme.xrayDesaturate,
+      themeLerp
+    );
+
     // Update main hero uniforms
     heroMaterial.uniforms.uTrailTex.value = writeRT.texture;
     heroMaterial.uniforms.uResolution.value.set(size.width, size.height);
@@ -845,7 +913,7 @@ function HeroShaderPlane({
   return (
     <mesh ref={meshRef} scale={[viewport.width, viewport.height, 1]}>
       <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial color="#0B0C10" />
+      <meshBasicMaterial color={fallbackBg} />
     </mesh>
   );
 }
@@ -859,7 +927,7 @@ function HeroShaderPlane({
  * - Click-and-hold cyan shockwave ripples + Lenis/cursor Z-depth parallax
  */
 export function HeroCanvas(): ReactNode {
-  const { telemetryRef } = useSystem();
+  const { telemetryRef, themeConfig } = useSystem();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -1093,13 +1161,22 @@ export function HeroCanvas(): ReactNode {
             className="absolute inset-0 h-full w-full object-cover object-[50%_42%]"
           />
           <div className="absolute top-[24vh] left-[1.2vw] flex flex-col items-start">
-            <span className="mb-2 font-mono text-xs tracking-[0.28em] text-[#0B1220]/80 uppercase">
+            <span
+              className="mb-2 font-mono text-xs tracking-[0.28em] uppercase opacity-80"
+              style={{ color: themeConfig.skyInkBottom }}
+            >
               AI ENGINEER
             </span>
-            <p className="font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] text-[#0B1220]/82 md:text-[10.4vw]">
+            <p
+              className="font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] opacity-[0.82] md:text-[10.4vw]"
+              style={{ color: themeConfig.skyInkBottom }}
+            >
               HIMANSHU
             </p>
-            <p className="ml-[1.4vw] font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] text-[#0B1220]/82 md:text-[10.4vw]">
+            <p
+              className="ml-[1.4vw] font-display text-[13vw] leading-[0.86] font-bold tracking-[-0.04em] opacity-[0.82] md:text-[10.4vw]"
+              style={{ color: themeConfig.skyInkBottom }}
+            >
               TANWAR
             </p>
           </div>
@@ -1130,6 +1207,7 @@ export function HeroCanvas(): ReactNode {
               telemetryRef={telemetryRef}
               displayFontProbeRef={displayFontProbeRef}
               monoFontProbeRef={monoFontProbeRef}
+              fallbackBg={themeConfig.bg}
             />
           </Canvas>
         </div>

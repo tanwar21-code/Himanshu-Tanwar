@@ -6,6 +6,7 @@ import {
   useElementInView,
   usePrefersReducedMotion,
 } from "@/components/simulators/useSimulatorHooks";
+import { useSystem } from "@/context/SystemContext";
 
 type PrecisionKey = "FP32" | "FP16" | "INT8";
 
@@ -18,7 +19,6 @@ type PrecisionProfile = {
   latencyMs: number;
   mapPct: number;
   mapDelta: string;
-  boxColor: string;
 };
 
 const PROFILES: Record<PrecisionKey, PrecisionProfile> = {
@@ -31,7 +31,6 @@ const PROFILES: Record<PrecisionKey, PrecisionProfile> = {
     latencyMs: 71.4,
     mapPct: 91.4,
     mapDelta: "Baseline",
-    boxColor: "#FBBF24",
   },
   FP16: {
     key: "FP16",
@@ -42,7 +41,6 @@ const PROFILES: Record<PrecisionKey, PrecisionProfile> = {
     latencyMs: 26.3,
     mapPct: 91.1,
     mapDelta: "-0.3%",
-    boxColor: "#F4F6FA",
   },
   INT8: {
     key: "INT8",
@@ -53,7 +51,6 @@ const PROFILES: Record<PrecisionKey, PrecisionProfile> = {
     latencyMs: 15.6,
     mapPct: 90.6,
     mapDelta: "-0.8%",
-    boxColor: "#38BDF8",
   },
 };
 
@@ -121,6 +118,7 @@ const LOGICAL_WIDTH = 880;
 const LOGICAL_HEIGHT = 340;
 
 export function OpticSimulator(): ReactNode {
+  const { telemetryRef } = useSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fpsReadoutRef = useRef<HTMLSpanElement>(null);
@@ -201,8 +199,19 @@ export function OpticSimulator(): ReactNode {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Deep Obsidian sensor feed backdrop
-      ctx.fillStyle = "#08090D";
+      // Framed dark void sensor feed backdrop (preserved in Daylight mode)
+      const activeTheme = telemetryRef.current.theme;
+      const [ar, ag, ab] = activeTheme.accentRgb;
+      const boxColorForPrecision =
+        activeProfile.key === "INT8"
+          ? activeTheme.accent
+          : activeProfile.key === "FP16"
+            ? activeTheme.id === "crimson"
+              ? "#E4E4E7"
+              : "#F4F6FA"
+            : "#FBBF24";
+
+      ctx.fillStyle = activeTheme.voidBg;
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
       // Industrial grid
@@ -266,12 +275,12 @@ export function OpticSimulator(): ReactNode {
         ctx.beginPath();
         ctx.moveTo(det.x, det.y);
         ctx.lineTo(det.x + det.vx * 0.16, det.y + det.vy * 0.16);
-        ctx.strokeStyle = activeProfile.boxColor;
+        ctx.strokeStyle = boxColorForPrecision;
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
         // Corner brackets + box outline
-        ctx.strokeStyle = activeProfile.boxColor;
+        ctx.strokeStyle = boxColorForPrecision;
         ctx.lineWidth = 1.7;
         ctx.strokeRect(bx, by, tg.w, tg.h);
 
@@ -281,7 +290,7 @@ export function OpticSimulator(): ReactNode {
         const textW = ctx.measureText(label).width + 10;
         ctx.fillStyle = "rgba(11, 12, 16, 0.9)";
         ctx.fillRect(bx, by - 18, textW, 16);
-        ctx.fillStyle = activeProfile.boxColor;
+        ctx.fillStyle = boxColorForPrecision;
         ctx.fillText(label, bx + 5, by - 6);
       });
 
@@ -289,9 +298,9 @@ export function OpticSimulator(): ReactNode {
       if (!prefersReducedMotion) {
         const scanY = ((t * 90) % (LOGICAL_HEIGHT + 40)) - 20;
         const scanGrad = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
-        scanGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
-        scanGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.14)");
-        scanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        scanGrad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0)`);
+        scanGrad.addColorStop(0.5, `rgba(${ar}, ${ag}, ${ab}, 0.14)`);
+        scanGrad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
         ctx.fillStyle = scanGrad;
         ctx.fillRect(0, scanY - 12, LOGICAL_WIDTH, 24);
       }
@@ -305,7 +314,7 @@ export function OpticSimulator(): ReactNode {
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [isInView, precision, prefersReducedMotion]);
+  }, [isInView, precision, prefersReducedMotion, telemetryRef]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -314,7 +323,7 @@ export function OpticSimulator(): ReactNode {
         <div
           role="group"
           aria-label="Quantization precision selector"
-          className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[rgba(244,246,250,0.12)] bg-[#0B0C10]/80 p-1.5"
+          className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/80 p-1.5"
         >
           {(["FP32", "FP16", "INT8"] as const).map((key) => {
             const active = precision === key;
@@ -325,8 +334,8 @@ export function OpticSimulator(): ReactNode {
                 onClick={() => setPrecision(key)}
                 className={`rounded-xl px-4 py-1.5 font-mono text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
                   active
-                    ? "border border-[#38BDF8]/65 bg-[#38BDF8]/18 text-[#38BDF8]"
-                    : "border border-transparent text-[#8E95A5] hover:text-[#F4F6FA]"
+                    ? "border border-[var(--accent)]/65 bg-[var(--accent)]/18 text-[var(--accent)]"
+                    : "border border-transparent text-[var(--text-slate)] hover:text-[var(--text-ice)]"
                 }`}
               >
                 {key}
@@ -336,42 +345,42 @@ export function OpticSimulator(): ReactNode {
         </div>
 
         <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
-          <span className="inline-flex items-center gap-1.5 text-[#F4F6FA]">
-            <Gauge className="h-3.5 w-3.5 text-[#38BDF8]" />
+          <span className="inline-flex items-center gap-1.5 text-[var(--text-ice)]">
+            <Gauge className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span ref={fpsReadoutRef}>{profile.targetFps} FPS</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#8E95A5]">
-            <Cpu className="h-3.5 w-3.5 text-[#38BDF8]" />
+          <span className="inline-flex items-center gap-1.5 text-[var(--text-slate)]">
+            <Cpu className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span ref={latencyReadoutRef}>{profile.latencyMs.toFixed(1)} ms</span>
           </span>
         </div>
       </div>
 
-      {/* Synthetic Vision Sensor Viewport */}
+      {/* Synthetic Vision Sensor Viewport (Dark Framed Hardware Monitor) */}
       <div
         ref={containerRef}
-        className="relative aspect-[880/340] w-full overflow-hidden rounded-2xl border border-[rgba(244,246,250,0.14)] bg-[#08090D]"
+        className="relative aspect-[880/340] w-full overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)]"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
 
-        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-[rgba(244,246,250,0.14)] bg-[#0B0C10]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#F4F6FA] uppercase backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-white/15 bg-[#08090D]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#F4F6FA] uppercase backdrop-blur-sm">
           ENGINE: {profile.title}
         </div>
       </div>
 
       {/* Live Quantization Telemetry Bars */}
-      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[rgba(244,246,250,0.08)] bg-[#0B0C10]/65 p-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 md:grid-cols-3">
         {/* Throughput (FPS) */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[#8E95A5]">THROUGHPUT</span>
-            <span className="font-semibold text-[#38BDF8]">
+            <span className="text-[var(--text-slate)]">THROUGHPUT</span>
+            <span className="font-semibold text-[var(--accent)]">
               {profile.key === "INT8" ? "60+ FPS (63)" : `~${profile.targetFps} FPS`}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
             <div
-              className="h-full rounded-full bg-[#38BDF8] transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
               style={{ width: `${Math.min(100, (profile.targetFps / 65) * 100)}%` }}
             />
           </div>
@@ -380,14 +389,14 @@ export function OpticSimulator(): ReactNode {
         {/* VRAM Footprint */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[#8E95A5]">VRAM FOOTPRINT</span>
-            <span className="font-semibold text-[#F4F6FA]">
+            <span className="text-[var(--text-slate)]">VRAM FOOTPRINT</span>
+            <span className="font-semibold text-[var(--text-ice)]">
               {profile.vramGb.toFixed(2)} GB
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
             <div
-              className="h-full rounded-full bg-[#F4F6FA] transition-all duration-500"
+              className="h-full rounded-full bg-[var(--text-ice)] transition-all duration-500"
               style={{ width: `${(profile.vramGb / 4.0) * 100}%` }}
             />
           </div>
@@ -396,14 +405,14 @@ export function OpticSimulator(): ReactNode {
         {/* Accuracy Retention */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[#8E95A5]">mAP@0.5 RETENTION</span>
-            <span className="font-semibold text-[#38BDF8]">
+            <span className="text-[var(--text-slate)]">mAP@0.5 RETENTION</span>
+            <span className="font-semibold text-[var(--accent)]">
               {profile.mapPct.toFixed(1)}% ({profile.mapDelta})
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
             <div
-              className="h-full rounded-full bg-[#38BDF8]/80 transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent)]/80 transition-all duration-500"
               style={{ width: `${profile.mapPct}%` }}
             />
           </div>

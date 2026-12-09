@@ -13,6 +13,7 @@ import {
 import { CipherText } from "@/components/CipherText";
 import { TransitionLink } from "@/components/LiquidTransition";
 import { Magnetic } from "@/components/Magnetic";
+import { useSystem } from "@/context/SystemContext";
 import { PROJECTS, type Project } from "@/data/projects";
 import { playClickSound, playHoverSound } from "@/lib/sound";
 
@@ -45,6 +46,7 @@ function getServerFalseSnapshot(): boolean {
  */
 function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { telemetryRef } = useSystem();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -64,10 +66,15 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
 
     const draw = (now: number) => {
       const t = (now - startTime) * 0.001;
+      const activeTheme = telemetryRef.current.theme;
+      const [ar, ag, ab] = activeTheme.accentRgb;
+      const accentRgba = (a: number) => `rgba(${ar}, ${ag}, ${ab}, ${a})`;
+      const accentHex = activeTheme.accent;
+
       ctx.clearRect(0, 0, width, height);
 
-      // Deep Obsidian base
-      ctx.fillStyle = "#0B0C10";
+      // Framed dark void monitor base
+      ctx.fillStyle = activeTheme.voidBg;
       ctx.fillRect(0, 0, width, height);
 
       // Subtle architectural grid
@@ -103,9 +110,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
             else ctx.lineTo(px, py);
           }
           ctx.strokeStyle =
-            r === 50
-              ? "rgba(56, 189, 248, 0.75)"
-              : "rgba(244, 246, 250, 0.18)";
+            r === 50 ? accentRgba(0.75) : "rgba(244, 246, 250, 0.18)";
           ctx.lineWidth = r === 50 ? 1.4 : 1;
           ctx.stroke();
         }
@@ -113,13 +118,13 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
         // Sub-pixel registration scan sweep
         const sweepX = ((t * 55) % (width + 40)) - 20;
         const grad = ctx.createLinearGradient(sweepX - 30, 0, sweepX + 10, 0);
-        grad.addColorStop(0, "rgba(56, 189, 248, 0)");
-        grad.addColorStop(1, "rgba(56, 189, 248, 0.22)");
+        grad.addColorStop(0, accentRgba(0));
+        grad.addColorStop(1, accentRgba(0.22));
         ctx.fillStyle = grad;
         ctx.fillRect(sweepX - 30, 0, 40, height);
 
         // Reticle
-        ctx.strokeStyle = "#38BDF8";
+        ctx.strokeStyle = accentHex;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(cx - 12, cy);
@@ -150,7 +155,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
             node.y
           );
           ctx.strokeStyle = node.accent
-            ? "rgba(56, 189, 248, 0.45)"
+            ? accentRgba(0.45)
             : "rgba(244, 246, 250, 0.2)";
           ctx.lineWidth = 1.4;
           ctx.stroke();
@@ -170,7 +175,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
 
           ctx.beginPath();
           ctx.arc(px, py, 3, 0, Math.PI * 2);
-          ctx.fillStyle = "#38BDF8";
+          ctx.fillStyle = accentHex;
           ctx.fill();
         });
 
@@ -186,9 +191,9 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
         [source, router, ...targets].forEach((n, idx) => {
           ctx.beginPath();
           ctx.arc(n.x, n.y, idx === 1 ? 8 : 5, 0, Math.PI * 2);
-          ctx.fillStyle = idx === 1 ? "#38BDF8" : "#16181F";
+          ctx.fillStyle = idx === 1 ? accentHex : "#16181F";
           ctx.fill();
-          ctx.strokeStyle = idx === 1 ? "#F4F6FA" : "#38BDF8";
+          ctx.strokeStyle = idx === 1 ? "#F4F6FA" : accentHex;
           ctx.lineWidth = 1.5;
           ctx.stroke();
         });
@@ -208,7 +213,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
             const y = startY + r * (cellH + 4);
             ctx.fillStyle =
               val > 0.72
-                ? `rgba(56, 189, 248, ${0.25 + val * 0.45})`
+                ? accentRgba(0.25 + val * 0.45)
                 : `rgba(244, 246, 250, ${0.04 + val * 0.1})`;
             ctx.fillRect(x, y, cellW, cellH);
           }
@@ -221,7 +226,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
           {
             y: 174,
             w: 220 + Math.sin(t * 3.0) * 12,
-            color: "#38BDF8",
+            color: accentHex,
           },
         ];
         bars.forEach((b) => {
@@ -241,16 +246,14 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.strokeStyle =
-            ring === 0
-              ? "rgba(56, 189, 248, 0.72)"
-              : `rgba(56, 189, 248, ${0.38 - ring * 0.08})`;
+            ring === 0 ? accentRgba(0.72) : accentRgba(0.38 - ring * 0.08);
           ctx.lineWidth = ring === 0 ? 1.8 : 1.1;
           ctx.stroke();
         }
 
         ctx.beginPath();
         ctx.arc(cx, cy, 5 + breath * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#38BDF8";
+        ctx.fillStyle = accentHex;
         ctx.fill();
 
         // 30-day mood spline at bottom
@@ -276,9 +279,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.strokeStyle =
-            idx === 2
-              ? "rgba(56, 189, 248, 0.4)"
-              : "rgba(244, 246, 250, 0.14)";
+            idx === 2 ? accentRgba(0.4) : "rgba(244, 246, 250, 0.14)";
           ctx.lineWidth = 1;
           ctx.stroke();
         });
@@ -290,7 +291,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
           cx + Math.cos(sweepAngle) * 68,
           cy + Math.sin(sweepAngle) * 68
         );
-        ctx.strokeStyle = "#38BDF8";
+        ctx.strokeStyle = accentHex;
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
@@ -301,9 +302,9 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
           ctx.fillStyle = "rgba(244, 246, 250, 0.06)";
           ctx.fillRect(198, y, 108, 10);
           ctx.fillStyle = active
-            ? "#38BDF8"
+            ? accentHex
             : i < 4
-              ? "rgba(56, 189, 248, 0.42)"
+              ? accentRgba(0.42)
               : "rgba(244, 246, 250, 0.25)";
           ctx.fillRect(198, y, active ? 102 : 76 + ((i * 11) % 24), 10);
         }
@@ -314,7 +315,7 @@ function ProjectPreviewVisual({ project }: { project: Project }): ReactNode {
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [project.slug]);
+  }, [project.slug, telemetryRef]);
 
   return (
     <canvas
@@ -495,7 +496,7 @@ export function ProjectCatalogList({
                 );
                 setHoveredId((prev) => (prev === project.slug ? null : prev));
               }}
-              className="group relative border-t border-[var(--border-chrome)] py-8 transition-colors duration-300 hover:bg-white/[0.015] sm:py-11"
+              className="group relative border-t border-[var(--border-chrome)] py-8 transition-colors duration-300 hover:bg-[var(--surface-subtle)] sm:py-11"
             >
               <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-6">
                 {/* Stretched Case Study Link across primary row content */}
@@ -509,7 +510,7 @@ export function ProjectCatalogList({
                     <CipherText
                       text={project.number}
                       active={isRowHovered}
-                      className="text-xs tracking-[0.22em] text-[var(--text-slate)] transition-colors duration-300 group-hover:text-[var(--accent-cyan)]"
+                      className="text-xs tracking-[0.22em] text-[var(--text-slate)] transition-colors duration-300 group-hover:text-[var(--accent)]"
                     />
                   </div>
 
@@ -519,16 +520,16 @@ export function ProjectCatalogList({
                       ref={(el) => {
                         titleRefs.current[idx] = el;
                       }}
-                      className="font-display text-4xl font-semibold tracking-tight text-[var(--text-ice)] transition-colors duration-300 group-hover:text-white sm:text-5xl md:text-6xl will-change-transform"
+                      className="font-display text-4xl font-semibold tracking-tight text-[var(--text-ice)] transition-colors duration-300 group-hover:text-[var(--text-hover)] sm:text-5xl md:text-6xl will-change-transform"
                     >
                       {project.title}
                     </h3>
 
                     {isInProgress && (
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-cyan)]/30 bg-[var(--accent-cyan)]/10 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)] uppercase">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
                         <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-cyan)] opacity-75" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-cyan)]" />
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
                         </span>
                         <CipherText
                           text="IN PROGRESS // LAB"
@@ -540,7 +541,7 @@ export function ProjectCatalogList({
 
                   {/* Category / Subtitle + Role */}
                   <div className="flex flex-col gap-1 lg:col-span-4">
-                    <span className="font-sans text-sm font-medium text-[#CBD5E1] transition-colors duration-300 group-hover:text-[var(--text-ice)] sm:text-base">
+                    <span className="font-sans text-sm font-medium text-[var(--text-body)] transition-colors duration-300 group-hover:text-[var(--text-ice)] sm:text-base">
                       {project.subtitle}
                     </span>
                     <span className="font-mono text-[11px] tracking-[0.12em] text-[var(--text-slate)]">
@@ -569,7 +570,7 @@ export function ProjectCatalogList({
                           playClickSound();
                         }}
                         onMouseEnter={() => playHoverSound()}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/70 px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent-cyan)]/60 hover:bg-[var(--accent-cyan)]/10 hover:text-[var(--accent-cyan)]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/70 px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-[var(--text-ice)] uppercase transition-all duration-300 hover:border-[var(--accent)]/60 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
                       >
                         <CipherText text="GITHUB" />
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -586,7 +587,7 @@ export function ProjectCatalogList({
                         playClickSound();
                       }}
                       onMouseEnter={() => playHoverSound()}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-cyan)]/40 bg-[var(--accent-cyan)]/10 px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-[var(--accent-cyan)] uppercase transition-all duration-300 hover:border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-[var(--accent)] uppercase transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/20"
                     >
                       <span>LIVE</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -612,19 +613,19 @@ export function ProjectCatalogList({
         <div
           ref={previewRef}
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-40 w-[320px] overflow-hidden rounded-2xl border border-[rgba(244,246,250,0.16)] bg-[#0B0C10]/95 shadow-[0_24px_64px_rgba(0,0,0,0.65)] will-change-transform"
+          className="pointer-events-none fixed top-0 left-0 z-40 w-[320px] overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--surface-modal)] will-change-transform"
           style={{
             boxShadow:
-              "0 24px 64px rgba(0, 0, 0, 0.7), 0 0 28px rgba(56, 189, 248, 0.12)",
+              "0 24px 64px var(--shadow-ambient), 0 0 28px rgba(var(--accent-rgb), 0.14)",
           }}
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden">
             <ProjectPreviewVisual project={hoveredProject} />
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between border-b border-white/[0.08] bg-[#0B0C10]/65 px-3.5 py-2 backdrop-blur-md">
+            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between border-b border-[var(--border-chrome)] bg-[var(--surface-glass-strong)] px-3.5 py-2 backdrop-blur-md">
               <span className="font-mono text-[10px] tracking-[0.2em] text-[var(--text-ice)] uppercase">
                 {hoveredProject.number} {"//"} {hoveredProject.title}
               </span>
-              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)]">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent)]">
                 {hoveredProject.year}
               </span>
             </div>
@@ -637,7 +638,7 @@ export function ProjectCatalogList({
 
 /**
  * Selected Work section (#work) with:
- * - Seamless Daylight-to-Obsidian architectural top bridge
+ * - Seamless Hero-to-Canvas architectural top bridge
  * - 3 flagship featured project rows separated by 1px --border-chrome hairlines
  * - Floating velocity-skewed preview card + Mercury cursor "VIEW" / "OPEN" states
  * - Lenis velocity-driven kinetic typography on project titles
@@ -651,7 +652,7 @@ export function SelectedWork(): ReactNode {
       id="work"
       className="relative z-20 -mt-28 w-full bg-transparent text-[var(--text-ice)] sm:-mt-36"
     >
-      {/* Seamless Daylight-to-Obsidian Architectural Transition */}
+      {/* Seamless Hero-to-Canvas Architectural Transition */}
       <div
         aria-hidden="true"
         className="pointer-events-none relative h-28 w-full overflow-hidden sm:h-36"
@@ -660,7 +661,7 @@ export function SelectedWork(): ReactNode {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(11, 12, 16, 0) 0%, rgba(11, 12, 16, 0.72) 56%, #0B0C10 100%)",
+              "linear-gradient(to bottom, rgba(var(--bg-obsidian-rgb), 0) 0%, rgba(var(--bg-obsidian-rgb), 0.72) 56%, var(--bg-obsidian) 100%)",
           }}
         />
         <svg
@@ -670,18 +671,18 @@ export function SelectedWork(): ReactNode {
         >
           <path
             d="M 0 120 L 0 72 Q 720 0 1440 72 L 1440 120 Z"
-            fill="#0B0C10"
+            fill="var(--bg-obsidian)"
           />
           <path
             d="M 0 72 Q 720 0 1440 72"
             fill="none"
-            stroke="rgba(244, 246, 250, 0.1)"
+            stroke="var(--border-chrome)"
             strokeWidth="1.2"
           />
         </svg>
       </div>
 
-      {/* Deep Obsidian Section Body */}
+      {/* Primary Section Body */}
       <div className="bg-[var(--bg-obsidian)] px-6 pt-10 pb-28 sm:px-[4vw] sm:pt-14 sm:pb-36">
         <div className="mx-auto w-full max-w-7xl">
           {/* Header Row */}
@@ -690,7 +691,7 @@ export function SelectedWork(): ReactNode {
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="h-[2px] w-6 rounded-full bg-[var(--accent-cyan)]"
+                  className="h-[2px] w-6 rounded-full bg-[var(--accent)]"
                 />
                 <span className="font-mono text-xs tracking-[0.22em] text-[var(--text-slate)] uppercase">
                   {"// SELECTED WORK"}
@@ -713,7 +714,7 @@ export function SelectedWork(): ReactNode {
             <TransitionLink
               href="/explore"
               data-cursor="OPEN"
-              className="group inline-flex items-center gap-3 rounded-full border border-[rgba(244,246,250,0.14)] bg-[rgba(22,24,31,0.72)] px-7 py-3.5 font-mono text-xs font-medium tracking-[0.18em] text-[#F4F6FA] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md transition-all duration-300 hover:border-[#38BDF8]/70 hover:bg-[rgba(22,24,31,0.92)] hover:text-[#38BDF8] hover:shadow-[0_0_28px_rgba(56,189,248,0.22)]"
+              className="group inline-flex items-center gap-3 rounded-full border border-[var(--border-chrome-strong)] bg-[var(--surface-glass)] px-7 py-3.5 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[inset_0_1px_0_var(--inset-specular)] backdrop-blur-md transition-all duration-300 hover:border-[var(--accent)]/70 hover:bg-[var(--surface-glass-strong)] hover:text-[var(--accent)] hover:shadow-[0_0_28px_rgba(var(--accent-rgb),0.22)]"
             >
               <span>Explore More</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

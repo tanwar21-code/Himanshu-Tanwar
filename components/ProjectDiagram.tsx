@@ -3,6 +3,7 @@
 import { Activity } from "lucide-react";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { CipherText } from "@/components/CipherText";
+import { useSystem } from "@/context/SystemContext";
 import type { Project } from "@/data/projects";
 import { playHoverSound } from "@/lib/sound";
 
@@ -217,20 +218,26 @@ const NODE_DETAILS: Record<Project["slug"], Record<string, NodeInfo>> = {
   },
 };
 
+type DiagramProps = {
+  activeNodeId: string | null;
+  onHoverNode: (id: string | null) => void;
+  reducedMotion: boolean;
+  themeAccent: string;
+  accentRgba: (alpha: number) => string;
+};
+
 function VyomDiagram({
   activeNodeId,
   onHoverNode,
   reducedMotion,
-}: {
-  activeNodeId: string | null;
-  onHoverNode: (id: string | null) => void;
-  reducedMotion: boolean;
-}): ReactNode {
+  themeAccent,
+  accentRgba,
+}: DiagramProps): ReactNode {
   const strokeFor = (id: string, isOutput = false) =>
     activeNodeId === id
-      ? "#38BDF8"
+      ? themeAccent
       : isOutput
-        ? "rgba(56, 189, 248, 0.45)"
+        ? accentRgba(0.45)
         : "rgba(244, 246, 250, 0.16)";
 
   return (
@@ -275,7 +282,7 @@ function VyomDiagram({
       {/* Animated Cyan Signal Paths */}
       <g
         fill="none"
-        stroke="#38BDF8"
+        stroke={themeAccent}
         strokeOpacity="0.65"
         strokeWidth="1.75"
         strokeDasharray="6 10"
@@ -340,12 +347,12 @@ function VyomDiagram({
       {/* Traveling Data Packets */}
       {!reducedMotion && (
         <g filter="url(#vyom-glow)">
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.8s" repeatCount="indefinite">
               <mpath href="#vyom-full-top" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.8s" begin="1.4s" repeatCount="indefinite">
               <mpath href="#vyom-full-bot" />
             </animateMotion>
@@ -408,8 +415,8 @@ function VyomDiagram({
             strokeWidth="1"
             strokeDasharray="3 3"
           />
-          <path d="M -18 -6 A 18 12 0 0 1 12 -9" fill="none" stroke="#38BDF8" strokeWidth="1.8" />
-          <ellipse cx="0" cy="0" rx="10" ry="6" fill="rgba(56,189,248,0.12)" stroke="#F4F6FA" strokeOpacity="0.45" strokeWidth="1" />
+          <path d="M -18 -6 A 18 12 0 0 1 12 -9" fill="none" stroke={themeAccent} strokeWidth="1.8" />
+          <ellipse cx="0" cy="0" rx="10" ry="6" fill={accentRgba(0.12)} stroke="#F4F6FA" strokeOpacity="0.45" strokeWidth="1" />
         </g>
       </g>
 
@@ -496,7 +503,7 @@ function VyomDiagram({
         <text
           x="318"
           y="152"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.5"
@@ -534,7 +541,7 @@ function VyomDiagram({
           <path
             d="M 0 12 Q 10 -16 20 12 T 40 12 T 60 12 T 80 12 T 100 12 T 120 12"
             fill="none"
-            stroke="#38BDF8"
+            stroke={themeAccent}
             strokeWidth="1.6"
             strokeDasharray="120"
           >
@@ -574,7 +581,7 @@ function VyomDiagram({
         <text
           x="504"
           y="152"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.5"
@@ -606,10 +613,10 @@ function VyomDiagram({
           <circle cx="8" cy="6" r="2.5" fill="#F4F6FA" />
           <circle cx="14" cy="22" r="2.5" fill="#F4F6FA" />
           <circle cx="6" cy="36" r="2.5" fill="#F4F6FA" />
-          <circle cx="108" cy="10" r="2.5" fill="#38BDF8" />
-          <circle cx="114" cy="24" r="2.5" fill="#38BDF8" />
-          <circle cx="104" cy="36" r="2.5" fill="#38BDF8" />
-          <g stroke="#38BDF8" strokeWidth="1.3" strokeDasharray="4 4">
+          <circle cx="108" cy="10" r="2.5" fill={themeAccent} />
+          <circle cx="114" cy="24" r="2.5" fill={themeAccent} />
+          <circle cx="104" cy="36" r="2.5" fill={themeAccent} />
+          <g stroke={themeAccent} strokeWidth="1.3" strokeDasharray="4 4">
             <line x1="8" y1="6" x2="108" y2="10">
               {!reducedMotion && (
                 <animate
@@ -672,7 +679,7 @@ function VyomDiagram({
         <text
           x="690"
           y="152"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.5"
@@ -710,8 +717,8 @@ function VyomDiagram({
           />
           <polygon
             points="6,4 74,4 74,38 6,38"
-            fill="rgba(56,189,248,0.1)"
-            stroke="#38BDF8"
+            fill={accentRgba(0.1)}
+            stroke={themeAccent}
             strokeWidth="1.4"
           >
             {!reducedMotion && (
@@ -750,7 +757,7 @@ function VyomDiagram({
           cx="842"
           cy="140"
           r="4"
-          fill="#38BDF8"
+          fill={themeAccent}
           filter="url(#vyom-glow)"
         >
           {!reducedMotion && (
@@ -765,7 +772,7 @@ function VyomDiagram({
         <text
           x="852"
           y="143"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="9"
           fontWeight="600"
           className="font-mono"
@@ -809,21 +816,21 @@ function VyomDiagram({
           width="92"
           height="22"
           rx="11"
-          fill="rgba(56,189,248,0.14)"
-          stroke="rgba(56,189,248,0.45)"
+          fill={accentRgba(0.14)}
+          stroke={accentRgba(0.45)}
           strokeWidth="1"
         />
         <text
           x="882"
           y="234"
           textAnchor="middle"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="9"
           className="font-mono"
         >
           SUB-PIXEL
         </text>
-        <g transform="translate(882, 260)" stroke="#38BDF8" strokeWidth="1.2">
+        <g transform="translate(882, 260)" stroke={themeAccent} strokeWidth="1.2">
           <line x1="-10" y1="0" x2="10" y2="0" />
           <line x1="0" y1="-10" x2="0" y2="10" />
           <circle cx="0" cy="0" r="6" fill="none" stroke="#F4F6FA" />
@@ -837,16 +844,14 @@ function SparcDiagram({
   activeNodeId,
   onHoverNode,
   reducedMotion,
-}: {
-  activeNodeId: string | null;
-  onHoverNode: (id: string | null) => void;
-  reducedMotion: boolean;
-}): ReactNode {
+  themeAccent,
+  accentRgba,
+}: DiagramProps): ReactNode {
   const strokeFor = (id: string, accent = false) =>
     activeNodeId === id
-      ? "#38BDF8"
+      ? themeAccent
       : accent
-        ? "rgba(56, 189, 248, 0.45)"
+        ? accentRgba(0.45)
         : "rgba(244, 246, 250, 0.16)";
 
   return (
@@ -902,7 +907,7 @@ function SparcDiagram({
 
       {/* Animated Branch Highlights */}
       <g fill="none" strokeWidth="1.8" strokeDasharray="6 10">
-        <path d="M 164 200 L 258 200" stroke="#38BDF8" strokeOpacity="0.7">
+        <path d="M 164 200 L 258 200" stroke={themeAccent} strokeOpacity="0.7">
           {!reducedMotion && (
             <animate
               attributeName="stroke-dashoffset"
@@ -915,7 +920,7 @@ function SparcDiagram({
         </path>
         <path
           d="M 352 162 C 384 100, 412 88, 464 88"
-          stroke="#38BDF8"
+          stroke={themeAccent}
           strokeOpacity="0.7"
         >
           {!reducedMotion && (
@@ -930,7 +935,7 @@ function SparcDiagram({
         </path>
         <path
           d="M 586 50 C 586 14, 96 14, 96 156"
-          stroke="#38BDF8"
+          stroke={themeAccent}
           strokeOpacity="0.75"
         >
           {!reducedMotion && (
@@ -943,7 +948,7 @@ function SparcDiagram({
             />
           )}
         </path>
-        <path d="M 610 200 L 686 200" stroke="#38BDF8" strokeOpacity="0.7">
+        <path d="M 610 200 L 686 200" stroke={themeAccent} strokeOpacity="0.7">
           {!reducedMotion && (
             <animate
               attributeName="stroke-dashoffset"
@@ -970,12 +975,12 @@ function SparcDiagram({
       {/* Dynamic Alternating Request Packets Across All 3 Branches */}
       {!reducedMotion && (
         <g filter="url(#sparc-glow)">
-          <circle r="4" fill="#38BDF8">
+          <circle r="4" fill={themeAccent}>
             <animateMotion dur="2.6s" repeatCount="indefinite">
               <mpath href="#sparc-flow-cache" />
             </animateMotion>
           </circle>
-          <circle r="4" fill="#38BDF8">
+          <circle r="4" fill={themeAccent}>
             <animateMotion dur="2.6s" begin="0.85s" repeatCount="indefinite">
               <mpath href="#sparc-flow-local" />
             </animateMotion>
@@ -997,7 +1002,7 @@ function SparcDiagram({
           height="24"
           rx="12"
           fill="#0B0C10"
-          stroke="#38BDF8"
+          stroke={themeAccent}
           strokeOpacity="0.55"
           strokeWidth="1"
         />
@@ -1005,7 +1010,7 @@ function SparcDiagram({
           x="74"
           y="15"
           textAnchor="middle"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           fontWeight="600"
           className="font-mono"
@@ -1034,7 +1039,7 @@ function SparcDiagram({
           stroke={strokeFor("prompt")}
           strokeWidth="1.5"
         />
-        <text x="44" y="184" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="44" y="184" fill={themeAccent} fontSize="10" className="font-mono">
           INGRESS
         </text>
         <text
@@ -1073,7 +1078,7 @@ function SparcDiagram({
           cy="200"
           r="28"
           fill="none"
-          stroke="#38BDF8"
+          stroke={themeAccent}
           strokeOpacity="0.25"
           strokeDasharray="3 4"
         />
@@ -1092,7 +1097,7 @@ function SparcDiagram({
           x="320"
           y="214"
           textAnchor="middle"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="11"
           className="font-mono"
         >
@@ -1120,7 +1125,7 @@ function SparcDiagram({
           stroke={strokeFor("cache", true)}
           strokeWidth="1.5"
         />
-        <text x="482" y="74" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="482" y="74" fill={themeAccent} fontSize="10" className="font-mono">
           BRANCH 01 // FAST PATH
         </text>
         <text
@@ -1189,7 +1194,7 @@ function SparcDiagram({
           stroke="rgba(244,246,250,0.1)"
           strokeWidth="1"
         />
-        <text x="472" y="264" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="472" y="264" fill={themeAccent} fontSize="10" className="font-mono">
           • Simple Query →
         </text>
         <text x="472" y="316" fill="#F4F6FA" fontSize="10" className="font-mono">
@@ -1217,7 +1222,7 @@ function SparcDiagram({
           stroke={strokeFor("local", true)}
           strokeWidth="1.5"
         />
-        <text x="704" y="186" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="704" y="186" fill={themeAccent} fontSize="10" className="font-mono">
           BRANCH 02 // LOCAL PATH
         </text>
         <text
@@ -1230,7 +1235,7 @@ function SparcDiagram({
         >
           Local Lightweight LLM
         </text>
-        <text x="704" y="226" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="704" y="226" fill={themeAccent} fontSize="10" className="font-mono">
           ZERO MARGINAL COST
         </text>
       </g>
@@ -1280,16 +1285,14 @@ function OpticDiagram({
   activeNodeId,
   onHoverNode,
   reducedMotion,
-}: {
-  activeNodeId: string | null;
-  onHoverNode: (id: string | null) => void;
-  reducedMotion: boolean;
-}): ReactNode {
+  themeAccent,
+  accentRgba,
+}: DiagramProps): ReactNode {
   const strokeFor = (id: string, accent = false) =>
     activeNodeId === id
-      ? "#38BDF8"
+      ? themeAccent
       : accent
-        ? "rgba(56, 189, 248, 0.5)"
+        ? accentRgba(0.5)
         : "rgba(244, 246, 250, 0.16)";
 
   return (
@@ -1323,7 +1326,7 @@ function OpticDiagram({
       {/* Animated Cyan Signal Dashed Connectors */}
       <g
         fill="none"
-        stroke="#38BDF8"
+        stroke={themeAccent}
         strokeOpacity="0.7"
         strokeWidth="1.8"
         strokeDasharray="6 8"
@@ -1371,12 +1374,12 @@ function OpticDiagram({
               <mpath href="#optic-stream" />
             </animateMotion>
           </circle>
-          <circle r="4" fill="#38BDF8">
+          <circle r="4" fill={themeAccent}>
             <animateMotion dur="1.4s" begin="0.4s" repeatCount="indefinite">
               <mpath href="#optic-p3" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="1.4s" begin="1.0s" repeatCount="indefinite">
               <mpath href="#optic-p3" />
             </animateMotion>
@@ -1512,12 +1515,12 @@ function OpticDiagram({
         <g transform="translate(284, 166)" stroke="#8E95A5" strokeWidth="1.2">
           <line x1="14" y1="24" x2="62" y2="8" />
           <line x1="14" y1="24" x2="62" y2="40" />
-          <line x1="62" y1="8" x2="114" y2="24" stroke="#38BDF8" />
-          <line x1="62" y1="40" x2="114" y2="24" stroke="#38BDF8" />
+          <line x1="62" y1="8" x2="114" y2="24" stroke={themeAccent} />
+          <line x1="62" y1="40" x2="114" y2="24" stroke={themeAccent} />
           <circle cx="14" cy="24" r="6" fill="#0B0C10" stroke="#F4F6FA" />
-          <circle cx="62" cy="8" r="6" fill="#0B0C10" stroke="#38BDF8" />
-          <circle cx="62" cy="40" r="6" fill="#0B0C10" stroke="#38BDF8" />
-          <circle cx="114" cy="24" r="6" fill="#38BDF8" stroke="#F4F6FA" />
+          <circle cx="62" cy="8" r="6" fill="#0B0C10" stroke={themeAccent} />
+          <circle cx="62" cy="40" r="6" fill="#0B0C10" stroke={themeAccent} />
+          <circle cx="114" cy="24" r="6" fill={themeAccent} stroke="#F4F6FA" />
         </g>
 
         <text x="274" y="256" fill="#8E95A5" fontSize="10" className="font-mono">
@@ -1545,7 +1548,7 @@ function OpticDiagram({
           stroke={strokeFor("calibration", true)}
           strokeWidth="1.5"
         />
-        <text x="494" y="100" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="494" y="100" fill={themeAccent} fontSize="10" className="font-mono">
           STAGE 03 // QUANTIZE
         </text>
         <text
@@ -1574,10 +1577,10 @@ function OpticDiagram({
           </text>
           <rect x="44" y="26" width="64" height="9" rx="4.5" fill="rgba(244,246,250,0.7)" />
 
-          <text x="0" y="58" fill="#38BDF8" fontSize="9" fontWeight="600" className="font-mono">
+          <text x="0" y="58" fill={themeAccent} fontSize="9" fontWeight="600" className="font-mono">
             8-BIT
           </text>
-          <rect x="44" y="50" width="32" height="9" rx="4.5" fill="#38BDF8" filter="url(#optic-glow)">
+          <rect x="44" y="50" width="32" height="9" rx="4.5" fill={themeAccent} filter="url(#optic-glow)">
             {!reducedMotion && (
               <animate
                 attributeName="width"
@@ -1589,7 +1592,7 @@ function OpticDiagram({
           </rect>
         </g>
 
-        <text x="494" y="256" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="494" y="256" fill={themeAccent} fontSize="10" className="font-mono">
           ~28% VRAM FOOTPRINT
         </text>
       </g>
@@ -1614,7 +1617,7 @@ function OpticDiagram({
           stroke={strokeFor("tensorrt", true)}
           strokeWidth="1.7"
         />
-        <text x="730" y="100" fill="#38BDF8" fontSize="10" className="font-mono">
+        <text x="730" y="100" fill={themeAccent} fontSize="10" className="font-mono">
           STAGE 04 // RUNTIME
         </text>
         <text
@@ -1650,7 +1653,7 @@ function OpticDiagram({
             width="168"
             height="12"
             rx="6"
-            fill="#38BDF8"
+            fill={themeAccent}
             filter="url(#optic-glow)"
           >
             {!reducedMotion && (
@@ -1670,14 +1673,14 @@ function OpticDiagram({
           width="156"
           height="28"
           rx="14"
-          fill="rgba(56,189,248,0.14)"
-          stroke="rgba(56,189,248,0.5)"
+          fill={accentRgba(0.14)}
+          stroke={accentRgba(0.5)}
         />
         <text
           x="808"
           y="254"
           textAnchor="middle"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="11"
           fontWeight="600"
           className="font-mono"
@@ -1689,16 +1692,12 @@ function OpticDiagram({
   );
 }
 
-type DiagramProps = {
-  activeNodeId: string | null;
-  onHoverNode: (id: string | null) => void;
-  reducedMotion: boolean;
-};
-
 function SanctuaryDiagram({
   activeNodeId,
   onHoverNode,
   reducedMotion,
+  themeAccent,
+  accentRgba,
 }: DiagramProps): ReactNode {
   const isLit = (id: string) => activeNodeId === id;
 
@@ -1736,7 +1735,7 @@ function SanctuaryDiagram({
       {/* Animated Signal Flow */}
       <g
         fill="none"
-        stroke="#38BDF8"
+        stroke={themeAccent}
         strokeOpacity="0.7"
         strokeWidth="1.8"
         strokeDasharray="6 8"
@@ -1801,7 +1800,7 @@ function SanctuaryDiagram({
       {/* Traveling Data Pulses */}
       {!reducedMotion && (
         <g filter="url(#sanctuary-glow)">
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.6s" repeatCount="indefinite">
               <mpath href="#sanc-p1" />
             </animateMotion>
@@ -1811,12 +1810,12 @@ function SanctuaryDiagram({
               <mpath href="#sanc-p2" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite">
               <mpath href="#sanc-p4" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.4s" begin="0.9s" repeatCount="indefinite">
               <mpath href="#sanc-p5" />
             </animateMotion>
@@ -1841,13 +1840,13 @@ function SanctuaryDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.92"
-          stroke={isLit("student") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          stroke={isLit("student") ? themeAccent : "rgba(244,246,250,0.16)"}
           strokeWidth={isLit("student") ? "2" : "1.2"}
         />
         <text
           x="48"
           y="90"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -1886,13 +1885,13 @@ function SanctuaryDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.92"
-          stroke={isLit("counsellor") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          stroke={isLit("counsellor") ? themeAccent : "rgba(244,246,250,0.16)"}
           strokeWidth={isLit("counsellor") ? "2" : "1.2"}
         />
         <text
           x="48"
           y="230"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -1931,13 +1930,13 @@ function SanctuaryDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.96"
-          stroke={isLit("ai_companion") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          stroke={isLit("ai_companion") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("ai_companion") ? "2.2" : "1.4"}
         />
         <text
           x="328"
           y="90"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -1976,13 +1975,13 @@ function SanctuaryDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.96"
-          stroke={isLit("postgres") ? "#38BDF8" : "rgba(244,246,250,0.2)"}
+          stroke={isLit("postgres") ? themeAccent : "rgba(244,246,250,0.2)"}
           strokeWidth={isLit("postgres") ? "2.2" : "1.3"}
         />
         <text
           x="328"
           y="232"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2021,10 +2020,10 @@ function SanctuaryDiagram({
           rx="16"
           fill="#16181F"
           fillOpacity="0.96"
-          stroke={isLit("vercel_edge") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          stroke={isLit("vercel_edge") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("vercel_edge") ? "2.2" : "1.5"}
         />
-        <circle cx="888" cy="144" r="18" fill="rgba(56,189,248,0.08)" stroke="#38BDF8" strokeOpacity="0.45">
+        <circle cx="888" cy="144" r="18" fill={accentRgba(0.08)} stroke={themeAccent} strokeOpacity="0.45">
           {!reducedMotion && (
             <animate
               attributeName="r"
@@ -2034,11 +2033,11 @@ function SanctuaryDiagram({
             />
           )}
         </circle>
-        <circle cx="888" cy="144" r="6" fill="#38BDF8" filter="url(#sanctuary-glow)" />
+        <circle cx="888" cy="144" r="6" fill={themeAccent} filter="url(#sanctuary-glow)" />
         <text
           x="712"
           y="140"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2067,10 +2066,10 @@ function SanctuaryDiagram({
           width="148"
           height="18"
           rx="9"
-          fill="rgba(56,189,248,0.12)"
-          stroke="rgba(56,189,248,0.4)"
+          fill={accentRgba(0.12)}
+          stroke={accentRgba(0.4)}
         />
-        <text x="786" y="236" textAnchor="middle" fill="#38BDF8" fontSize="9.5" className="font-mono">
+        <text x="786" y="236" textAnchor="middle" fill={themeAccent} fontSize="9.5" className="font-mono">
           4-7-8 PACED CADENCE
         </text>
       </g>
@@ -2082,6 +2081,8 @@ function SakshamDiagram({
   activeNodeId,
   onHoverNode,
   reducedMotion,
+  themeAccent,
+  accentRgba,
 }: DiagramProps): ReactNode {
   const isLit = (id: string) => activeNodeId === id;
 
@@ -2116,7 +2117,7 @@ function SakshamDiagram({
       {/* Animated Signal Flow */}
       <g
         fill="none"
-        stroke="#38BDF8"
+        stroke={themeAccent}
         strokeOpacity="0.7"
         strokeWidth="1.8"
         strokeDasharray="6 8"
@@ -2159,7 +2160,7 @@ function SakshamDiagram({
       {/* Traveling Pulses */}
       {!reducedMotion && (
         <g filter="url(#saksham-glow)">
-          <circle r="3.5" fill="#38BDF8">
+          <circle r="3.5" fill={themeAccent}>
             <animateMotion dur="2.4s" repeatCount="indefinite">
               <mpath href="#sak-stream" />
             </animateMotion>
@@ -2189,13 +2190,13 @@ function SakshamDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.92"
-          stroke={isLit("hazards") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          stroke={isLit("hazards") ? themeAccent : "rgba(244,246,250,0.16)"}
           strokeWidth={isLit("hazards") ? "2" : "1.2"}
         />
         <text
           x="48"
           y="124"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2237,13 +2238,13 @@ function SakshamDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.96"
-          stroke={isLit("learning_flow") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          stroke={isLit("learning_flow") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("learning_flow") ? "2.2" : "1.4"}
         />
         <text
           x="272"
           y="106"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2262,7 +2263,7 @@ function SakshamDiagram({
         </text>
         <text x="272" y="158" fill="#8E95A5" fontSize="10.5" className="font-mono">01. What happens?</text>
         <text x="272" y="177" fill="#F4F6FA" fontSize="10.5" className="font-mono">02. BEFORE Protocol</text>
-        <text x="272" y="196" fill="#38BDF8" fontSize="10.5" className="font-mono">03. DURING Action</text>
+        <text x="272" y="196" fill={themeAccent} fontSize="10.5" className="font-mono">03. DURING Action</text>
         <text x="272" y="215" fill="#F4F6FA" fontSize="10.5" className="font-mono">04. AFTER Recovery</text>
         <text x="272" y="234" fill="#8E95A5" fontSize="10.5" className="font-mono">05. Do&apos;s &amp; Don&apos;ts</text>
         <text x="272" y="253" fill="#8E95A5" fontSize="10.5" className="font-mono">06. Quick Assessment</text>
@@ -2285,13 +2286,13 @@ function SakshamDiagram({
           rx="14"
           fill="#16181F"
           fillOpacity="0.92"
-          stroke={isLit("scenarios") ? "#38BDF8" : "rgba(244,246,250,0.16)"}
+          stroke={isLit("scenarios") ? themeAccent : "rgba(244,246,250,0.16)"}
           strokeWidth={isLit("scenarios") ? "2" : "1.2"}
         />
         <text
           x="508"
           y="124"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2348,13 +2349,13 @@ function SakshamDiagram({
           rx="16"
           fill="#16181F"
           fillOpacity="0.96"
-          stroke={isLit("readiness") ? "#38BDF8" : "rgba(56,189,248,0.45)"}
+          stroke={isLit("readiness") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("readiness") ? "2.2" : "1.5"}
         />
         <text
           x="734"
           y="108"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -2391,7 +2392,7 @@ function SakshamDiagram({
             width="154"
             height="12"
             rx="6"
-            fill="#38BDF8"
+            fill={themeAccent}
             filter="url(#saksham-glow)"
           >
             {!reducedMotion && (
@@ -2418,14 +2419,14 @@ function SakshamDiagram({
           width="176"
           height="22"
           rx="11"
-          fill="rgba(56,189,248,0.14)"
-          stroke="rgba(56,189,248,0.5)"
+          fill={accentRgba(0.14)}
+          stroke={accentRgba(0.5)}
         />
         <text
           x="822"
           y="262"
           textAnchor="middle"
-          fill="#38BDF8"
+          fill={themeAccent}
           fontSize="10"
           fontWeight="600"
           className="font-mono"
@@ -2442,6 +2443,11 @@ function SakshamDiagram({
  * system pipeline (`vyom`, `sparc`, `optic`, `sanctuary`, `saksham`), respecting prefers-reduced-motion.
  */
 export function ProjectDiagram({ project }: { project: Project }): ReactNode {
+  const { themeConfig } = useSystem();
+  const themeAccent = themeConfig.accent;
+  const [ar, ag, ab] = themeConfig.accentRgb;
+  const accentRgba = (alpha: number) => `rgba(${ar}, ${ag}, ${ab}, ${alpha})`;
+
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -2463,21 +2469,18 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
   return (
     <section
       aria-label={`${project.title} interactive system architecture diagram`}
-      className="relative overflow-hidden rounded-2xl border border-[var(--border-chrome)] p-5 sm:p-7"
+      className="relative overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] p-5 shadow-[inset_0_1px_0_var(--inset-specular)] sm:p-7"
       style={{
         backgroundColor: "var(--surface-glass)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
-        backgroundImage:
-          "linear-gradient(to right, rgba(244, 246, 250, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 250, 0.03) 1px, transparent 1px)",
-        backgroundSize: "28px 28px",
       }}
     >
       {/* Diagram Header Strip */}
       <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[var(--border-chrome)] pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2.5">
-          <Activity className="h-4 w-4 text-[var(--accent-cyan)]" />
-          <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)] uppercase">
+          <Activity className="h-4 w-4 text-[var(--accent)]" />
+          <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)] uppercase">
             SYSTEM PIPELINE // {project.title} ARCHITECTURE
           </span>
         </div>
@@ -2489,13 +2492,22 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
         </span>
       </div>
 
-      {/* Responsive SVG Canvas */}
-      <div className="w-full py-2">
+      {/* Responsive SVG Canvas (Framed Dark Hardware Monitor Stage) */}
+      <div
+        className="w-full overflow-hidden rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] p-3 sm:p-4"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(244, 246, 250, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 250, 0.03) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+        }}
+      >
         {project.slug === "vyom" && (
           <VyomDiagram
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
+            themeAccent={themeAccent}
+            accentRgba={accentRgba}
           />
         )}
         {project.slug === "sparc" && (
@@ -2503,6 +2515,8 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
+            themeAccent={themeAccent}
+            accentRgba={accentRgba}
           />
         )}
         {project.slug === "optic" && (
@@ -2510,6 +2524,8 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
+            themeAccent={themeAccent}
+            accentRgba={accentRgba}
           />
         )}
         {project.slug === "sanctuary" && (
@@ -2517,6 +2533,8 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
+            themeAccent={themeAccent}
+            accentRgba={accentRgba}
           />
         )}
         {project.slug === "saksham" && (
@@ -2524,6 +2542,8 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
             activeNodeId={activeNodeId}
             onHoverNode={handleHoverNode}
             reducedMotion={prefersReducedMotion}
+            themeAccent={themeAccent}
+            accentRgba={accentRgba}
           />
         )}
       </div>
@@ -2534,24 +2554,24 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
         aria-live="polite"
         className={`mt-4 flex flex-col justify-between gap-2 rounded-xl border px-4 py-3 transition-colors duration-200 sm:flex-row sm:items-center ${
           activeNode
-            ? "border-[var(--accent-cyan)]/40 bg-[#0B0C10]/85"
-            : "border-[var(--border-chrome)] bg-[#0B0C10]/55"
+            ? "border-[var(--accent)]/40 bg-[var(--bg-obsidian)]/85"
+            : "border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/55"
         }`}
       >
         {activeNode ? (
           <>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-cyan)] shadow-[0_0_8px_var(--accent-cyan-glow)]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]" />
                 <span className="font-mono text-xs font-semibold text-[var(--text-ice)]">
                   <CipherText text={activeNode.label} active />
                 </span>
               </div>
-              <p className="font-sans text-xs leading-relaxed text-[#CBD5E1]">
+              <p className="font-sans text-xs leading-relaxed text-[var(--text-body)]">
                 {activeNode.description}
               </p>
             </div>
-            <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[var(--accent-cyan)] uppercase">
+            <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
               {activeNode.status}
             </span>
           </>

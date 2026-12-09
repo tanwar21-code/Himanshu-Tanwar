@@ -201,35 +201,37 @@ export function MercuryCursor(): ReactNode {
               : "h-9 w-9"
         }`}
         style={{
-          border: "1.5px solid #38BDF8",
+          border: badge
+            ? "1.5px solid var(--border-chrome-strong)"
+            : "1.5px solid var(--accent)",
           backgroundColor: badge
-            ? "rgba(11, 12, 16, 0.72)"
+            ? "var(--surface-modal)"
             : isInteractive
-              ? "rgba(56, 189, 248, 0.12)"
-              : "rgba(11, 12, 16, 0.12)",
+              ? "rgba(var(--accent-rgb), 0.12)"
+              : "rgba(var(--bg-obsidian-rgb), 0.12)",
           backdropFilter: badge ? "blur(12px) saturate(150%)" : undefined,
           WebkitBackdropFilter: badge ? "blur(12px) saturate(150%)" : undefined,
           boxShadow: badge
-            ? "0 0 0 1.5px rgba(11, 12, 16, 0.45), 0 8px 24px rgba(11, 12, 16, 0.28)"
-            : "0 0 0 1.5px rgba(11, 12, 16, 0.35), inset 0 0 0 1px rgba(11, 12, 16, 0.22), 0 4px 14px rgba(11, 12, 16, 0.16)",
+            ? "0 0 0 1px var(--border-chrome), 0 8px 24px var(--shadow-ambient)"
+            : "0 0 0 1.5px rgba(11, 12, 16, 0.25), inset 0 0 0 1px rgba(11, 12, 16, 0.16), 0 4px 14px var(--shadow-ambient)",
         }}
       >
         {badge && (
-          <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-[#F4F6FA] uppercase whitespace-nowrap">
+          <span className="font-mono text-[10px] font-medium tracking-[0.2em] text-[var(--text-ice)] uppercase whitespace-nowrap">
             {badge}
           </span>
         )}
       </div>
 
-      {/* Crisp #38BDF8 Center Dot */}
+      {/* Crisp Accent Center Dot */}
       <div
         ref={dotRef}
-        className={`fixed top-0 left-0 rounded-full bg-[#38BDF8] will-change-transform transition-opacity duration-150 ${
+        className={`fixed top-0 left-0 rounded-full bg-[var(--accent)] will-change-transform transition-opacity duration-150 ${
           badge ? "h-1.5 w-1.5 opacity-0" : isPressed ? "h-2.5 w-2.5 opacity-100" : "h-2 w-2 opacity-100"
         }`}
         style={{
           boxShadow:
-            "0 0 0 1.25px rgba(11, 12, 16, 0.5), 0 0 10px rgba(56, 189, 248, 0.6)",
+            "0 0 0 1.25px rgba(11, 12, 16, 0.45), 0 0 10px rgba(var(--accent-rgb), 0.60)",
         }}
       />
     </div>

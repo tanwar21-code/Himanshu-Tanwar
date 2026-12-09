@@ -35,7 +35,7 @@ export function HomeExperience(): ReactNode {
   const { isHydrated, recruiterMode } = useSystem();
 
   if (!isHydrated) {
-    return <main className="min-h-screen w-full bg-[#0B0C10]" />;
+    return <main className="min-h-screen w-full bg-[var(--bg-obsidian)]" />;
   }
 
   if (recruiterMode) {

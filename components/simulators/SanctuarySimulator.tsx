@@ -6,6 +6,7 @@ import {
   useElementInView,
   usePrefersReducedMotion,
 } from "@/components/simulators/useSimulatorHooks";
+import { useSystem } from "@/context/SystemContext";
 
 type SanctuaryTab = "breathing" | "mood";
 type BreathPhase = "READY" | "INHALE" | "HOLD" | "EXHALE";
@@ -38,7 +39,7 @@ const INITIAL_MOOD_HISTORY: readonly MoodPoint[] = [
 
 const MOOD_META: Record<
   MoodKind,
-  { score: number; color: string; reply: string }
+  { score: number; color?: string; reply: string }
 > = {
   Calm: {
     score: 90,
@@ -48,7 +49,6 @@ const MOOD_META: Record<
   },
   Stressed: {
     score: 56,
-    color: "#38BDF8",
     reply:
       "Academic and deadline pressure builds quietly. Let us break today down into one small 20-minute focus block and pair it with two rounds of 4-7-8 breathing to lower cortisol.",
   },
@@ -67,6 +67,8 @@ const MOOD_META: Record<
 };
 
 export function SanctuarySimulator(): ReactNode {
+  const { telemetryRef, themeConfig } = useSystem();
+  const [ar, ag, ab] = themeConfig.accentRgb;
   const containerRef = useRef<HTMLDivElement>(null);
   const waveCanvasRef = useRef<HTMLCanvasElement>(null);
   const orbRef = useRef<HTMLDivElement>(null);
@@ -180,10 +182,11 @@ export function SanctuarySimulator(): ReactNode {
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, logicalW, logicalH);
 
+        const [tr, tg, tb] = telemetryRef.current.theme.accentRgb;
         const colors = [
           { amp: 14, freq: 0.018, speed: 1.0, stroke: "rgba(134, 239, 172, 0.55)" },
           { amp: 10, freq: 0.024, speed: 1.4, stroke: "rgba(196, 181, 253, 0.45)" },
-          { amp: 18, freq: 0.012, speed: 0.8, stroke: "rgba(56, 189, 248, 0.55)" },
+          { amp: 18, freq: 0.012, speed: 0.8, stroke: `rgba(${tr}, ${tg}, ${tb}, 0.55)` },
         ];
 
         for (const w of colors) {
@@ -211,7 +214,7 @@ export function SanctuarySimulator(): ReactNode {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isInView, isRunning, mode, prefersReducedMotion]);
+  }, [isInView, isRunning, mode, prefersReducedMotion, telemetryRef]);
 
   const handleResetBreathing = () => {
     setIsRunning(false);
@@ -296,7 +299,7 @@ export function SanctuarySimulator(): ReactNode {
         <div
           role="tablist"
           aria-label="Sanctuary simulator modes"
-          className="inline-flex rounded-2xl border border-[rgba(244,246,250,0.12)] bg-[#0B0C10]/80 p-1.5"
+          className="inline-flex rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/80 p-1.5"
         >
           <button
             type="button"
@@ -305,8 +308,8 @@ export function SanctuarySimulator(): ReactNode {
             onClick={() => setMode("breathing")}
             className={`rounded-xl px-4 py-1.5 font-mono text-xs tracking-[0.12em] uppercase transition-colors ${
               mode === "breathing"
-                ? "border border-[#86EFAC]/50 bg-[#86EFAC]/12 text-[#86EFAC]"
-                : "border border-transparent text-[#8E95A5] hover:text-[#F4F6FA]"
+                ? "border border-[var(--accent)]/60 bg-[var(--accent)]/14 text-[var(--accent)]"
+                : "border border-transparent text-[var(--text-slate)] hover:text-[var(--text-ice)]"
             }`}
           >
             4-7-8 Breathing Engine
@@ -318,22 +321,22 @@ export function SanctuarySimulator(): ReactNode {
             onClick={() => setMode("mood")}
             className={`rounded-xl px-4 py-1.5 font-mono text-xs tracking-[0.12em] uppercase transition-colors ${
               mode === "mood"
-                ? "border border-[#C4B5FD]/50 bg-[#C4B5FD]/14 text-[#C4B5FD]"
-                : "border border-transparent text-[#8E95A5] hover:text-[#F4F6FA]"
+                ? "border border-[var(--accent)]/60 bg-[var(--accent)]/14 text-[var(--accent)]"
+                : "border border-transparent text-[var(--text-slate)] hover:text-[var(--text-ice)]"
             }`}
           >
             Mood-AI &amp; Counsellor Match
           </button>
         </div>
 
-        <span className="font-mono text-[11px] tracking-[0.14em] text-[#8E95A5] uppercase">
-          Sage · Lavender · Obsidian Glass
+        <span className="font-mono text-[11px] tracking-[0.14em] text-[var(--text-slate)] uppercase">
+          Sage · Lavender · Framed Monitor
         </span>
       </div>
 
-      {/* Mode 1: 4-7-8 Guided Breathing */}
+      {/* Mode 1: 4-7-8 Guided Breathing (Framed Dark Hardware Viewport) */}
       {mode === "breathing" && (
-        <div className="flex flex-col items-center gap-6 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/70 p-6 sm:p-8">
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] p-6 sm:p-8">
           <div className="flex w-full flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
             <span className="text-[#86EFAC]">CADENCE // 4S INHALE · 7S HOLD · 8S EXHALE</span>
             <span className="text-[#C4B5FD]">CYCLES COMPLETED: {cycles}</span>
@@ -356,8 +359,8 @@ export function SanctuarySimulator(): ReactNode {
               style={{
                 background:
                   phase === "HOLD"
-                    ? "radial-gradient(circle, rgba(196,181,253,0.34) 0%, rgba(56,189,248,0.14) 68%, transparent 100%)"
-                    : "radial-gradient(circle, rgba(134,239,172,0.32) 0%, rgba(56,189,248,0.14) 68%, transparent 100%)",
+                    ? `radial-gradient(circle, rgba(196,181,253,0.34) 0%, rgba(${ar},${ag},${ab},0.14) 68%, transparent 100%)`
+                    : `radial-gradient(circle, rgba(134,239,172,0.32) 0%, rgba(${ar},${ag},${ab},0.14) 68%, transparent 100%)`,
               }}
             >
               <span className="font-mono text-[11px] tracking-[0.2em] text-[#F4F6FA]">
@@ -395,7 +398,7 @@ export function SanctuarySimulator(): ReactNode {
             <button
               type="button"
               onClick={handleResetBreathing}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(244,246,250,0.14)] px-4 py-2 font-mono text-xs tracking-[0.14em] text-[#8E95A5] uppercase transition-colors hover:border-[#38BDF8]/60 hover:text-[#F4F6FA]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(244,246,250,0.14)] px-4 py-2 font-mono text-xs tracking-[0.14em] text-[#8E95A5] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[#F4F6FA]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset</span>
@@ -403,17 +406,17 @@ export function SanctuarySimulator(): ReactNode {
           </div>
 
           {/* Calm Rhythm Sine Wave */}
-          <div className="w-full overflow-hidden rounded-xl border border-[rgba(244,246,250,0.06)] bg-[#08090D]/80 py-1">
+          <div className="w-full overflow-hidden rounded-xl border border-[rgba(244,246,250,0.06)] bg-[#0B0C10]/80 py-1">
             <canvas ref={waveCanvasRef} className="block h-[72px] w-full" />
           </div>
         </div>
       )}
 
-      {/* Mode 2: Mood Logger + 14-Day SVG Area Chart + AI & Counsellor Triage */}
+      {/* Mode 2: Mood Logger + 14-Day SVG Area Chart + AI & Counsellor Triage (Framed Dark Hardware Viewport) */}
       {mode === "mood" && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] p-4 sm:p-5 lg:grid-cols-12">
           {/* Left: Mood Logger + 14-Day Chart */}
-          <div className="flex flex-col gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/70 p-5 lg:col-span-7">
+          <div className="flex flex-col gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/85 p-5 lg:col-span-7">
             <form onSubmit={handleLogMood} className="flex flex-col gap-3">
               <span className="font-mono text-[11px] tracking-[0.16em] text-[#86EFAC] uppercase">
                 How are you feeling right now?
@@ -492,7 +495,11 @@ export function SanctuarySimulator(): ReactNode {
                     cx={pt.x}
                     cy={pt.y}
                     r={idx === chartGeometry.pts.length - 1 ? 4.5 : 3}
-                    fill={MOOD_META[pt.mood].color}
+                    fill={
+                      pt.mood === "Stressed"
+                        ? themeConfig.accent
+                        : (MOOD_META[pt.mood].color ?? themeConfig.accent)
+                    }
                     stroke="#0B0C10"
                     strokeWidth="1.2"
                   />
@@ -502,7 +509,7 @@ export function SanctuarySimulator(): ReactNode {
           </div>
 
           {/* Right: Sanctuary AI Companion + Counsellor Match */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/70 p-5 lg:col-span-5">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/85 p-5 lg:col-span-5">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] tracking-[0.16em] text-[#C4B5FD] uppercase">
@@ -534,12 +541,21 @@ export function SanctuarySimulator(): ReactNode {
             </div>
 
             {/* Matched Counsellor Slot Preview */}
-            <div className="flex flex-col gap-2 rounded-xl border border-[rgba(56,189,248,0.28)] bg-[#16181F]/80 p-4">
+            <div
+              className="flex flex-col gap-2 rounded-xl border bg-[#16181F]/80 p-4"
+              style={{ borderColor: `rgba(${ar}, ${ag}, ${ab}, 0.28)` }}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-[0.16em] text-[#38BDF8] uppercase">
+                <span
+                  className="font-mono text-[10px] tracking-[0.16em] uppercase"
+                  style={{ color: themeConfig.accent }}
+                >
                   Verified Counsellor Match
                 </span>
-                <CalendarClock className="h-3.5 w-3.5 text-[#38BDF8]" />
+                <CalendarClock
+                  className="h-3.5 w-3.5"
+                  style={{ color: themeConfig.accent }}
+                />
               </div>
               <p className="font-display text-sm font-semibold text-[#F4F6FA]">
                 Dr. Ananya Sharma

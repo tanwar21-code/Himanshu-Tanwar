@@ -1,14 +1,21 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useSystem } from "@/context/SystemContext";
 
 /**
- * Fixed full-viewport SVG noise overlay at 2.5% opacity
- * to prevent banding across deep dark Obsidian gradients.
+ * Fixed full-viewport SVG noise overlay (2.5% dark / 1.8% light)
+ * to prevent banding across Obsidian and Alabaster gradients.
  */
 export function FilmGrainOverlay(): ReactNode {
+  const { themeConfig } = useSystem();
+
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[9999] h-full w-full opacity-[0.025]"
+      className={`pointer-events-none fixed inset-0 z-[9999] h-full w-full ${
+        themeConfig.isLight ? "opacity-[0.018]" : "opacity-[0.025]"
+      }`}
       xmlns="http://www.w3.org/2000/svg"
     >
       <filter id="obsidian-film-grain">

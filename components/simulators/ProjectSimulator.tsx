@@ -27,24 +27,24 @@ export function ProjectSimulator({ project }: { project: Project }): ReactNode {
       aria-label="Live interactive simulation sandbox"
       data-cv-label="INTERACTIVE_SIMULATOR"
       data-cv-conf="0.99"
-      className="relative flex flex-col gap-6 rounded-3xl border border-[rgba(244,246,250,0.12)] bg-[rgba(22,24,31,0.72)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:p-8"
+      className="relative flex flex-col gap-6 rounded-3xl border border-[var(--border-chrome-strong)] bg-[var(--surface-glass)] p-6 shadow-[inset_0_1px_0_var(--inset-specular)] backdrop-blur-xl sm:p-8"
     >
       {/* Sandbox Section Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-[rgba(244,246,250,0.08)] pb-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-chrome)] pb-5 sm:flex-row sm:items-center">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+            <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
               LIVE SANDBOX {"//"} INTERACTIVE SIMULATION
             </span>
           </div>
-          <h2 className="font-display text-xl font-semibold tracking-tight text-[#F4F6FA] sm:text-2xl">
+          <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-2xl">
             {SIMULATOR_TITLES[project.slug]}
           </h2>
         </div>
 
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(244,246,250,0.12)] bg-[#0B0C10]/70 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           CLIENT-SIDE SANDBOX
         </span>
       </div>

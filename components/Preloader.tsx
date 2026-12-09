@@ -249,7 +249,7 @@ export function Preloader(): ReactNode {
         <div className="flex w-full max-w-[240px] flex-col items-center gap-3">
           <div className="relative h-[2px] w-full bg-[var(--border-chrome)]">
             <div
-              className="h-full w-full origin-left bg-[var(--accent-cyan)] shadow-[0_0_12px_var(--accent-cyan-glow)] transition-transform duration-100 ease-out will-change-transform"
+              className="h-full w-full origin-left bg-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-100 ease-out will-change-transform"
               style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>

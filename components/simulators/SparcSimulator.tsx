@@ -346,10 +346,10 @@ export function SparcSimulator(): ReactNode {
       {/* Preset Prompts + Custom Input */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] tracking-[0.16em] text-[#8E95A5] uppercase">
+          <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
             Select a test prompt or type your own query
           </span>
-          <span className="font-mono text-[11px] tabular-nums text-[#38BDF8]">
+          <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
             CACHE ENTRIES: {cacheEntries.length}
           </span>
         </div>
@@ -360,9 +360,9 @@ export function SparcSimulator(): ReactNode {
               key={preset.id}
               type="button"
               onClick={() => executePrompt(preset.text)}
-              className="rounded-xl border border-[rgba(244,246,250,0.12)] bg-[#0B0C10]/70 px-3.5 py-2 text-left font-mono text-[11px] text-[#F4F6FA] transition-colors duration-200 hover:border-[#38BDF8]/65 hover:bg-[#38BDF8]/10 hover:text-[#38BDF8]"
+              className="rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 px-3.5 py-2 text-left font-mono text-[11px] text-[var(--text-ice)] transition-colors duration-200 hover:border-[var(--accent)]/65 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
             >
-              <span className="mr-2 text-[#8E95A5]">0{idx + 1}</span>
+              <span className="mr-2 text-[var(--text-slate)]">0{idx + 1}</span>
               <span>&ldquo;{preset.text}&rdquo;</span>
             </button>
           ))}
@@ -374,20 +374,20 @@ export function SparcSimulator(): ReactNode {
             value={customPrompt}
             onChange={(e) => setCustomPrompt(e.target.value)}
             placeholder="Try a custom prompt (e.g., 'Prove gradient convergence' or repeat a cached question)..."
-            className="flex-1 rounded-xl border border-[rgba(244,246,250,0.12)] bg-[#0B0C10]/85 px-4 py-2.5 font-mono text-xs text-[#F4F6FA] placeholder:text-[#8E95A5]/70 focus:border-[#38BDF8]/70 focus:outline-none"
+            className="flex-1 rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/85 px-4 py-2.5 font-mono text-xs text-[var(--text-ice)] placeholder:text-[var(--text-slate)]/70 focus:border-[var(--accent)]/70 focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/50 bg-[#38BDF8]/12 px-5 py-2.5 font-mono text-xs font-medium tracking-[0.14em] text-[#F4F6FA] uppercase transition-colors duration-200 hover:border-[#38BDF8] hover:bg-[#38BDF8]/22"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/50 bg-[var(--accent)]/12 px-5 py-2.5 font-mono text-xs font-medium tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent)]/22"
           >
-            <Send className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <Send className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>Send Prompt</span>
           </button>
         </form>
       </div>
 
       {/* Live Animated Routing Pipeline */}
-      <div className="rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/75 p-4 sm:p-5">
+      <div className="rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/75 p-4 sm:p-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           {[
             { id: 0, title: "01 // EMBEDDING CHECK", sub: "384-d Vector Projection" },
@@ -416,21 +416,21 @@ export function SparcSimulator(): ReactNode {
                 key={stage.id}
                 className={`relative flex flex-col justify-between gap-1.5 rounded-xl border px-3.5 py-3 transition-all duration-200 ${
                   isCurrent
-                    ? "border-[#38BDF8] bg-[#38BDF8]/14 shadow-[0_0_20px_rgba(56,189,248,0.22)]"
+                    ? "border-[var(--accent)] bg-[var(--accent)]/14 shadow-[0_0_20px_rgba(var(--accent-rgb),0.22)]"
                     : isLit
-                      ? "border-[#38BDF8]/45 bg-[#16181F]/90"
-                      : "border-[rgba(244,246,250,0.08)] bg-[#16181F]/40"
+                      ? "border-[var(--accent)]/45 bg-[var(--surface-charcoal)]/90"
+                      : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/40"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-[#38BDF8] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
                     {stage.title}
                   </span>
                   {isCurrent && (
-                    <span className="h-2 w-2 animate-ping rounded-full bg-[#38BDF8]" />
+                    <span className="h-2 w-2 animate-ping rounded-full bg-[var(--accent)]" />
                   )}
                 </div>
-                <span className="font-mono text-[11px] tabular-nums text-[#CBD5E1]">
+                <span className="font-mono text-[11px] tabular-nums text-[var(--text-body)]">
                   {stage.sub}
                 </span>
               </div>
@@ -442,15 +442,15 @@ export function SparcSimulator(): ReactNode {
             className={`flex flex-col justify-between gap-1.5 rounded-xl border px-3.5 py-3 transition-all duration-200 ${
               activeStage === 3 && lastResult
                 ? lastResult.target === "FRONTIER_CLOUD"
-                  ? "border-[#F4F6FA]/45 bg-[#16181F]"
-                  : "border-[#38BDF8] bg-[#38BDF8]/15 shadow-[0_0_20px_rgba(56,189,248,0.22)]"
-                : "border-[rgba(244,246,250,0.08)] bg-[#16181F]/40"
+                  ? "border-[var(--text-ice)]/45 bg-[var(--surface-charcoal)]"
+                  : "border-[var(--accent)] bg-[var(--accent)]/15 shadow-[0_0_20px_rgba(var(--accent-rgb),0.22)]"
+                : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/40"
             }`}
           >
-            <span className="font-mono text-[10px] tracking-[0.14em] text-[#8E95A5] uppercase">
+            <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--text-slate)] uppercase">
               04 // DISPATCH TARGET
             </span>
-            <span className="font-mono text-xs font-semibold text-[#F4F6FA]">
+            <span className="font-mono text-xs font-semibold text-[var(--text-ice)]">
               {isRouting
                 ? "Evaluating..."
                 : lastResult
@@ -467,35 +467,35 @@ export function SparcSimulator(): ReactNode {
 
       {/* Verdict Telemetry + Savings Ledger */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/65 p-4 lg:col-span-7">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 lg:col-span-7">
           {lastResult ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums tracking-[0.1em] uppercase ${
                     lastResult.target === "CACHE_HIT"
-                      ? "border-[#38BDF8] bg-[#38BDF8]/18 text-[#38BDF8]"
+                      ? "border-[var(--accent)] bg-[var(--accent)]/18 text-[var(--accent)]"
                       : lastResult.target === "LOCAL_LLM"
-                        ? "border-[#38BDF8]/50 bg-[#38BDF8]/10 text-[#F4F6FA]"
-                        : "border-[rgba(244,246,250,0.25)] bg-white/[0.06] text-[#F4F6FA]"
+                        ? "border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--text-ice)]"
+                        : "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] text-[var(--text-ice)]"
                   }`}
                 >
-                  <Zap className="h-3 w-3 text-[#38BDF8]" />
+                  <Zap className="h-3 w-3 text-[var(--accent)]" />
                   {lastResult.badgeText}
                 </span>
 
-                <span className="font-mono text-[11px] tabular-nums text-[#8E95A5]">
+                <span className="font-mono text-[11px] tabular-nums text-[var(--text-slate)]">
                   SIMILARITY: {lastResult.similarity.toFixed(2)} · {lastResult.modelName}
                 </span>
               </div>
 
-              <p className="font-sans text-xs leading-relaxed text-[#CBD5E1] sm:text-sm">
+              <p className="font-sans text-xs leading-relaxed text-[var(--text-body)] sm:text-sm">
                 {lastResult.responsePreview}
               </p>
             </>
           ) : (
-            <div className="flex items-center gap-2.5 py-3 font-mono text-xs text-[#8E95A5]">
-              <Sparkles className="h-4 w-4 text-[#38BDF8]" />
+            <div className="flex items-center gap-2.5 py-3 font-mono text-xs text-[var(--text-slate)]">
+              <Sparkles className="h-4 w-4 text-[var(--accent)]" />
               <span>
                 Click Preset 03 then Preset 04 to test cosine-similarity semantic caching in action.
               </span>
@@ -504,15 +504,15 @@ export function SparcSimulator(): ReactNode {
         </div>
 
         {/* Running Session Cost Ledger */}
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/65 p-4 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
+            <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
               Session Cost Ledger ({sessionStats.requests} runs)
             </span>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(244,246,250,0.12)] px-2.5 py-1 font-mono text-[10px] text-[#8E95A5] uppercase transition-colors hover:border-[#38BDF8]/60 hover:text-[#F4F6FA]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-chrome-strong)] px-2.5 py-1 font-mono text-[10px] text-[var(--text-slate)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--text-ice)]"
             >
               <RotateCcw className="h-3 w-3" />
               Reset Cache
@@ -521,20 +521,20 @@ export function SparcSimulator(): ReactNode {
 
           <div className="grid grid-cols-3 gap-2 pt-1 font-mono tabular-nums">
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#8E95A5]">BASELINE</span>
-              <span className="text-sm font-semibold text-[#F4F6FA]">
+              <span className="text-[10px] text-[var(--text-slate)]">BASELINE</span>
+              <span className="text-sm font-semibold text-[var(--text-ice)]">
                 ${sessionStats.baselineCost.toFixed(3)}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#8E95A5]">SPARC</span>
-              <span className="text-sm font-semibold text-[#38BDF8]">
+              <span className="text-[10px] text-[var(--text-slate)]">SPARC</span>
+              <span className="text-sm font-semibold text-[var(--accent)]">
                 ${sessionStats.sparcCost.toFixed(3)}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#8E95A5]">SAVED</span>
-              <span className="text-sm font-semibold text-[#38BDF8]">
+              <span className="text-[10px] text-[var(--text-slate)]">SAVED</span>
+              <span className="text-sm font-semibold text-[var(--accent)]">
                 {savedPercent}%
               </span>
             </div>

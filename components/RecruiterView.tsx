@@ -5,6 +5,7 @@ import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { ContributionDay, GitHubStatsPayload } from "@/app/api/github/route";
 import { TransitionLink } from "@/components/LiquidTransition";
+import { useSystem } from "@/context/SystemContext";
 import { PROJECTS, type Project } from "@/data/projects";
 
 const EMAIL = "hitanwar@hotmail.com";
@@ -13,12 +14,12 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/himanshu-tanwar-ai";
 const CREDENTIAL_URL =
   "https://www.deeplearning.ai/certificates/670a656f-ff77-4d80-8c19-d05639e821dd?usp=sharing";
 
-const HEATMAP_CELL_COLORS: Record<ContributionDay["level"], string> = {
-  0: "rgba(244, 246, 250, 0.05)",
-  1: "rgba(56, 189, 248, 0.24)",
-  2: "rgba(56, 189, 248, 0.45)",
-  3: "rgba(56, 189, 248, 0.72)",
-  4: "#38BDF8",
+const HEATMAP_CSS_VARS: Record<ContributionDay["level"], string> = {
+  0: "var(--heatmap-0)",
+  1: "var(--heatmap-1)",
+  2: "var(--heatmap-2)",
+  3: "var(--heatmap-3)",
+  4: "var(--heatmap-4)",
 };
 
 const PROJECT_IMPACT_BULLETS: Record<Project["slug"], readonly string[]> = {
@@ -78,12 +79,21 @@ function formatDateLabel(isoDate: string): string {
  * Executive zero-fluff resume + live GitHub profile view rendered when Recruiter Mode is active.
  */
 export function RecruiterView(): ReactNode {
+  const { themeConfig } = useSystem();
   const [stats, setStats] = useState<GitHubStatsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [hoveredCell, setHoveredCell] = useState<ContributionDay | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const heatmapScrollRef = useRef<HTMLDivElement>(null);
+
+  const resolveLangColor = (name: string | null, rawColor: string): string => {
+    if (!name) return themeConfig.textMuted;
+    if (name === "Python" || rawColor === "#38BDF8") {
+      return themeConfig.pythonLangColor;
+    }
+    return rawColor;
+  };
 
   useEffect(() => {
     if (loading || !heatmapScrollRef.current) return;
@@ -134,13 +144,13 @@ export function RecruiterView(): ReactNode {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0C10] text-[#F4F6FA]">
+    <div className="min-h-screen w-full bg-[var(--bg-obsidian)] text-[var(--text-ice)]">
       <div className="mx-auto max-w-4xl space-y-12 px-6 pt-28 pb-24">
         {/* A. Executive Header & GitHub Profile Identity */}
         <header
           data-cv-label="RECRUITER_HEADER"
           data-cv-conf="0.99"
-          className="flex flex-col gap-6 border-b border-[rgba(244,246,250,0.08)] pb-8"
+          className="flex flex-col gap-6 border-b border-[var(--border-chrome)] pb-8"
         >
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="flex items-start gap-4 sm:items-center sm:gap-5">
@@ -150,40 +160,40 @@ export function RecruiterView(): ReactNode {
                 width={80}
                 height={80}
                 priority
-                className="h-16 w-16 shrink-0 rounded-full border-2 border-[#38BDF8]/65 object-cover md:h-20 md:w-20"
+                className="h-16 w-16 shrink-0 rounded-full border-2 border-[var(--accent)]/65 object-cover md:h-20 md:w-20"
               />
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-[#F4F6FA] sm:text-3xl">
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-ice)] sm:text-3xl">
                     Himanshu Tanwar
                   </h1>
-                  <span className="font-mono text-xs text-[#38BDF8]">
+                  <span className="font-mono text-xs text-[var(--accent)]">
                     @tanwar21-code
                   </span>
                 </div>
 
-                <p className="font-sans text-sm text-[#A1A8B8] sm:text-base">
+                <p className="font-sans text-sm text-[var(--text-secondary)] sm:text-base">
                   AI Engineer · Computer Vision, LLM Systems &amp; Edge Inference
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 font-mono text-[11px] text-[#8E95A5]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5 font-mono text-[11px] text-[var(--text-slate)]">
                   <span>India (IST)</span>
                   <span aria-hidden="true">·</span>
                   <button
                     type="button"
                     data-cursor="COPY"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
+                    className="inline-flex items-center gap-1.5 text-[var(--text-ice)] transition-colors hover:text-[var(--accent)]"
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="h-3 w-3 text-[#38BDF8]" />
-                        <span className="text-[#38BDF8]">COPIED ✓</span>
+                        <Check className="h-3 w-3 text-[var(--accent)]" />
+                        <span className="text-[var(--accent)]">COPIED ✓</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3 text-[#8E95A5]" />
+                        <Copy className="h-3 w-3 text-[var(--text-slate)]" />
                         <span>{EMAIL}</span>
                       </>
                     )}
@@ -194,7 +204,7 @@ export function RecruiterView(): ReactNode {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="OPEN"
-                    className="inline-flex items-center gap-1 text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
+                    className="inline-flex items-center gap-1 text-[var(--text-ice)] transition-colors hover:text-[var(--accent)]"
                   >
                     <span>GitHub</span>
                     <ArrowUpRight className="h-3 w-3" />
@@ -205,7 +215,7 @@ export function RecruiterView(): ReactNode {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="OPEN"
-                    className="inline-flex items-center gap-1 text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
+                    className="inline-flex items-center gap-1 text-[var(--text-ice)] transition-colors hover:text-[var(--accent)]"
                   >
                     <span>LinkedIn</span>
                     <ArrowUpRight className="h-3 w-3" />
@@ -220,14 +230,14 @@ export function RecruiterView(): ReactNode {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="OPEN"
-              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#38BDF8]/70 bg-[#38BDF8]/14 px-5 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-[#F4F6FA] uppercase shadow-[0_0_18px_rgba(56,189,248,0.2)] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/24 hover:text-white sm:w-auto"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--accent)]/70 bg-[var(--accent)]/14 px-5 py-2.5 font-mono text-xs font-medium tracking-[0.12em] text-[var(--text-ice)] uppercase shadow-[0_0_18px_rgba(var(--accent-rgb),0.2)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]/24 hover:text-[var(--text-hover)] sm:w-auto"
             >
-              <FileDown className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <FileDown className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Download Resume PDF ↗</span>
             </a>
           </div>
 
-          <p className="max-w-3xl font-sans text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+          <p className="max-w-3xl font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
             Architecting production machine learning systems from sub-pixel planetary
             computer vision for ISRO / Smart India Hackathon 2026 to semantic LLM
             routing proxies and quantized C++ TensorRT INT8 edge inference engines.
@@ -239,70 +249,70 @@ export function RecruiterView(): ReactNode {
         {/* B. Live GitHub Profile Snapshot (Compact KPIs + Language Bar) */}
         <section
           aria-label="Live GitHub profile snapshot"
-          className="rounded-2xl border border-[rgba(244,246,250,0.10)] bg-[rgba(22,24,31,0.65)] p-5 sm:p-6"
+          className="rounded-2xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-5 sm:p-6"
         >
           {loading ? (
             <div className="space-y-5" aria-busy="true">
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 {[0, 1, 2, 3].map((idx) => (
                   <div key={idx} className="space-y-2">
-                    <div className="h-3 w-24 animate-pulse rounded bg-[#16181F]" />
-                    <div className="h-7 w-16 animate-pulse rounded bg-white/10" />
+                    <div className="h-3 w-24 animate-pulse rounded bg-[var(--surface-charcoal)]" />
+                    <div className="h-7 w-16 animate-pulse rounded bg-[var(--surface-skeleton)]" />
                   </div>
                 ))}
               </div>
-              <div className="h-1 w-full animate-pulse rounded-full bg-white/10" />
+              <div className="h-1 w-full animate-pulse rounded-full bg-[var(--surface-skeleton)]" />
             </div>
           ) : (
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
                     Total Contributions (12M)
                   </span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[#38BDF8] sm:text-3xl">
+                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--accent)] sm:text-3xl">
                     {(stats?.kpis.totalContributions ?? 0).toLocaleString("en-US")}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
                     Total Stars
                   </span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[#F4F6FA] sm:text-3xl">
+                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-ice)] sm:text-3xl">
                     {(stats?.kpis.totalStars ?? 0).toLocaleString("en-US")}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
                     Public Repositories
                   </span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[#F4F6FA] sm:text-3xl">
+                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-ice)] sm:text-3xl">
                     {(stats?.kpis.publicRepos ?? 0).toLocaleString("en-US")}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#8E95A5] uppercase">
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
                     Followers
                   </span>
-                  <span className="font-display text-2xl font-semibold tabular-nums text-[#F4F6FA] sm:text-3xl">
+                  <span className="font-display text-2xl font-semibold tabular-nums text-[var(--text-ice)] sm:text-3xl">
                     {(stats?.kpis.followers ?? 0).toLocaleString("en-US")}
                   </span>
                 </div>
               </div>
 
               {stats && stats.languages.length > 0 && (
-                <div className="space-y-2.5 border-t border-[rgba(244,246,250,0.08)] pt-4">
-                  <div className="flex h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="space-y-2.5 border-t border-[var(--border-chrome)] pt-4">
+                  <div className="flex h-1 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
                     {stats.languages.map((lang) => (
                       <div
                         key={lang.name}
                         title={`${lang.name}: ${lang.percent}%`}
                         style={{
                           width: `${Math.max(lang.percent, 2)}%`,
-                          backgroundColor: lang.color,
+                          backgroundColor: resolveLangColor(lang.name, lang.color),
                         }}
                       />
                     ))}
@@ -312,13 +322,13 @@ export function RecruiterView(): ReactNode {
                     {stats.languages.map((lang) => (
                       <span
                         key={lang.name}
-                        className="inline-flex items-center gap-1.5 text-[#8E95A5]"
+                        className="inline-flex items-center gap-1.5 text-[var(--text-slate)]"
                       >
                         <span
                           className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: lang.color }}
+                          style={{ backgroundColor: resolveLangColor(lang.name, lang.color) }}
                         />
-                        <span className="text-[#F4F6FA]">{lang.name}</span>
+                        <span className="text-[var(--text-ice)]">{lang.name}</span>
                         <span>{lang.percent.toFixed(1)}%</span>
                       </span>
                     ))}
@@ -331,28 +341,28 @@ export function RecruiterView(): ReactNode {
 
         {/* C. Engineering Projects (Scannable Resume Format — All 5 Builds) */}
         <section aria-label="Engineering projects" className="space-y-5">
-          <div className="flex items-center justify-between border-b border-[rgba(244,246,250,0.08)] pb-3">
-            <h2 className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+          <div className="flex items-center justify-between border-b border-[var(--border-chrome)] pb-3">
+            <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
               01 {"//"} Engineering Projects
             </h2>
-            <span className="font-mono text-[11px] text-[#8E95A5]">
+            <span className="font-mono text-[11px] text-[var(--text-slate)]">
               {PROJECTS.length} PRODUCTION &amp; LAB BUILDS
             </span>
           </div>
 
-          <ul className="divide-y divide-[rgba(244,246,250,0.08)]">
+          <ul className="divide-y divide-[var(--border-chrome)]">
             {PROJECTS.map((project) => (
               <li key={project.slug} className="py-6 first:pt-2 last:pb-2">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="font-display text-lg font-semibold text-[#F4F6FA] sm:text-xl">
+                      <h3 className="font-display text-lg font-semibold text-[var(--text-ice)] sm:text-xl">
                         {project.title}
                       </h3>
-                      <span className="font-sans text-sm text-[#A1A8B8]">
+                      <span className="font-sans text-sm text-[var(--text-secondary)]">
                         {project.subtitle}
                       </span>
-                      <span className="font-mono text-[11px] text-[#8E95A5]">
+                      <span className="font-mono text-[11px] text-[var(--text-slate)]">
                         ({project.year}
                         {project.status === "IN PROGRESS" ? " · IN PROGRESS" : ""})
                       </span>
@@ -365,7 +375,7 @@ export function RecruiterView(): ReactNode {
                           target="_blank"
                           rel="noopener noreferrer"
                           data-cursor="OPEN"
-                          className="inline-flex items-center gap-1 text-[#F4F6FA] transition-colors hover:text-[#38BDF8]"
+                          className="inline-flex items-center gap-1 text-[var(--text-ice)] transition-colors hover:text-[var(--accent)]"
                         >
                           <span>GitHub</span>
                           <ArrowUpRight className="h-3 w-3" />
@@ -377,7 +387,7 @@ export function RecruiterView(): ReactNode {
                           target="_blank"
                           rel="noopener noreferrer"
                           data-cursor="OPEN"
-                          className="inline-flex items-center gap-1 text-[#38BDF8] transition-colors hover:text-white"
+                          className="inline-flex items-center gap-1 text-[var(--accent)] transition-colors hover:text-[var(--text-hover)]"
                         >
                           <span>Live Demo</span>
                           <ArrowUpRight className="h-3 w-3" />
@@ -386,7 +396,7 @@ export function RecruiterView(): ReactNode {
                       <TransitionLink
                         href={`/work/${project.slug}`}
                         data-cursor="VIEW"
-                        className="inline-flex items-center gap-1 text-[#8E95A5] transition-colors hover:text-[#38BDF8]"
+                        className="inline-flex items-center gap-1 text-[var(--text-slate)] transition-colors hover:text-[var(--accent)]"
                       >
                         <span>Case Study</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -394,11 +404,11 @@ export function RecruiterView(): ReactNode {
                     </div>
                   </div>
 
-                  <span className="font-mono text-[11px] tracking-[0.06em] text-[#8E95A5]">
+                  <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--text-slate)]">
                     {project.role}
                   </span>
 
-                  <ul className="list-disc space-y-1.5 pl-4 font-sans text-sm leading-relaxed text-[#CBD5E1]">
+                  <ul className="list-disc space-y-1.5 pl-4 font-sans text-sm leading-relaxed text-[var(--text-body)]">
                     {PROJECT_IMPACT_BULLETS[project.slug].map((bullet) => (
                       <li key={bullet}>{bullet}</li>
                     ))}
@@ -408,7 +418,7 @@ export function RecruiterView(): ReactNode {
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-[rgba(244,246,250,0.1)] bg-[#16181F]/80 px-2.5 py-0.5 font-mono text-[10px] text-[#8E95A5]"
+                        className="rounded-md border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/80 px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-slate)]"
                       >
                         {tag}
                       </span>
@@ -422,22 +432,22 @@ export function RecruiterView(): ReactNode {
 
         {/* D. Technical Skills (Structured 3-Row Matrix) */}
         <section aria-label="Technical skills" className="space-y-4">
-          <div className="border-b border-[rgba(244,246,250,0.08)] pb-3">
-            <h2 className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+          <div className="border-b border-[var(--border-chrome)] pb-3">
+            <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
               02 {"//"} Technical Skills
             </h2>
           </div>
 
-          <dl className="divide-y divide-[rgba(244,246,250,0.08)] rounded-2xl border border-[rgba(244,246,250,0.10)] bg-[rgba(22,24,31,0.55)] px-5">
+          <dl className="divide-y divide-[var(--border-chrome)] rounded-2xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] px-5">
             {SKILL_MATRIX.map((row) => (
               <div
                 key={row.category}
                 className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:gap-6"
               >
-                <dt className="font-mono text-xs font-medium text-[#F4F6FA] sm:col-span-4">
+                <dt className="font-mono text-xs font-medium text-[var(--text-ice)] sm:col-span-4">
                   {row.category}
                 </dt>
-                <dd className="font-sans text-sm text-[#CBD5E1] sm:col-span-8">
+                <dd className="font-sans text-sm text-[var(--text-body)] sm:col-span-8">
                   {row.skills}
                 </dd>
               </div>
@@ -447,23 +457,23 @@ export function RecruiterView(): ReactNode {
 
         {/* E. Verified Credential & Milestones */}
         <section aria-label="Credentials and milestones" className="space-y-4">
-          <div className="border-b border-[rgba(244,246,250,0.08)] pb-3">
-            <h2 className="font-mono text-xs tracking-[0.22em] text-[#38BDF8] uppercase">
+          <div className="border-b border-[var(--border-chrome)] pb-3">
+            <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
               03 {"//"} Verified Credential &amp; Milestones
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[rgba(244,246,250,0.10)] bg-[rgba(22,24,31,0.65)] p-5">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-5">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-[#38BDF8] uppercase">
+                <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-[var(--accent)] uppercase">
                   <Award className="h-3.5 w-3.5" />
                   <span>Verified Specialization · June 2026</span>
                 </div>
-                <h3 className="font-display text-base font-semibold text-[#F4F6FA]">
+                <h3 className="font-display text-base font-semibold text-[var(--text-ice)]">
                   Machine Learning Specialization
                 </h3>
-                <p className="font-sans text-xs text-[#8E95A5]">
+                <p className="font-sans text-xs text-[var(--text-slate)]">
                   DeepLearning.AI × Stanford Online (Andrew Ng)
                 </p>
               </div>
@@ -473,22 +483,22 @@ export function RecruiterView(): ReactNode {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="OPEN"
-                className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-[#38BDF8] transition-colors hover:text-white"
+                className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-[var(--accent)] transition-colors hover:text-[var(--text-hover)]"
               >
                 <span>Verify Credential</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
 
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[rgba(244,246,250,0.10)] bg-[rgba(22,24,31,0.65)] p-5">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-5">
               <div className="space-y-1">
-                <span className="font-mono text-[10px] tracking-[0.16em] text-[#38BDF8] uppercase">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--accent)] uppercase">
                   National Engineering Milestone
                 </span>
-                <h3 className="font-display text-base font-semibold text-[#F4F6FA]">
+                <h3 className="font-display text-base font-semibold text-[var(--text-ice)]">
                   Smart India Hackathon 2026 (ISRO / Dept. of Space)
                 </h3>
-                <p className="font-sans text-xs leading-relaxed text-[#CBD5E1]">
+                <p className="font-sans text-xs leading-relaxed text-[var(--text-body)]">
                   Architected VYOM multi-modal lunar image registration engine aligning
                   Chandrayaan-2, NASA LRO, and JAXA SELENE orbital imagery.
                 </p>
@@ -502,29 +512,29 @@ export function RecruiterView(): ReactNode {
           aria-label="GitHub contribution activity heatmap"
           data-cv-label="GITHUB_CONTRIBUTION_STRIP"
           data-cv-conf="0.99"
-          className="rounded-3xl border border-[rgba(244,246,250,0.10)] bg-[rgba(22,24,31,0.68)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:p-7"
+          className="rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-6 shadow-[inset_0_1px_0_var(--inset-specular)] sm:p-7"
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-xs tracking-[0.2em] text-[#38BDF8] uppercase">
+              <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)] uppercase">
                 04 {"//"} GitHub Contribution Activity
               </span>
-              <p className="font-sans text-sm text-[#8E95A5]">
+              <p className="font-sans text-sm text-[var(--text-slate)]">
                 {loading
                   ? "Loading live contribution matrix..."
                   : `${stats?.kpis.totalContributions ?? 0} contributions across the last 52 weeks`}
               </p>
             </div>
 
-            <div className="min-h-[28px] rounded-full border border-[rgba(244,246,250,0.1)] bg-[#0B0C10]/80 px-3.5 py-1 font-mono text-[11px] tabular-nums text-[#F4F6FA]">
+            <div className="min-h-[28px] rounded-full border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/80 px-3.5 py-1 font-mono text-[11px] tabular-nums text-[var(--text-ice)]">
               {hoveredCell ? (
                 <span>
-                  <span className="text-[#38BDF8]">{hoveredCell.count}</span>{" "}
+                  <span className="text-[var(--accent)]">{hoveredCell.count}</span>{" "}
                   {hoveredCell.count === 1 ? "contribution" : "contributions"} on{" "}
                   {formatDateLabel(hoveredCell.date)}
                 </span>
               ) : (
-                <span className="text-[#8E95A5]">
+                <span className="text-[var(--text-slate)]">
                   Hover any cell for daily count
                 </span>
               )}
@@ -532,7 +542,7 @@ export function RecruiterView(): ReactNode {
           </div>
 
           {loading ? (
-            <div className="h-28 w-full animate-pulse rounded-xl bg-[#16181F]" />
+            <div className="h-28 w-full animate-pulse rounded-xl bg-[var(--surface-charcoal)]" />
           ) : (
             <>
               <div ref={heatmapScrollRef} className="overflow-x-auto pb-2">
@@ -556,9 +566,9 @@ export function RecruiterView(): ReactNode {
                           onFocus={() => setHoveredCell(day)}
                           onMouseLeave={() => setHoveredCell(null)}
                           onBlur={() => setHoveredCell(null)}
-                          className="h-3 w-3 rounded-[3px] border border-white/[0.04] transition-transform duration-150 hover:scale-125 hover:border-[#F4F6FA]/70 focus:scale-125 focus:outline-none"
+                          className="h-3 w-3 rounded-[3px] border border-[var(--heatmap-border)] transition-transform duration-150 hover:scale-125 hover:border-[var(--text-ice)]/70 focus:scale-125 focus:outline-none"
                           style={{
-                            backgroundColor: HEATMAP_CELL_COLORS[day.level],
+                            backgroundColor: HEATMAP_CSS_VARS[day.level],
                           }}
                         />
                       ))}
@@ -567,7 +577,7 @@ export function RecruiterView(): ReactNode {
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[rgba(244,246,250,0.06)] pt-4 font-mono text-[10px] tracking-[0.14em] text-[#8E95A5] uppercase">
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-4 font-mono text-[10px] tracking-[0.14em] text-[var(--text-slate)] uppercase">
                 <span>
                   SOURCE:{" "}
                   {stats?.source === "graphql"
@@ -581,8 +591,8 @@ export function RecruiterView(): ReactNode {
                   {([0, 1, 2, 3, 4] as const).map((lvl) => (
                     <span
                       key={lvl}
-                      className="h-2.5 w-2.5 rounded-[2px] border border-white/[0.05]"
-                      style={{ backgroundColor: HEATMAP_CELL_COLORS[lvl] }}
+                      className="h-2.5 w-2.5 rounded-[2px] border border-[var(--heatmap-border)]"
+                      style={{ backgroundColor: HEATMAP_CSS_VARS[lvl] }}
                     />
                   ))}
                   <span>More</span>

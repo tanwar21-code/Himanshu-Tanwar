@@ -13,6 +13,7 @@ import {
   useElementInView,
   usePrefersReducedMotion,
 } from "@/components/simulators/useSimulatorHooks";
+import { useSystem } from "@/context/SystemContext";
 
 type SunDriftMode = "polar_2deg" | "oblique_18deg";
 
@@ -178,6 +179,7 @@ function renderLunarTerrainLayer(
 }
 
 export function VyomSimulator(): ReactNode {
+  const { telemetryRef } = useSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rawBufferRef = useRef<HTMLCanvasElement | null>(null);
@@ -226,6 +228,9 @@ export function VyomSimulator(): ReactNode {
     const drawFrame = (now: number) => {
       const t = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
       const splitX = Math.max(0, Math.min(LOGICAL_WIDTH, splitRef.current * LOGICAL_WIDTH));
+      const activeTheme = telemetryRef.current.theme;
+      const [ar, ag, ab] = activeTheme.accentRgb;
+      const accentRgba = (alpha: number) => `rgba(${ar}, ${ag}, ${ab}, ${alpha})`;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -242,7 +247,7 @@ export function VyomSimulator(): ReactNode {
       ctx.rect(splitX, 0, LOGICAL_WIDTH - splitX, LOGICAL_HEIGHT);
       ctx.clip();
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.strokeStyle = accentRgba(0.14);
       ctx.lineWidth = 1;
       for (let gx = 40; gx < LOGICAL_WIDTH; gx += 64) {
         ctx.beginPath();
@@ -270,7 +275,7 @@ export function VyomSimulator(): ReactNode {
       if (showKeypoints) {
         const landmarks = CRATERS.filter((c) => c.isLandmark);
         // Consensus correspondence mesh across registered landmarks
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.strokeStyle = accentRgba(0.45);
         ctx.lineWidth = 1.25;
         for (let i = 0; i < landmarks.length - 1; i++) {
           const a = landmarks[i];
@@ -286,13 +291,13 @@ export function VyomSimulator(): ReactNode {
         for (const lm of landmarks) {
           ctx.beginPath();
           ctx.arc(lm.x, lm.y, 12 + pulse * 3, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+          ctx.strokeStyle = accentRgba(0.35);
           ctx.lineWidth = 1.1;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(lm.x, lm.y, 5.5, 0, Math.PI * 2);
-          ctx.strokeStyle = "#38BDF8";
+          ctx.strokeStyle = activeTheme.accent;
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
@@ -361,7 +366,7 @@ export function VyomSimulator(): ReactNode {
 
     rafId = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [isInView, prefersReducedMotion, showKeypoints, sunDrift, splitRatio]);
+  }, [isInView, prefersReducedMotion, showKeypoints, sunDrift, splitRatio, telemetryRef]);
 
   const updateSplitFromClientX = (clientX: number) => {
     const el = containerRef.current;
@@ -409,8 +414,8 @@ export function VyomSimulator(): ReactNode {
             onClick={() => setShowKeypoints((v) => !v)}
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors ${
               showKeypoints
-                ? "border-[#38BDF8]/65 bg-[#38BDF8]/15 text-[#38BDF8]"
-                : "border-[rgba(244,246,250,0.14)] bg-[#0B0C10]/70 text-[#8E95A5] hover:text-[#F4F6FA]"
+                ? "border-[var(--accent)]/65 bg-[var(--accent)]/15 text-[var(--accent)]"
+                : "border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 text-[var(--text-slate)] hover:text-[var(--text-ice)]"
             }`}
           >
             {showKeypoints ? (
@@ -428,9 +433,9 @@ export function VyomSimulator(): ReactNode {
                 m === "polar_2deg" ? "oblique_18deg" : "polar_2deg"
               )
             }
-            className="inline-flex items-center gap-2 rounded-full border border-[rgba(244,246,250,0.14)] bg-[#0B0C10]/70 px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] text-[#F4F6FA] uppercase transition-colors hover:border-[#38BDF8]/60 hover:text-[#38BDF8]"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--accent)]"
           >
-            <Sun className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <Sun className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>
               Sun Angle:{" "}
               {sunDrift === "polar_2deg"
@@ -440,12 +445,12 @@ export function VyomSimulator(): ReactNode {
           </button>
         </div>
 
-        <span className="font-mono text-[11px] tracking-[0.14em] text-[#8E95A5]">
+        <span className="font-mono text-[11px] tracking-[0.14em] text-[var(--text-slate)]">
           Drag scan beam to compare raw vs. registered
         </span>
       </div>
 
-      {/* Interactive Split-Lens Viewport */}
+      {/* Interactive Split-Lens Viewport (Framed Dark Hardware Monitor) */}
       <div
         ref={containerRef}
         role="slider"
@@ -457,48 +462,48 @@ export function VyomSimulator(): ReactNode {
         onKeyDown={handleSliderKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        className="relative aspect-[2/1] w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-[rgba(244,246,250,0.14)] bg-[#0B0C10] select-none focus:outline-none focus:ring-1 focus:ring-[#38BDF8]"
+        className="relative aspect-[2/1] w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] select-none focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
 
-        {/* Corner Telemetry Tags */}
-        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-red-400/30 bg-[#0B0C10]/80 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-red-300 uppercase backdrop-blur-sm">
+        {/* Corner Telemetry Tags (always crisp over dark lunar canvas) */}
+        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-red-400/35 bg-[#08090D]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-red-300 uppercase backdrop-blur-sm">
           RAW // +4.2° DRIFT · 1.12× SCALE
         </div>
 
-        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-[#38BDF8]/40 bg-[#0B0C10]/80 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#38BDF8] uppercase backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-[var(--accent)]/50 bg-[#08090D]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase backdrop-blur-sm">
           VYOM // SUB-PIXEL REGISTERED
         </div>
 
-        {/* Glowing #38BDF8 Vertical Scan Beam */}
+        {/* Glowing Theme-Accent Vertical Scan Beam */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[#38BDF8] shadow-[0_0_16px_rgba(56,189,248,0.85)]"
+          className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--accent)] shadow-[0_0_16px_rgba(var(--accent-rgb),0.85)]"
           style={{ left: `${splitRatio * 100}%` }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#38BDF8] bg-[#0B0C10]/95 font-mono text-xs font-semibold text-[#F4F6FA] shadow-[0_0_18px_rgba(56,189,248,0.55)]">
+          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--accent)] bg-[#08090D]/95 font-mono text-xs font-semibold text-[#F4F6FA] shadow-[0_0_18px_rgba(var(--accent-rgb),0.55)]">
             ⟷
           </div>
         </div>
       </div>
 
       {/* Telemetry Readout Bar */}
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[rgba(244,246,250,0.08)] bg-[#0B0C10]/65 px-4 py-3 font-mono text-[11px] tabular-nums sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 px-4 py-3 font-mono text-[11px] tabular-nums sm:grid-cols-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[#8E95A5]">RMSE</span>
-          <span className="font-semibold text-[#38BDF8]">0.34 px</span>
+          <span className="text-[10px] text-[var(--text-slate)]">RMSE</span>
+          <span className="font-semibold text-[var(--accent)]">0.34 px</span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[#8E95A5]">INLIERS</span>
-          <span className="font-semibold text-[#F4F6FA]">94.2%</span>
+          <span className="text-[10px] text-[var(--text-slate)]">INLIERS</span>
+          <span className="font-semibold text-[var(--text-ice)]">94.2%</span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[#8E95A5]">DOF</span>
-          <span className="font-semibold text-[#F4F6FA]">8-HOMOGRAPHY</span>
+          <span className="text-[10px] text-[var(--text-slate)]">DOF</span>
+          <span className="font-semibold text-[var(--text-ice)]">8-HOMOGRAPHY</span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[#8E95A5]">STATUS</span>
-          <span className="font-semibold text-[#38BDF8]">SUB-PIXEL LOCKED</span>
+          <span className="text-[10px] text-[var(--text-slate)]">STATUS</span>
+          <span className="font-semibold text-[var(--accent)]">SUB-PIXEL LOCKED</span>
         </div>
       </div>
     </div>
