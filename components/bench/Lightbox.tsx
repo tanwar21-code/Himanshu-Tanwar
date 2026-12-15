@@ -50,6 +50,8 @@ const SLIDE_FRAGMENT_SHADER = /* glsl */ `
 
     // Sample both portrait layers 1:1 with zero magnification warp
     vec3 baseCol = texture2D(uBaseTex, vUv).rgb;
+    float luminance = dot(baseCol, vec3(0.2126, 0.7152, 0.0722));
+    baseCol = mix(baseCol, vec3(luminance), 0.24);
     vec3 xrayCol = texture2D(uXrayTex, vUv).rgb;
 
     // Subtle lightbox edge diffusion falloff for physical backlit film feel
@@ -72,6 +74,7 @@ const SLIDE_FRAGMENT_SHADER = /* glsl */ `
     vec3 finalCol = mix(fallbackCeramic, combined, uTexturesReady);
 
     gl_FragColor = vec4(finalCol, 1.0);
+    #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;

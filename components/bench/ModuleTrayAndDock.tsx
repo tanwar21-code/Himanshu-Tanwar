@@ -438,7 +438,8 @@ function drawWorkstationCanvas(
   activeQueryIdx: number,
   hoveredAction: DockScreenAction | null
 ) {
-  const ctx = canvas.getContext("2d");
+  // A CPU-backed canvas avoids GPU readback stalls during repeated texture uploads.
+  const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
   if (!ctx) return;
 
   const W = canvas.width;
@@ -551,9 +552,9 @@ function drawWorkstationCanvas(
   ctx.fillStyle = "#F8FAFC";
   ctx.fillText(`${project.number} // ${project.title.toUpperCase()}`, 82, 45);
 
-  ctx.font = "500 16px 'JetBrains Mono', 'Courier New', monospace";
-  ctx.fillStyle = "#8B9BB0";
-  ctx.fillText(`S/N ${serialId}  ·  ${project.subtitle}`, 415, 44, 620);
+  ctx.font = "600 22px Arial, sans-serif";
+  ctx.fillStyle = "#C6D2DE";
+  ctx.fillText(project.subtitle, 355, 44, 680);
 
   // Explicit Simulated-Telemetry Transparency Badge
   roundRectPath(ctx, W - 548, 18, 500, 38, 6);
@@ -565,7 +566,7 @@ function drawWorkstationCanvas(
   ctx.textAlign = "center";
   ctx.font = "700 14px 'JetBrains Mono', 'Courier New', monospace";
   ctx.fillStyle = "#FBBF24";
-  ctx.fillText("SIMULATED ROUTING TELEMETRY · MEASURED SPEC BENCHMARKS", W - 298, 42);
+  ctx.fillText("SIMULATED TELEMETRY / DESIGN TARGETS", W - 298, 42);
 
   // 2. Clickable Example Scenario Selector Row
   QUERY_HIT_RECTS.forEach((rect, idx) => {
@@ -601,7 +602,7 @@ function drawWorkstationCanvas(
   ctx.textAlign = "left";
   ctx.font = "700 15px 'JetBrains Mono', 'Courier New', monospace";
   ctx.fillStyle = "#94A3B8";
-  ctx.fillText("LIVE SYSTEM ARCHITECTURE", 74, 206);
+  ctx.fillText("SYSTEM ARCHITECTURE", 74, 206);
 
   ctx.textAlign = "right";
   ctx.font = "700 14px 'JetBrains Mono', 'Courier New', monospace";
@@ -1147,7 +1148,6 @@ export function ModuleTrayAndDock({
   const { camera } = useThree();
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
   const pointerNDC = useRef(new THREE.Vector2());
-  const camWorldPos = useRef(new THREE.Vector3());
 
   const moduleRefs = useRef<Partial<Record<Project["slug"], THREE.Group>>>({});
   const latchRefs = useRef<THREE.Group[]>([]);
@@ -1170,6 +1170,7 @@ export function ModuleTrayAndDock({
   });
 
   const lockTimestampRef = useRef<Record<string, number>>({});
+  const traceStart = useRef<number | null>(null);
   const lastDrawTimeRef = useRef<number>(-10);
 
   const dockStateRef = useRef<{
@@ -1203,25 +1204,28 @@ export function ModuleTrayAndDock({
 
     drawWorkstationCanvas(canvas, null, false, 0, 0, 0, null);
 
-    if (!screenTexRef.current) {
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = qualityTier === "desktop-high" ? 8 : 4;
-      screenTexRef.current = tex;
-    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 2;
+    screenTexRef.current = tex;
 
-    if (screenMatRef.current && screenTexRef.current) {
+    if (screenMatRef.current) {
       screenMatRef.current.map = screenTexRef.current;
       screenMatRef.current.emissiveMap = screenTexRef.current;
       screenMatRef.current.needsUpdate = true;
     }
-  }, [qualityTier]);
+    return () => tex.dispose();
+  }, []);
 
   useEffect(() => {
-    return () => {
-      screenTexRef.current?.dispose();
-    };
-  }, []);
+    lockTimestampRef.current = {};
+    dockStateRef.current.bootedReady = false;
+    dockStateRef.current.isReady = false;
+  }, [dockedSlug]);
+
+  useEffect(() => {
+    traceStart.current = null;
+  }, [activeQueryIdx, dockedSlug]);
 
   // Redraw immediately when interaction props change
   useEffect(() => {
@@ -1306,8 +1310,12 @@ export function ModuleTrayAndDock({
     let trackY = DOCK_POS[1];
     let trackZ = DOCK_POS[2];
 
+    // Latest request wins. Clear the shared track before releasing a new latch.
+    const returning = !isReduced && PROJECTS.some(({ slug }) =>
+      slug !== dockedSlug && dockProgressRef.current[slug] > 0
+    );
     PROJECTS.forEach((proj, idx) => {
-      const targetP = proj.slug === dockedSlug ? 1 : 0;
+      const targetP = proj.slug === dockedSlug && !returning ? 1 : 0;
       const curP = dockProgressRef.current[proj.slug];
       const nextP = isReduced
         ? targetP
@@ -1333,7 +1341,7 @@ export function ModuleTrayAndDock({
             : isSlotHovered
             ? 0.25
             : 0;
-        latchGroup.rotation.x += (latchTarget - latchGroup.rotation.x) * Math.min(1, dt * 16);
+        latchGroup.rotation.x += (latchTarget - latchGroup.rotation.x) * (1 - Math.exp(-dt * 16));
       }
 
       const grp = moduleRefs.current[proj.slug];
@@ -1344,9 +1352,9 @@ export function ModuleTrayAndDock({
         const hoverLift = isSlotHovered ? 0.016 : 0;
         const hoverTilt = isSlotHovered ? -0.02 : 0;
         grp.position.x = trayX;
-        grp.position.y += (trayY + hoverLift - grp.position.y) * Math.min(1, dt * 14);
+        grp.position.y += (trayY + hoverLift - grp.position.y) * (1 - Math.exp(-dt * 14));
         grp.position.z = trayZ;
-        grp.rotation.x += (hoverTilt - grp.rotation.x) * Math.min(1, dt * 14);
+        grp.rotation.x += (hoverTilt - grp.rotation.x) * (1 - Math.exp(-dt * 14));
         grp.rotation.y = 0;
         grp.rotation.z = 0;
         return;
@@ -1360,14 +1368,11 @@ export function ModuleTrayAndDock({
       let x = trayX;
       let y = trayY;
       let z = trayZ;
-      let rotX = 0;
-      let rotY = 0;
-      let rotZ = 0;
 
       // Stage 1 (0.00 - 0.14): Retention latch opens & module unseats forward/up
       if (nextP < 0.14) {
         const s1 = smoothstep(0.03, 0.14, nextP);
-        y = trayY + 0.028 * s1;
+        y = trayY + 0.128 * s1;
         z = trayZ + 0.016 * s1;
       }
       // Stage 2 (0.14 - 0.44): High lift clear of pocket walls & transit toward dock guide rails
@@ -1375,11 +1380,8 @@ export function ModuleTrayAndDock({
         const s2 = smoothstep(0.14, 0.44, nextP);
         const arc = Math.sin(Math.PI * s2);
         x = THREE.MathUtils.lerp(trayX, DOCK_POS[0], s2);
-        y = THREE.MathUtils.lerp(trayY + 0.028, 0.162, s2) + 0.145 * arc;
+        y = THREE.MathUtils.lerp(trayY + 0.128, 0.162, s2) + 0.042 * arc;
         z = THREE.MathUtils.lerp(trayZ + 0.016, DOCK_POS[2] + 0.15, s2);
-        rotX = 0.075 * arc;
-        rotY = -0.08 * arc;
-        rotZ = -0.045 * arc;
       }
       // Stage 3 (0.44 - 0.66): Descend squarely onto Titanium alignment rails
       else if (nextP < 0.66) {
@@ -1404,7 +1406,7 @@ export function ModuleTrayAndDock({
       }
 
       grp.position.set(x, y, z);
-      grp.rotation.set(rotX, rotY, rotZ);
+      grp.rotation.set(0, 0, 0);
 
       if (proj.slug === dockedSlug) {
         trackX = x;
@@ -1452,16 +1454,19 @@ export function ModuleTrayAndDock({
     }
 
     // Unfold 3D Workstation Monitor smoothly once cartridge locks cleanly
-    const unfoldT = smoothstep(0.86, 0.96, highestDockP);
+    const hingeTarget = smoothstep(0.84, 1, highestDockP);
+    const unfoldT = isReduced ? hingeTarget : THREE.MathUtils.damp(
+      ((screenHingeRef.current?.rotation.x ?? -1.48) + 1.48) / 1.26, hingeTarget, 14, dt
+    );
     if (screenHingeRef.current) {
       screenHingeRef.current.rotation.x = THREE.MathUtils.lerp(-1.48, -0.22, unfoldT);
     }
 
-    const screenReady = unfoldT > 0.45 && Boolean(dockedProject);
-    dockStateRef.current.isReady = screenReady;
+    const screenReady = isLocked && unfoldT > 0.45 && Boolean(dockedProject);
+    dockStateRef.current.isReady = screenReady && (isReduced || dockStateRef.current.bootedReady);
     dockStateRef.current.lockedSlug = isLocked ? dockedSlug : null;
 
-    // 3. Throttled Live 22fps OLED Workstation Texture Update (only draws when open/changed)
+    // 3. Throttled 15fps OLED Workstation Texture Update (only draws when open/changed)
     const bootElapsed =
       dockedSlug && lockTimestampRef.current[dockedSlug] !== undefined
         ? Math.max(0, now - lockTimestampRef.current[dockedSlug])
@@ -1477,17 +1482,21 @@ export function ModuleTrayAndDock({
       onWorkstationReadyChange?.(bootedNow);
     }
 
-    const camDistance = camera.getWorldPosition(camWorldPos.current).length();
-    if (screenCanvasRef.current && screenTexRef.current && camDistance < 9.5) {
-      const drawInterval = isReduced ? 10 : screenReady ? 0.045 : 0.5;
-      if (now - lastDrawTimeRef.current >= drawInterval) {
+    const camDistance = Math.abs(camera.position.x - DOCK_POS[0]);
+    if (screenCanvasRef.current && screenTexRef.current && camDistance < 3.8) {
+      // Animate two packet traversals per query, then retain the uploaded frame.
+      if (bootedNow && traceStart.current === null) traceStart.current = now;
+      const elapsed = now - (traceStart.current ?? now);
+      const drawInterval = isReduced || !dockedSlug || elapsed > 3.1
+        ? Infinity : screenReady ? 0.067 : 0.1;
+      if (lastDrawTimeRef.current < 0 || now - lastDrawTimeRef.current >= drawInterval) {
         lastDrawTimeRef.current = now;
         drawWorkstationCanvas(
           screenCanvasRef.current,
           dockedProject,
           screenReady,
           isReduced ? 1.0 : bootElapsed,
-          now,
+          isReduced ? 0 : Math.min(elapsed, 3.07),
           activeQueryIdx,
           hoveredDockAction
         );

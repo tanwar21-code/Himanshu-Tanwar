@@ -1,5 +1,6 @@
 "use client";
 
+import { PartRow } from "./PartRow";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
@@ -11,9 +12,6 @@ const FIN_OFFSETS = [
   -0.115, -0.092, -0.069, -0.046, -0.023, 0, 0.023, 0.046, 0.069, 0.092, 0.115,
 ] as const;
 
-const EDGE_CONNECTOR_PINS = [
-  -0.11, -0.09, -0.07, -0.05, -0.03, -0.01, 0.01, 0.03, 0.05, 0.07, 0.09, 0.11,
-] as const;
 
 const VENT_SLOT_ZS = [0.06, 0.12, 0.18, 0.24, 0.3] as const;
 
@@ -69,12 +67,14 @@ const SANCTUARY_SSS_FRAGMENT = /* glsl */ `
 
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
 
-    vec3 surface = uShellColor * (0.64 + 0.36 * wrapDiffuse);
+    vec3 surface = uShellColor * (0.34 + 0.58 * wrapDiffuse);
     surface += uCoreColor * (coreAtten * 0.95 + vdotH * 0.22);
     surface = mix(surface, vec3(0.98, 0.99, 0.98), fresnel * 0.38);
 
     float alpha = mix(0.68, 0.88, fresnel * 0.65 + (1.0 - coreAtten) * 0.22);
     gl_FragColor = vec4(surface, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -460,11 +460,7 @@ function CartridgeStandardBus({
           smoothness={2}
           material={materials.mattePolymer}
         />
-        {EDGE_CONNECTOR_PINS.map((px) => (
-          <mesh key={px} position={[px, 0.0065, -0.006]} material={materials.foil}>
-            <boxGeometry args={[0.011, 0.003, 0.048]} />
-          </mesh>
-        ))}
+        <PartRow count={12} pitch={0.02} size={[0.011, 0.003, 0.048]} center={[0, 0.0065, -0.006]} material={materials.foil} />
         {/* Underside Grounding Pogo Pads */}
         <mesh position={[0, -0.0065, -0.006]} material={materials.copper}>
           <boxGeometry args={[0.22, 0.002, 0.038]} />

@@ -1,5 +1,7 @@
 "use client";
 
+import { copyContact } from "./copyContact";
+
 import { useLenis } from "lenis/react";
 import {
   ArrowDown,
@@ -220,32 +222,28 @@ export function BenchExperience(): ReactNode {
   }, []);
 
   const copyEmailToClipboard = useCallback(async () => {
-    const email = "hitanwar@hotmail.com";
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(email);
-      } else {
-        const temp = document.createElement("textarea");
-        temp.value = email;
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
-      }
-    } catch {
-      // Ignore if clipboard permission is unavailable
-    }
-    setEmailCopied(true);
+    const copied = await copyContact(CONTACT_IDENTITY.email);
+    setEmailCopied(copied);
+    if (!copied) return;
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setEmailCopied(false), 12000);
+  }, []);
+
+  const focusInspector = useCallback((panel: HTMLElement | null) => {
+    if (!panel) return;
+    const previous = document.activeElement;
+    panel.focus({ preventScroll: true });
+    return () => {
+      if (panel.contains(document.activeElement) && previous instanceof HTMLElement) {
+        previous.focus({ preventScroll: true });
+      }
+    };
   }, []);
 
   const handleSpecSectionClick = (e: ReactMouseEvent<HTMLElement>) => {
     if (
       hoveredScaleStation ||
-      (e.target as HTMLElement).closest("button, a, input, [role='slider']")
+      (e.target as HTMLElement).closest("aside, button, a, input, [role='slider']")
     ) {
       return;
     }
@@ -272,7 +270,7 @@ export function BenchExperience(): ReactNode {
   const handleContactSectionClick = (e: ReactMouseEvent<HTMLElement>) => {
     if (
       hoveredScaleStation ||
-      (e.target as HTMLElement).closest("button, a, input, [role='slider']")
+      (e.target as HTMLElement).closest("aside, button, a, input, [role='slider']")
     ) {
       return;
     }
@@ -403,7 +401,7 @@ export function BenchExperience(): ReactNode {
   const handleScaleBarClick = (e: ReactMouseEvent<HTMLDivElement>): boolean => {
     if (
       hoveredScaleStation &&
-      !(e.target as HTMLElement).closest("button, a, input, [role='slider']")
+      !(e.target as HTMLElement).closest("aside, button, a, input, [role='slider']")
     ) {
       goToBenchStation(hoveredScaleStation);
       return true;
@@ -414,7 +412,7 @@ export function BenchExperience(): ReactNode {
   const handleTraySectionClick = (e: ReactMouseEvent<HTMLElement>) => {
     if (
       hoveredScaleStation ||
-      (e.target as HTMLElement).closest("button, a, input, [role='slider']")
+      (e.target as HTMLElement).closest("aside, button, a, input, [role='slider']")
     ) {
       return;
     }
@@ -601,13 +599,34 @@ export function BenchExperience(): ReactNode {
               : ""
           }`}
         >
+          {targetStation === "tray" && (
+            <p className="pointer-events-none mx-auto rounded-sm border border-white/20 bg-[#191c1d] px-4 py-2 font-mono text-xs tracking-wider text-white uppercase">
+              Select a cartridge to dock
+            </p>
+          )}
+          {workstationReady && dockedProject && targetStation === "dock" && (
+            <aside className="my-auto hidden max-h-[62vh] w-[19vw] max-w-xs overflow-auto rounded-md border border-black/20 bg-[#f5f3ec] p-4 text-[#191c1d] shadow-lg [@media(min-width:1100px)_and_(min-aspect-ratio:3/2)]:block">
+              <p className="font-mono text-xs">{dockedProject.number} {"//"} {dockedProject.status}</p>
+              <h2 className="mt-3 text-lg font-bold leading-tight">{dockedProject.subtitle}</h2>
+              <p className="my-3 text-sm leading-snug">{dockedProject.summary}</p>
+              <div className="flex flex-wrap gap-3 font-mono text-xs font-bold underline underline-offset-4">
+                <button type="button" className="cursor-pointer" onClick={() => setExploreOpen(true)}>Inspect {dockedProject.title}</button>
+                {(dockedProject.githubUrl || dockedProject.liveUrl) && (
+                  <a href={dockedProject.githubUrl || dockedProject.liveUrl || undefined} target="_blank" rel="noopener noreferrer">
+                    {dockedProject.githubUrl ? "GitHub" : "Demo"}
+                  </a>
+                )}
+                <button type="button" className="cursor-pointer" onClick={() => dockProject(null)}>Eject</button>
+              </div>
+            </aside>
+          )}
           {/* Screen-reader accessible Tray module & Dock workstation controls */}
           <div className="sr-only">
             {PROJECTS.map((project) => (
               <button
                 key={project.slug}
                 type="button"
-                onClick={() => dockProject(project.slug)}
+                onClick={() => { if (project.slug !== dockedSlug) dockProject(project.slug); }}
               >
                 Dock {project.number} {project.title}
               </button>
@@ -650,6 +669,8 @@ export function BenchExperience(): ReactNode {
               {/* Clean Accessible HTML Inspection Reader Panel (visible ONLY after clicking Clipboard) */}
               {scrollStation === "spec" && specInspectMode === "clipboard" && (
                 <aside
+                  tabIndex={-1}
+                  ref={focusInspector}
                   aria-label="Inspectable Candidate Specification Sheet"
                   className="pointer-events-auto my-auto flex max-h-[76vh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-xl border border-[#D8D0C0] bg-[#FCFBF7]/96 p-5 text-[#0F172A] shadow-2xl backdrop-blur-md"
                 >
@@ -770,6 +791,8 @@ export function BenchExperience(): ReactNode {
               {/* Exploded 6-Layer Engineer's Teardown Panel (visible ONLY when Inspecting Teardown) */}
               {scrollStation === "spec" && specInspectMode === "teardown" && (
                 <aside
+                  tabIndex={-1}
+                  ref={focusInspector}
                   aria-label="Engineer Hardware Teardown Layer Inspector"
                   className="pointer-events-auto my-auto flex w-full max-w-md flex-col gap-3 rounded-xl border border-white/15 bg-[#101318]/94 p-5 text-[#F8FAFC] shadow-2xl backdrop-blur-md"
                 >
@@ -802,6 +825,7 @@ export function BenchExperience(): ReactNode {
                         <button
                           key={layer.id}
                           type="button"
+                          aria-pressed={isSel}
                           onMouseEnter={() => setHoveredTeardownLayer(origIdx)}
                           onMouseLeave={() => setHoveredTeardownLayer(null)}
                           onClick={() => setSelectedTeardownLayer(origIdx)}
@@ -954,6 +978,8 @@ export function BenchExperience(): ReactNode {
           ===================================================================== */}
       {dockedProject && exploreOpen && (
         <div
+          ref={focusInspector}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={`${dockedProject.title} Explanatory Console and Simulator`}

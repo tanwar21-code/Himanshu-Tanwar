@@ -71,7 +71,6 @@ export function CameraRig({
 
   const targetPosVec = useRef(new THREE.Vector3());
   const targetLookVec = useRef(new THREE.Vector3());
-  const rawPoseVec = useRef(new THREE.Vector3());
   const heroPushRef = useRef(0);
   const specApproachRef = useRef(0);
   const initializedRef = useRef(false);
@@ -138,17 +137,19 @@ export function CameraRig({
     specApproachRef.current = THREE.MathUtils.lerp(
       specApproachRef.current,
       targetStation === "spec" && specInspectMode === "none" ? 1 : 0,
-      Math.min(1, totalDt * 1.4)
+      1 - Math.exp(-totalDt * 1.4)
     );
     const specApproachZ =
       targetStation === "spec" && specInspectMode === "none"
         ? -0.14 * specApproachRef.current
         : 0;
 
+    // Preserve horizontal clearance on narrower laptop screens.
+    const framing = Math.max(0, Math.min(0.65, 1.48 - state.size.width / state.size.height));
     targetPosVec.current.set(
       activePose.cameraPosition[0] + px,
       activePose.cameraPosition[1] + py + heroYOffset,
-      activePose.cameraPosition[2] + heroZOffset + specApproachZ
+      activePose.cameraPosition[2] + heroZOffset + specApproachZ + framing * 1.7
     );
     targetLookVec.current.set(
       activePose.cameraTarget[0] + px * 0.3,
@@ -205,8 +206,7 @@ export function CameraRig({
     state.camera.position.copy(currentPosRef.current);
     state.camera.lookAt(currentLookRef.current);
 
-    rawPoseVec.current.set(...activePose.cameraPosition);
-    const posDist = currentPosRef.current.distanceTo(rawPoseVec.current);
+    const posDist = currentPosRef.current.distanceTo(targetPosVec.current);
     const speed = posVelRef.current.length();
     const nextInFlight = posDist > 0.055 || speed > 0.06;
 

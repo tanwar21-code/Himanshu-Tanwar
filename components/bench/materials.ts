@@ -109,7 +109,7 @@ function createBeadBlastMaps(size = 256): {
       const h = fine * 0.52 + med * 0.34 + wear * 0.14;
       heights[y * size + x] = h;
 
-      const rVal = Math.round((0.46 + fine * 0.14 + wear * 0.16) * 255);
+      const rVal = Math.round((0.74 + fine * 0.075 + med * 0.035) * 255);
       const idx = (y * size + x) * 4;
       roughData[idx] = rVal;
       roughData[idx + 1] = rVal;
@@ -145,7 +145,7 @@ function createBrushedMetalMaps(width = 512, height = 128): {
       const h = streak * 0.48 + longStreak * 0.34 + band * 0.08 + broadWear * 0.1;
       heights[y * width + x] = h;
 
-      const rVal = Math.round((0.36 + longStreak * 0.18 + broadWear * 0.14) * 255);
+      const rVal = Math.round((0.81 + streak * 0.09 + longStreak * 0.08) * 255);
       const idx = (y * width + x) * 4;
       roughData[idx] = rVal;
       roughData[idx + 1] = rVal;
@@ -484,8 +484,8 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
 
   const beadAluminum = new THREE.MeshPhysicalMaterial({
     color: "#D4D2C9",
-    roughness: 0.56,
-    metalness: 0.72,
+    roughness: 0.49,
+    metalness: 0.84,
     roughnessMap: beadMaps.roughnessMap,
     normalMap: beadMaps.normalMap,
     normalScale: new THREE.Vector2(0.065, 0.065),
@@ -496,7 +496,7 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
     color: "#B4B5AE",
     roughness: 0.34,
     metalness: 0.88,
-    anisotropy: isHigh ? 0.88 : 0.25,
+    anisotropy: isHigh ? 0.52 : 0.25,
     anisotropyRotation: 0,
     roughnessMap: brushMaps.roughnessMap,
     normalMap: brushMaps.normalMap,
@@ -635,12 +635,10 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
     roughness: 0.06,
     metalness: 0.0,
     ior: 1.56,
-    thickness: 0.05,
-    transmission: isHigh ? 0.92 : 0,
-    transparent: !isHigh,
-    opacity: isHigh ? 1 : 0.34,
-    attenuationColor: new THREE.Color("#7B8594"),
-    attenuationDistance: 1.2,
+    // Thin coated cover. Avoid a second scene render for the routing window.
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.22,
     clearcoat: isHigh ? 0.42 : 0,
     clearcoatRoughness: 0.08,
   });
@@ -683,11 +681,11 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
     envMapIntensity: 0.45,
   });
 
-  // Calibrated HDR emissive accents (> 2.65 bloom threshold) matching Signal Orange / Phosphor Green / Amber
+  // Status accents matching Signal Orange / Phosphor Green / Amber
   const safetyOrangeLed = new THREE.MeshStandardMaterial({
     color: "#EF632F",
     emissive: new THREE.Color("#EF632F"),
-    emissiveIntensity: isHigh ? 3.8 : 1.15,
+    emissiveIntensity: isHigh ? 1.65 : 1.15,
     toneMapped: !isHigh,
     roughness: 0.2,
     metalness: 0.1,
@@ -696,7 +694,7 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
   const sageLed = new THREE.MeshStandardMaterial({
     color: "#9EDBC4",
     emissive: new THREE.Color("#9EDBC4"),
-    emissiveIntensity: isHigh ? 3.3 : 1.05,
+    emissiveIntensity: isHigh ? 1.38 : 1.05,
     toneMapped: !isHigh,
     roughness: 0.22,
   });
@@ -704,7 +702,7 @@ export function createBenchMaterialSet(tier: BenchQualityTier): BenchMaterialSet
   const amberLed = new THREE.MeshStandardMaterial({
     color: "#E8BA65",
     emissive: new THREE.Color("#E8BA65"),
-    emissiveIntensity: isHigh ? 3.3 : 1.0,
+    emissiveIntensity: isHigh ? 1.38 : 1.0,
     toneMapped: !isHigh,
     roughness: 0.22,
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { PartRow } from "./PartRow";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -294,46 +295,6 @@ function drawTeardownConsoleCanvas(
 }
 
 /**
- * Deterministic crisp vector QR finder-pattern block drawn on the metallic
- * Silicon Bench Access Pass when `public/images/qr.png` is not supplied.
- */
-function drawEngravedFallbackQr(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number
-): void {
-  const cells = 15;
-  const cell = size / cells;
-  ctx.fillStyle = "#181B20";
-
-  const drawFinder = (fx: number, fy: number) => {
-    ctx.fillRect(x + fx * cell, y + fy * cell, cell * 5, cell * 5);
-    ctx.fillStyle = "#D4D2C9";
-    ctx.fillRect(x + (fx + 1) * cell, y + (fy + 1) * cell, cell * 3, cell * 3);
-    ctx.fillStyle = "#181B20";
-    ctx.fillRect(x + (fx + 2) * cell, y + (fy + 2) * cell, cell, cell);
-  };
-
-  drawFinder(0, 0);
-  drawFinder(cells - 5, 0);
-  drawFinder(0, cells - 5);
-
-  // Deterministic pseudo-data matrix inside interior
-  for (let r = 0; r < cells; r += 1) {
-    for (let c = 0; c < cells; c += 1) {
-      const inTopLeft = r < 6 && c < 6;
-      const inTopRight = r < 6 && c >= cells - 6;
-      const inBotLeft = r >= cells - 6 && c < 6;
-      if (inTopLeft || inTopRight || inBotLeft) continue;
-      if (((r * 13 + c * 7 + r * c) % 11) < 5) {
-        ctx.fillRect(x + c * cell, y + r * cell, cell * 0.9, cell * 0.9);
-      }
-    }
-  }
-}
-
-/**
  * Station E Engineering Credential Artwork (`SILICON BENCH · ENGINEERING ACCESS PASS`).
  */
 function drawAccessPassCanvas(
@@ -427,7 +388,7 @@ function drawAccessPassCanvas(
   ctx.fillStyle = "#4B505B";
   ctx.font = '600 18px "JetBrains Mono", ui-monospace, monospace';
   ctx.textAlign = "left";
-  ctx.fillText("NFC 13.56MHz", 470, 495);
+  ctx.fillText("HT-001", 470, 495);
   ctx.restore();
 
   // Collaborator Status Indicator Pill (turns green & displays CONTACT COPIED on click)
@@ -476,13 +437,13 @@ function drawAccessPassCanvas(
   ctx.fillStyle = "#484B52";
   ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText(
-    `CLEARANCE: LAB BENCH FULL  ·  ${CONTACT_IDENTITY.location.toUpperCase()}`,
+    `SILICON BENCH  ·  ${CONTACT_IDENTITY.location.toUpperCase()}`,
     98,
     812
   );
 
-  // Right Side Laser-Engraved QR Code Bay (`/images/qr.png` if present, else vector matrix)
-  const qrBoxSize = 360;
+  // Right Side Laser-Engraved QR Code Bay (`/images/qr.png` if present, otherwise show the pass number)
+  const qrBoxSize = 474;
   const qrBoxX = w - 96 - qrBoxSize;
   const qrBoxY = 238;
   ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
@@ -502,13 +463,16 @@ function drawAccessPassCanvas(
       qrBoxSize - 52
     );
   } else {
-    drawEngravedFallbackQr(ctx, qrBoxX + 34, qrBoxY + 34, qrBoxSize - 68);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#2A2D34";
+    ctx.font = "700 78px monospace";
+    ctx.fillText(CONTACT_IDENTITY.id, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize / 2 + 24);
   }
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#2A2D34";
   ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText("ENGRAVED LAB QR // VERIFY", qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 18);
+  ctx.fillText(qrBitmap ? "SCAN // LINKTREE" : "ENGINEERING PASS", qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 18);
 
   // Bottom Interactive 3-Button Access Strip (Email, GitHub, LinkedIn)
   PASS_HIT_RECTS.forEach((rect) => {
@@ -606,7 +570,7 @@ function drawReaderDisplayCanvas(
   ctx.fillStyle = emailCopied ? "#9EDBC4" : "#E5E3DA";
   ctx.fillText(
     emailCopied
-      ? "CONTACT COPIED  ✓   //   HT-001 VERIFIED"
+      ? "CONTACT COPIED  ✓   //   EMAIL COPIED"
       : isSeated
       ? "PASS HT-001 SEATED   ·   CLICK CARD ACTIONS"
       : "SILICON BENCH DISPENSER   ·   STANDBY",
@@ -821,7 +785,10 @@ export function SpecAndContactMeshes({
       .then((res) => (res.status === 200 ? res.blob() : null))
       .then((blob) => (blob ? createImageBitmap(blob) : null))
       .then((bitmap) => {
-        if (!mounted || !bitmap) return;
+        if (!mounted || !bitmap) {
+          bitmap?.close();
+          return;
+        }
         qrBitmapRef.current = bitmap;
         if (passCanvasRef.current && passTexRef.current) {
           drawAccessPassCanvas(
@@ -834,7 +801,7 @@ export function SpecAndContactMeshes({
         }
       })
       .catch(() => {
-        // Clean vector QR fallback stays active
+        // Keep the pass number visible if the supplied image is unavailable
       });
 
     return () => {
@@ -934,7 +901,7 @@ export function SpecAndContactMeshes({
     }
     teardownLayerRefs.current.forEach((grp, idx) => {
       if (grp && !grp.userData.init) {
-        grp.position.set(0, 0.02 + idx * 0.024, 0);
+        grp.position.set(0, 0.02 + idx * 0.052, 0);
         grp.userData.init = true;
       }
     });
@@ -1134,7 +1101,7 @@ export function SpecAndContactMeshes({
     const ex = teardownAnimRef.current;
 
     if (teardownRodsRef.current) {
-      teardownRodsRef.current.scale.y = 0.25 + ex * 0.85;
+      teardownRodsRef.current.scale.y = 0.42 + ex * 0.46;
     }
 
     teardownLayerRefs.current.forEach((grp, idx) => {
@@ -1143,7 +1110,7 @@ export function SpecAndContactMeshes({
       const explodedY = 0.03 + idx * 0.112;
       const targetY = THREE.MathUtils.lerp(compactY, explodedY, ex);
       const isSelected = wantsExplode && activeTeardownLayer === idx;
-      const targetZ = isSelected ? 0.055 : 0;
+      const targetZ = isSelected ? 0.074 : 0;
       grp.position.y = THREE.MathUtils.lerp(grp.position.y, targetY, damp);
       grp.position.z = THREE.MathUtils.lerp(grp.position.z, targetZ, damp);
     });
@@ -1165,7 +1132,7 @@ export function SpecAndContactMeshes({
     }
     if (clipGroupRef.current) {
       const isInspectingClip = isSpecActive && specInspectMode === "clipboard";
-      const targetY = isInspectingClip ? 0.66 : isSpecActive ? 0.58 : 0.06;
+      const targetY = isInspectingClip ? 0.57 : isSpecActive ? 0.58 : 0.06;
       const targetZ = isInspectingClip ? 0.08 : isSpecActive ? -0.02 : 0.06;
       const targetRotX = isInspectingClip
         ? -0.06
@@ -1174,7 +1141,7 @@ export function SpecAndContactMeshes({
         : -Math.PI / 2 + 0.04;
       const targetRotY = isInspectingClip ? 0 : isSpecActive ? -0.12 : 0;
       const targetScale = isInspectingClip
-        ? 0.96
+        ? 0.82
         : isSpecActive
         ? clipHovered
           ? 0.93
@@ -1347,7 +1314,7 @@ export function SpecAndContactMeshes({
               <mesh
                 key={`${rx}-${rz}`}
                 position={[rx, 0.34, rz]}
-                material={materials.recessDark}
+                material={materials.titaniumLathe}
               >
                 <cylinderGeometry args={[0.01, 0.01, 0.68, 12]} />
               </mesh>
@@ -1361,6 +1328,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 0 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 0 && (
+              <LayerIndicator index={0} />
+            )}
             <RoundedBox
               args={[0.58, 0.022, 0.68]}
               radius={0.006}
@@ -1372,9 +1342,9 @@ export function SpecAndContactMeshes({
             <mesh position={[0, 0.012, -0.29]} material={materials.titanium}>
               <boxGeometry args={[0.42, 0.018, 0.04]} />
             </mesh>
-            <mesh position={[0, 0.012, 0.31]} material={materials.foil}>
-              <boxGeometry args={[0.38, 0.006, 0.025]} />
-            </mesh>
+            <PartRow count={32} pitch={0.012} center={[0, 0.012, 0.3]} size={[0.008, 0.002, 0.05]} material={materials.foil} />
+            <PartRow count={16} pitch={0.022} center={[0, 0.0116, 0]} size={[0.002, 0.001, 0.54]} material={materials.copper} />
+            <RoundedBox args={[0.21, 0.016, 0.21]} radius={0.004} position={[0, 0.02, 0]} material={materials.recessDark} />
           </group>
 
           {/* L2 (idx 1): Network Controller -> LLM Systems & APIs */}
@@ -1384,6 +1354,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 1 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 1 && (
+              <LayerIndicator index={1} />
+            )}
             <RoundedBox
               args={[0.52, 0.02, 0.6]}
               radius={0.006}
@@ -1391,11 +1364,10 @@ export function SpecAndContactMeshes({
               castShadow
               material={materials.recessDark}
             />
-            {([-0.14, 0, 0.14] as const).map((nx) => (
-              <mesh key={nx} position={[nx, 0.016, 0.22]} material={materials.copper}>
-                <cylinderGeometry args={[0.022, 0.022, 0.06, 16]} />
-              </mesh>
-            ))}
+            <PartRow count={3} pitch={0.14} size={[0.115, 0.026, 0.105]} center={[0, 0.023, 0.223]} material={materials.titanium} />
+            <PartRow count={3} pitch={0.14} size={[0.092, 0.016, 0.004]} center={[0, 0.023, 0.276]} material={materials.recessDark} />
+            <PartRow count={12} pitch={0.028} size={[0.003, 0.001, 0.31]} center={[0, 0.0106, 0.01]} material={materials.copper} />
+            <PartRow count={2} pitch={0.18} size={[0.135, 0.016, 0.135]} center={[0, 0.019, -0.12]} material={materials.siliconDie} />
             <mesh position={[0.18, 0.012, -0.22]} material={materials.sageLed}>
               <boxGeometry args={[0.08, 0.006, 0.015]} />
             </mesh>
@@ -1408,6 +1380,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 2 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 2 && (
+              <LayerIndicator index={2} />
+            )}
             <RoundedBox
               args={[0.5, 0.018, 0.56]}
               radius={0.005}
@@ -1415,14 +1390,10 @@ export function SpecAndContactMeshes({
               castShadow
               material={materials.matteCarbon}
             />
-            {([-0.14, -0.05, 0.05, 0.14] as const).map((mx) => (
-              <mesh key={mx} position={[mx, 0.014, 0]} material={materials.brushedAluminum}>
-                <boxGeometry args={[0.055, 0.012, 0.44]} />
-              </mesh>
+            {[-0.17, -0.062, 0.046, 0.154].map(z => (
+              <PartRow key={z} count={6} pitch={0.069} size={[0.055, 0.016, 0.086]} center={[0, 0.017, z]} material={materials.mattePolymer} />
             ))}
-            <mesh position={[0, 0.011, 0.25]} material={materials.foil}>
-              <boxGeometry args={[0.42, 0.005, 0.022]} />
-            </mesh>
+            <PartRow count={36} pitch={0.012} size={[0.008, 0.002, 0.056]} center={[0, 0.01, 0.244]} material={materials.foil} />
           </group>
 
           {/* L4 (idx 3): Graphics Accelerator -> Computer Vision & Inference */}
@@ -1432,6 +1403,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 3 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 3 && (
+              <LayerIndicator index={3} />
+            )}
             <RoundedBox
               args={[0.52, 0.024, 0.58]}
               radius={0.006}
@@ -1439,11 +1413,9 @@ export function SpecAndContactMeshes({
               castShadow
               material={materials.titanium}
             />
-            {([-0.12, 0.12] as const).map((gx) => (
-              <mesh key={gx} position={[gx, 0.015, 0]} material={materials.copper}>
-                <cylinderGeometry args={[0.08, 0.08, 0.008, 24]} />
-              </mesh>
-            ))}
+            <PartRow count={2} pitch={0.22} center={[0, 0.016, -0.05]} size={[0.195, 0.008, 0.29]} material={materials.copper} />
+            <PartRow count={30} pitch={0.013} size={[0.005, 0.018, 0.27]} center={[0, 0.029, -0.05]} material={materials.brushedAluminum} />
+            <PartRow count={8} pitch={0.052} size={[0.042, 0.013, 0.068]} center={[0, 0.0185, 0.166]} material={materials.siliconDie} />
             <mesh position={[0, 0.015, 0.24]} material={materials.amberLed}>
               <boxGeometry args={[0.32, 0.005, 0.012]} />
             </mesh>
@@ -1456,6 +1428,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 4 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 4 && (
+              <LayerIndicator index={4} />
+            )}
             <RoundedBox
               args={[0.48, 0.018, 0.52]}
               radius={0.005}
@@ -1467,9 +1442,11 @@ export function SpecAndContactMeshes({
               args={[0.24, 0.016, 0.24]}
               radius={0.004}
               smoothness={2}
-              position={[0, 0.014, 0]}
+              position={[0, 0.017, 0]}
               material={materials.siliconDie}
             />
+            <RoundedBox args={[0.198, 0.009, 0.198]} radius={0.003} position={[0, 0.0295, 0]} material={materials.brushedAluminum} />
+            <PartRow count={16} pitch={0.023} size={[0.013, 0.01, 0.024]} center={[0, 0.014, 0.155]} material={materials.mattePolymer} />
             <mesh position={[0, 0.012, 0.21]} material={materials.sageLed}>
               <boxGeometry args={[0.18, 0.005, 0.012]} />
             </mesh>
@@ -1482,6 +1459,9 @@ export function SpecAndContactMeshes({
             }}
             userData={{ teardownLayer: 5 }}
           >
+            {specInspectMode === "teardown" && activeTeardownLayer === 5 && (
+              <LayerIndicator index={5} />
+            )}
             <RoundedBox
               args={[0.58, 0.026, 0.68]}
               radius={0.01}
@@ -1490,10 +1470,7 @@ export function SpecAndContactMeshes({
               receiveShadow
               material={materials.beadAluminum}
             />
-            {/* Smoked Viewport Window */}
-            <mesh position={[0, 0.015, -0.02]} material={materials.smokedPolycarbonate}>
-              <boxGeometry args={[0.34, 0.008, 0.42]} />
-            </mesh>
+            <PartRow count={21} pitch={0.019} size={[0.011, 0.002, 0.37]} center={[0, 0.0135, -0.025]} material={materials.recessDark} />
             <mesh position={[0, 0.015, 0.28]} material={materials.safetyOrange}>
               <boxGeometry args={[0.24, 0.006, 0.024]} />
             </mesh>
@@ -1550,7 +1527,7 @@ export function SpecAndContactMeshes({
           {/* Precision Mechanical Drafting Pen */}
           <group
             name="station-d-drafting-pen"
-            position={[0.52, 0.024, 0.46]}
+            position={[0.88, 0.024, 0.57]}
             rotation={[0, 0.2, Math.PI / 2]}
           >
             <mesh castShadow material={materials.titanium}>
@@ -1775,5 +1752,15 @@ export function SpecAndContactMeshes({
         </group>
       </group>
     </group>
+  );
+}
+
+function LayerIndicator({ index }: { index: number }) {
+  const depth = [0.34, 0.3, 0.28, 0.29, 0.26, 0.34][index];
+  return (
+    <mesh position={[0, 0, depth + 0.002]}>
+      <boxGeometry args={[0.16, 0.007, 0.004]} />
+      <meshBasicMaterial color={TEARDOWN_LAYERS[index].accentColor} />
+    </mesh>
   );
 }

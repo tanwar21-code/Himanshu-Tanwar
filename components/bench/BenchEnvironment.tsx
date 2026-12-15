@@ -131,7 +131,7 @@ function createCycloramaCoveGeometry(): THREE.BufferGeometry {
  * - Curved Infinity Cyclorama studio backdrop (zero hard horizon line)
  * - Feathered Lightformer diffusers + dark Negative-Fill flags to sculpt metal edges
  * - Calibrated 3-point key/fill/kicker rig + 2048px soft shadow map
- * - High-resolution ContactShadows across the alabaster deck
+ * - Dynamic contact occlusion handled by the desktop GTAO pass
  */
 export function BenchEnvironment({
   qualityTier,
@@ -181,19 +181,19 @@ export function BenchEnvironment({
       <Environment
         resolution={isHigh ? 512 : 128}
         frames={1}
-        environmentIntensity={0.83}
+        environmentIntensity={0.59}
       >
         {/* Primary Overhead Silk Scrim Softbox shifted rear to avoid mirror camera glare */}
         <Lightformer
           form="rect"
           map={softboxTex}
-          intensity={3.6}
+          intensity={2.8}
           color="#FFFDF8"
           position={[0, 6.6, -1.8]}
           rotation={[Math.PI / 2, 0, 0]}
           scale={[24, 8.5, 1]}
         />
-        <Lightformer form="rect" intensity={1.45} color="#FFFCF6" position={[0, 1.6, 5]} scale={[5.8, 4.6, 1]} rotation={[0, Math.PI, 0]} />
+        <Lightformer form="rect" intensity={0.98} color="#FFFCF6" position={[0, 1.6, 5]} scale={[5.8, 4.6, 1]} rotation={[0, Math.PI, 0]} />
         {/* Negative-Fill Black Flag Left-Front (carves dark sculptural bevel lines) */}
         <Lightformer
           form="rect"
@@ -275,9 +275,9 @@ export function BenchEnvironment({
       />
 
       <rectAreaLight position={[0, 2.6, 2.6]} rotation={[-0.64, 0, 0]}
-        width={18} height={2.4} color="#FFFAF2" intensity={2.1} />
+        width={18} height={2.4} color="#FFFAF2" intensity={1.06} />
       <rectAreaLight position={[0, 3.4, -2.2]} rotation={[-2.2, 0, 0]}
-        width={18} height={1.25} color="#E1ECFF" intensity={2.4} />
+        width={18} height={1.25} color="#E1ECFF" intensity={0.78} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSystem } from "@/context/SystemContext";
 import { Canvas } from "@react-three/fiber";
 import {
   type MutableRefObject,
@@ -41,7 +42,7 @@ import type { Project } from "@/data/projects";
 /**
  * Persistent WebGL canvas for The Silicon Bench:
  * - Single WebGL context across the entire home scroll journey
- * - Clamps DPR <= 2 (and <= 1.5 on mobile-low)
+ * - Caps canvas DPR at 1.5 on desktop and 1.25 on fallback profiles
  * - Pauses R3F frameloop automatically when offscreen (IntersectionObserver) or tab hidden
  * - Cleanly disposes procedural PBR textures and materials on unmount
  */
@@ -106,6 +107,7 @@ export function BenchCanvas({
 }): ReactNode {
   void _scrollStation;
   void _workstationReady;
+  const { setRecruiterMode } = useSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const dockTrackingRef = useRef<DockTrackingState>({
     weight: 0,
@@ -154,6 +156,14 @@ export function BenchCanvas({
     return () =>
       document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
+
+  useEffect(() => {
+    const host = containerRef.current;
+    if (!host) return;
+    const fallback = () => setRecruiterMode(true);
+    host.addEventListener("webglcontextlost", fallback, true);
+    return () => host.removeEventListener("webglcontextlost", fallback, true);
+  }, [setRecruiterMode]);
 
   const isPaused = !isVisibleInViewport || !isTabActive;
   const frameloop: "always" | "demand" | "never" = isPaused

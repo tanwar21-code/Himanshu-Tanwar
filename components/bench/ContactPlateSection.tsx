@@ -1,5 +1,7 @@
 "use client";
 
+import { copyContact } from "./copyContact";
+
 import { ArrowUp, ArrowUpRight, Check, Copy, QrCode, Wifi } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -30,25 +32,10 @@ export function ContactPlateSection({
   }, []);
 
   const handleCopyEmail = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(CONTACT_IDENTITY.email);
-      } else {
-        const temp = document.createElement("textarea");
-        temp.value = CONTACT_IDENTITY.email;
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
-      }
-    } catch {
-      // Ignore if clipboard permission is unavailable
-    }
-
-    setCopied(true);
-    onCopiedChange?.(true);
+    const ok = await copyContact(CONTACT_IDENTITY.email);
+    setCopied(ok);
+    onCopiedChange?.(ok);
+    if (!ok) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setCopied(false);

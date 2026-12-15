@@ -70,18 +70,23 @@ function drawWorkbenchMarkingsCanvas(canvas: HTMLCanvasElement): void {
 
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle translucent wear & brushed work-zone patina near active stations
-  const wearCenters = [0.22, 0.42, 0.51, 0.62, 0.81];
-  for (const cxNorm of wearCenters) {
-    const cx = cxNorm * w;
-    const cy = h * 0.56;
-    const g = ctx.createRadialGradient(cx, cy, 18, cx, cy, 240);
-    g.addColorStop(0, "rgba(74, 70, 62, 0.065)");
-    g.addColorStop(0.6, "rgba(74, 70, 62, 0.025)");
-    g.addColorStop(1, "rgba(74, 70, 62, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - 260, 0, 520, h);
+  // Bake soft occlusion under the fixed feet into the existing deck decal.
+  // Canvas x/y correspond to world x/z on the 22.4 by 2.75 plane.
+  ctx.save();
+  ctx.scale(w / 22.4, h / 2.75);
+  ctx.translate(11.2, 1.375);
+  ctx.fillStyle = "#28251f";
+  for (const [x, z, width, depth] of [
+    [-6.2, -0.2, 3.14, 2.18], [-1.72, 0.03, 2.48, 1.8],
+    [0.28, -0.24, 1.28, 1.38], [2.8, -0.1, 3.26, 1.94], [7.2, -0.1, 2.56, 1.72],
+  ]) {
+    ctx.shadowColor = "rgba(25, 20, 15, 0.62)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 3;
+    ctx.fillRect(x - width / 2 + 0.008, z - depth / 2 + 0.008, width - 0.016, depth - 0.016);
   }
+  ctx.restore();
 
   // Faint metric coordinate grid rules across front & rear work zones
   ctx.strokeStyle = "rgba(42, 42, 40, 0.075)";
@@ -813,6 +818,12 @@ export function WorkbenchSurface({
             castShadow
             material={materials.mattePolymer}
           />
+          <mesh position={[0, 0, 0.78]} material={materials.titaniumLathe}>
+            <cylinderGeometry args={[0.046, 0.05, 0.024, 24]} />
+          </mesh>
+          <mesh position={[0, 0.014, 0.78]} material={materials.recessDark}>
+            <cylinderGeometry args={[0.031, 0.031, 0.008, 24]} />
+          </mesh>
           {/* Power/Bus Conduit Link Entering Rear Wall Dado Channel */}
           <mesh position={[0, 0.002, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.braidedCable}>
             <cylinderGeometry args={[0.013, 0.013, 1.56, 12]} />
