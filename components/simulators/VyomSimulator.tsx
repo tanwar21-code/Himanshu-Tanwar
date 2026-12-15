@@ -1,6 +1,5 @@
 "use client";
 
-import { Eye, EyeOff, Sun } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -9,6 +8,11 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  BenchLed,
+  EngravedLabel,
+  MachinedToggle,
+} from "@/components/bench/BenchPrimitives";
 import {
   useElementInView,
   usePrefersReducedMotion,
@@ -43,7 +47,6 @@ const CRATERS: readonly CraterSpec[] = [
   { x: 794, y: 288, r: 25, depth: 0.72, isLandmark: false },
 ];
 
-// Deterministic micro-craters & regolith speckles (zero randomness on redraw)
 const MICRO_SPECKLES = Array.from({ length: 140 }, (_, i) => {
   const s1 = Math.sin(i * 12.9898) * 43758.5453;
   const s2 = Math.sin(i * 78.233) * 43758.5453;
@@ -65,7 +68,6 @@ function renderLunarTerrainLayer(
   ctx.fillStyle = mode === "raw" ? "#111318" : "#181C24";
   ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-  // Apply raw orbital misalignment (+4.2 deg, 1.12x scale drift)
   if (mode === "raw") {
     ctx.translate(LOGICAL_WIDTH * 0.5, LOGICAL_HEIGHT * 0.5);
     ctx.rotate((4.2 * Math.PI) / 180);
@@ -73,7 +75,6 @@ function renderLunarTerrainLayer(
     ctx.translate(-LOGICAL_WIDTH * 0.5, -LOGICAL_HEIGHT * 0.5);
   }
 
-  // Subtle lunar regolith base gradient
   const bgGrad = ctx.createRadialGradient(
     LOGICAL_WIDTH * 0.45,
     LOGICAL_HEIGHT * 0.4,
@@ -90,7 +91,6 @@ function renderLunarTerrainLayer(
   ctx.fillStyle = bgGrad;
   ctx.fillRect(-100, -100, LOGICAL_WIDTH + 200, LOGICAL_HEIGHT + 200);
 
-  // Regolith grain & micro-craters
   for (const sp of MICRO_SPECKLES) {
     ctx.beginPath();
     ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
@@ -101,7 +101,6 @@ function renderLunarTerrainLayer(
     ctx.fill();
   }
 
-  // Primary Craters with directional solar shadows
   const shadowDirX =
     mode === "raw" ? (sunDrift === "polar_2deg" ? 1 : -0.75) : -0.45;
   const shadowDirY =
@@ -110,7 +109,6 @@ function renderLunarTerrainLayer(
     mode === "raw" ? (sunDrift === "polar_2deg" ? 1.55 : 0.92) : 0.48;
 
   for (const c of CRATERS) {
-    // Ejecta rim glow
     ctx.beginPath();
     ctx.arc(c.x, c.y, c.r * 1.18, 0, Math.PI * 2);
     ctx.strokeStyle =
@@ -120,7 +118,6 @@ function renderLunarTerrainLayer(
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Crater bowl
     const rimGrad = ctx.createRadialGradient(
       c.x - shadowDirX * c.r * 0.35,
       c.y - shadowDirY * c.r * 0.35,
@@ -144,7 +141,6 @@ function renderLunarTerrainLayer(
     ctx.fillStyle = rimGrad;
     ctx.fill();
 
-    // Cast polar/oblique shadow inside and across rim
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(
@@ -163,7 +159,6 @@ function renderLunarTerrainLayer(
     ctx.fill();
     ctx.restore();
 
-    // Rim highlight arc facing illumination source
     ctx.beginPath();
     const sunAngle = Math.atan2(-shadowDirY, -shadowDirX);
     ctx.arc(c.x, c.y, c.r, sunAngle - 0.95, sunAngle + 0.95);
@@ -193,7 +188,6 @@ export function VyomSimulator(): ReactNode {
   const isInView = useElementInView(containerRef);
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  // Build / rebuild offscreen lunar buffers whenever sun angle drift toggles
   useEffect(() => {
     const rawBuf = rawBufferRef.current ?? document.createElement("canvas");
     const regBuf = regBufferRef.current ?? document.createElement("canvas");
@@ -211,7 +205,6 @@ export function VyomSimulator(): ReactNode {
     regBufferRef.current = regBuf;
   }, [sunDrift]);
 
-  // Animated composite pass (paused cleanly via IntersectionObserver)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -227,27 +220,26 @@ export function VyomSimulator(): ReactNode {
 
     const drawFrame = (now: number) => {
       const t = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
-      const splitX = Math.max(0, Math.min(LOGICAL_WIDTH, splitRef.current * LOGICAL_WIDTH));
+      const splitX = Math.max(
+        0,
+        Math.min(LOGICAL_WIDTH, splitRef.current * LOGICAL_WIDTH)
+      );
       const activeTheme = telemetryRef.current.theme;
-      const [ar, ag, ab] = activeTheme.accentRgb;
-      const accentRgba = (alpha: number) => `rgba(${ar}, ${ag}, ${ab}, ${alpha})`;
 
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-      // Right Side: VYOM Registered Output
       if (regBufferRef.current) {
         ctx.drawImage(regBufferRef.current, 0, 0);
       }
 
-      // Subtle 8-DOF homography coordinate mesh on right side
       ctx.save();
       ctx.beginPath();
       ctx.rect(splitX, 0, LOGICAL_WIDTH - splitX, LOGICAL_HEIGHT);
       ctx.clip();
 
-      ctx.strokeStyle = accentRgba(0.14);
+      ctx.strokeStyle = "rgba(154, 240, 200, 0.16)";
       ctx.lineWidth = 1;
       for (let gx = 40; gx < LOGICAL_WIDTH; gx += 64) {
         ctx.beginPath();
@@ -274,8 +266,7 @@ export function VyomSimulator(): ReactNode {
 
       if (showKeypoints) {
         const landmarks = CRATERS.filter((c) => c.isLandmark);
-        // Consensus correspondence mesh across registered landmarks
-        ctx.strokeStyle = accentRgba(0.45);
+        ctx.strokeStyle = "rgba(154, 240, 200, 0.48)";
         ctx.lineWidth = 1.25;
         for (let i = 0; i < landmarks.length - 1; i++) {
           const a = landmarks[i];
@@ -286,30 +277,28 @@ export function VyomSimulator(): ReactNode {
           ctx.stroke();
         }
 
-        // Phase Congruency concentric crater-rim keypoints
         const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
         for (const lm of landmarks) {
           ctx.beginPath();
           ctx.arc(lm.x, lm.y, 12 + pulse * 3, 0, Math.PI * 2);
-          ctx.strokeStyle = accentRgba(0.35);
+          ctx.strokeStyle = "rgba(154, 240, 200, 0.35)";
           ctx.lineWidth = 1.1;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(lm.x, lm.y, 5.5, 0, Math.PI * 2);
-          ctx.strokeStyle = activeTheme.accent;
+          ctx.strokeStyle = activeTheme.safetyOrange;
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(lm.x, lm.y, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#F4F6FA";
+          ctx.fillStyle = "#9AF0C8";
           ctx.fill();
         }
       }
       ctx.restore();
 
-      // Left Side: Raw Multi-Modal Input
       if (rawBufferRef.current) {
         ctx.save();
         ctx.beginPath();
@@ -317,7 +306,6 @@ export function VyomSimulator(): ReactNode {
         ctx.clip();
         ctx.drawImage(rawBufferRef.current, 0, 0);
 
-        // Noisy red/amber failed SIFT/ORB outlier vectors
         if (showKeypoints) {
           CRATERS.forEach((c, idx) => {
             const rad = (4.2 * Math.PI) / 180;
@@ -338,18 +326,17 @@ export function VyomSimulator(): ReactNode {
             ctx.lineTo(errX, errY);
             ctx.strokeStyle =
               idx % 2 === 0
-                ? "rgba(248, 113, 113, 0.78)"
-                : "rgba(251, 191, 36, 0.72)";
+                ? "rgba(255, 77, 0, 0.78)"
+                : "rgba(255, 179, 92, 0.72)";
             ctx.lineWidth = 1.3;
             ctx.stroke();
 
-            // Red/amber cross marker
             ctx.beginPath();
             ctx.moveTo(rx - 4, ry - 4);
             ctx.lineTo(rx + 4, ry + 4);
             ctx.moveTo(rx + 4, ry - 4);
             ctx.lineTo(rx - 4, ry + 4);
-            ctx.strokeStyle = idx % 2 === 0 ? "#F87171" : "#FBBF24";
+            ctx.strokeStyle = idx % 2 === 0 ? "#FF4D00" : "#FFB35C";
             ctx.lineWidth = 1.5;
             ctx.stroke();
           });
@@ -366,15 +353,26 @@ export function VyomSimulator(): ReactNode {
 
     rafId = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [isInView, prefersReducedMotion, showKeypoints, sunDrift, splitRatio, telemetryRef]);
+  }, [
+    isInView,
+    prefersReducedMotion,
+    showKeypoints,
+    sunDrift,
+    splitRatio,
+    telemetryRef,
+  ]);
+
+  const setSplitRatioClamped = (next: number) => {
+    const clamped = Math.max(0, Math.min(1, next));
+    splitRef.current = clamped;
+    setSplitRatio(clamped);
+  };
 
   const updateSplitFromClientX = (clientX: number) => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const next = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    splitRef.current = next;
-    setSplitRatio(next);
+    setSplitRatioClamped((clientX - rect.left) / rect.width);
   };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -384,7 +382,10 @@ export function VyomSimulator(): ReactNode {
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.buttons & 1) === 0 && e.pointerType === "mouse") return;
-    if (!e.currentTarget.hasPointerCapture(e.pointerId) && e.pointerType !== "touch") {
+    if (
+      !e.currentTarget.hasPointerCapture(e.pointerId) &&
+      e.pointerType !== "touch"
+    ) {
       return;
     }
     updateSplitFromClientX(e.clientX);
@@ -393,64 +394,60 @@ export function VyomSimulator(): ReactNode {
   const handleSliderKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      const next = Math.max(0, splitRef.current - 0.04);
-      splitRef.current = next;
-      setSplitRatio(next);
+      setSplitRatioClamped(splitRef.current - 0.04);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = Math.min(1, splitRef.current + 0.04);
-      splitRef.current = next;
-      setSplitRatio(next);
+      setSplitRatioClamped(splitRef.current + 0.04);
     }
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Controls Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowKeypoints((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors ${
-              showKeypoints
-                ? "border-[var(--accent)]/65 bg-[var(--accent)]/15 text-[var(--accent)]"
-                : "border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 text-[var(--text-slate)] hover:text-[var(--text-ice)]"
-            }`}
-          >
-            {showKeypoints ? (
-              <Eye className="h-3.5 w-3.5" />
-            ) : (
-              <EyeOff className="h-3.5 w-3.5" />
-            )}
-            <span>Show Keypoints: {showKeypoints ? "ON" : "OFF"}</span>
-          </button>
+    <div className="flex flex-col gap-4">
+      {/* Hardware Control Deck */}
+      <div className="bench-surface-aluminum flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <MachinedToggle
+            checked={showKeypoints}
+            onChange={setShowKeypoints}
+            label="Keypoints"
+            offText="OFF"
+            onText="LOCK"
+          />
 
-          <button
-            type="button"
-            onClick={() =>
-              setSunDrift((m) =>
-                m === "polar_2deg" ? "oblique_18deg" : "polar_2deg"
-              )
+          <MachinedToggle
+            checked={sunDrift === "oblique_18deg"}
+            onChange={(checked) =>
+              setSunDrift(checked ? "oblique_18deg" : "polar_2deg")
             }
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--accent)]"
-          >
-            <Sun className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>
-              Sun Angle:{" "}
-              {sunDrift === "polar_2deg"
-                ? "2° Polar Inversion"
-                : "18° Oblique"}
-            </span>
-          </button>
+            label="Sun Angle"
+            offText="2° POLAR"
+            onText="18° OBLIQUE"
+          />
         </div>
 
-        <span className="font-mono text-[11px] tracking-[0.14em] text-[var(--text-slate)]">
-          Drag scan beam to compare raw vs. registered
-        </span>
+        {/* Machined Scan-Beam Linear Slider */}
+        <div className="flex items-center gap-3">
+          <EngravedLabel muted className="text-[10px]">
+            Scan Beam
+          </EngravedLabel>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(splitRatio * 100)}
+            aria-label="Scan beam split position"
+            onChange={(e) =>
+              setSplitRatioClamped(Number(e.target.value) / 100)
+            }
+            className="h-2 w-32 cursor-pointer appearance-none rounded bg-[#242528] accent-[#FF4D00] sm:w-44"
+          />
+          <span className="w-10 text-right font-mono text-[11px] font-semibold tabular-nums text-[var(--bench-ink)]">
+            {Math.round(splitRatio * 100)}%
+          </span>
+        </div>
       </div>
 
-      {/* Interactive Split-Lens Viewport (Framed Dark Hardware Monitor) */}
+      {/* Matte-Carbon Display Viewport */}
       <div
         ref={containerRef}
         role="slider"
@@ -462,48 +459,48 @@ export function VyomSimulator(): ReactNode {
         onKeyDown={handleSliderKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        className="relative aspect-[2/1] w-full cursor-ew-resize touch-none overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] select-none focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+        className="bench-surface-carbon relative aspect-[2/1] w-full cursor-ew-resize touch-none overflow-hidden rounded-xl select-none focus:outline-none focus:ring-2 focus:ring-[var(--bench-orange)]"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
 
-        {/* Corner Telemetry Tags (always crisp over dark lunar canvas) */}
-        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-red-400/35 bg-[#08090D]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-red-300 uppercase backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 left-3 rounded border border-[#FFB35C]/40 bg-[#141517]/90 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#FFB35C] uppercase">
           RAW // +4.2° DRIFT · 1.12× SCALE
         </div>
 
-        <div className="pointer-events-none absolute top-3 right-3 rounded-lg border border-[var(--accent)]/50 bg-[#08090D]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 right-3 rounded border border-[#9AF0C8]/45 bg-[#141517]/90 px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#9AF0C8] uppercase">
           VYOM // SUB-PIXEL REGISTERED
         </div>
 
-        {/* Glowing Theme-Accent Vertical Scan Beam */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--accent)] shadow-[0_0_16px_rgba(var(--accent-rgb),0.85)]"
+          className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--bench-orange)] shadow-[0_0_12px_rgba(255,77,0,0.8)]"
           style={{ left: `${splitRatio * 100}%` }}
         >
-          <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--accent)] bg-[#08090D]/95 font-mono text-xs font-semibold text-[#F4F6FA] shadow-[0_0_18px_rgba(var(--accent-rgb),0.55)]">
+          <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--bench-orange)] bg-[#141517] font-mono text-xs font-semibold text-[#FBFAF7]">
             ⟷
           </div>
         </div>
       </div>
 
-      {/* Telemetry Readout Bar */}
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 px-4 py-3 font-mono text-[11px] tabular-nums sm:grid-cols-4">
+      {/* Phosphor Telemetry Readout Strip */}
+      <div className="bench-surface-carbon grid grid-cols-2 gap-3 rounded-xl px-4 py-3 font-mono text-[11px] tabular-nums sm:grid-cols-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[var(--text-slate)]">RMSE</span>
-          <span className="font-semibold text-[var(--accent)]">0.34 px</span>
+          <span className="text-[10px] text-[#9E9C94]">RMSE</span>
+          <span className="font-semibold text-[var(--bench-phosphor-sage)]">
+            0.34 px
+          </span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[var(--text-slate)]">INLIERS</span>
-          <span className="font-semibold text-[var(--text-ice)]">94.2%</span>
+          <span className="text-[10px] text-[#9E9C94]">INLIERS</span>
+          <span className="font-semibold text-[#FBFAF7]">94.2%</span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[var(--text-slate)]">DOF</span>
-          <span className="font-semibold text-[var(--text-ice)]">8-HOMOGRAPHY</span>
+          <span className="text-[10px] text-[#9E9C94]">DOF</span>
+          <span className="font-semibold text-[#FBFAF7]">8-HOMOGRAPHY</span>
         </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-[var(--text-slate)]">STATUS</span>
-          <span className="font-semibold text-[var(--accent)]">SUB-PIXEL LOCKED</span>
+        <div className="flex flex-col gap-1">
+          <span className="text-[10px] text-[#9E9C94]">STATUS</span>
+          <BenchLed tone="sage" label="LOCKED" />
         </div>
       </div>
     </div>

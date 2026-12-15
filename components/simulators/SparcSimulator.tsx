@@ -1,10 +1,12 @@
 "use client";
 
-import { RotateCcw, Send, Sparkles, Zap } from "lucide-react";
+import { RotateCcw, Send, Zap } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { BenchLed, EngravedLabel } from "@/components/bench/BenchPrimitives";
 import { usePrefersReducedMotion } from "@/components/simulators/useSimulatorHooks";
 
 type RouteTarget = "CACHE_HIT" | "LOCAL_LLM" | "FRONTIER_CLOUD";
+type RoutingDialMode = "ADAPTIVE" | "LOCAL_BIAS" | "STRICT_CACHE";
 
 type PresetPrompt = {
   id: string;
@@ -52,6 +54,12 @@ const PRESET_PROMPTS: readonly PresetPrompt[] = [
     label: "Workspace Reset #2",
     text: "I forgot my password, how do I reset it?",
   },
+];
+
+const DIAL_MODES: readonly { id: RoutingDialMode; label: string; threshold: number }[] = [
+  { id: "ADAPTIVE", label: "ADAPTIVE (0.84)", threshold: 0.84 },
+  { id: "LOCAL_BIAS", label: "LOCAL BIAS (0.84)", threshold: 0.84 },
+  { id: "STRICT_CACHE", label: "CACHE AGGRESSIVE (0.76)", threshold: 0.76 },
 ];
 
 const STOP_WORDS = new Set([
@@ -119,7 +127,10 @@ function computeCosineSimilarity(
   return Math.round(sim * 100) / 100;
 }
 
-function classifyComplexity(input: string): "LOCAL" | "FRONTIER" {
+function classifyComplexity(
+  input: string,
+  dialMode: RoutingDialMode
+): "LOCAL" | "FRONTIER" {
   const norm = normalizeText(input);
   const frontierKeywords = [
     "derive",
@@ -140,7 +151,8 @@ function classifyComplexity(input: string): "LOCAL" | "FRONTIER" {
     "equation",
   ];
   const hitsFrontier = frontierKeywords.some((kw) => norm.includes(kw));
-  if (hitsFrontier || norm.length > 74) {
+  const lengthThreshold = dialMode === "LOCAL_BIAS" ? 110 : 74;
+  if (hitsFrontier || norm.length > lengthThreshold) {
     return "FRONTIER";
   }
   return "LOCAL";
@@ -166,6 +178,8 @@ function buildSimulatedResponse(prompt: string, target: RouteTarget): string {
 export function SparcSimulator(): ReactNode {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [customPrompt, setCustomPrompt] = useState("");
+  const [dialIndex, setDialIndex] = useState(0);
+  const [loadedSlot, setLoadedSlot] = useState<string | null>(null);
   const [cacheEntries, setCacheEntries] = useState<CachedEntry[]>([]);
   const [activeStage, setActiveStage] = useState<number>(-1);
   const [isRouting, setIsRouting] = useState(false);
@@ -178,6 +192,7 @@ export function SparcSimulator(): ReactNode {
   });
 
   const timersRef = useRef<number[]>([]);
+  const activeDial = DIAL_MODES[dialIndex];
 
   const clearTimers = () => {
     for (const id of timersRef.current) {
@@ -190,9 +205,10 @@ export function SparcSimulator(): ReactNode {
     return () => clearTimers();
   }, []);
 
-  const executePrompt = (rawInput: string) => {
+  const executePrompt = (rawInput: string, slotId?: string) => {
     const trimmed = rawInput.trim();
     if (!trimmed) return;
+    if (slotId) setLoadedSlot(slotId);
 
     clearTimers();
 
@@ -211,7 +227,7 @@ export function SparcSimulator(): ReactNode {
     }
 
     let result: RunResult;
-    if (matchedEntry && bestSim >= 0.84) {
+    if (matchedEntry && bestSim >= activeDial.threshold) {
       result = {
         prompt: trimmed,
         target: "CACHE_HIT",
@@ -219,11 +235,11 @@ export function SparcSimulator(): ReactNode {
         latencyMs: 11,
         costUsd: 0,
         similarity: bestSim,
-        modelName: "Vector Cache (Cosine ≥ 0.84)",
+        modelName: `Vector Cache (Cosine ≥ ${activeDial.threshold.toFixed(2)})`,
         responsePreview: matchedEntry.responsePreview,
       };
     } else {
-      const complexity = classifyComplexity(trimmed);
+      const complexity = classifyComplexity(trimmed, activeDial.id);
       if (complexity === "FRONTIER") {
         const preview = buildSimulatedResponse(trimmed, "FRONTIER_CLOUD");
         result = {
@@ -290,10 +306,10 @@ export function SparcSimulator(): ReactNode {
     setIsRouting(true);
     setActiveStage(0);
 
-    const step1 = window.setTimeout(() => setActiveStage(1), 150);
+    const step1 = window.setTimeout(() => setActiveStage(1), 140);
     const step2 = window.setTimeout(
       () => setActiveStage(result.target === "CACHE_HIT" ? 3 : 2),
-      330
+      310
     );
     const step3 = window.setTimeout(() => {
       setActiveStage(3);
@@ -306,7 +322,7 @@ export function SparcSimulator(): ReactNode {
         cacheHits:
           prev.cacheHits + (result.target === "CACHE_HIT" ? 1 : 0),
       }));
-    }, result.target === "CACHE_HIT" ? 420 : 560);
+    }, result.target === "CACHE_HIT" ? 410 : 540);
 
     timersRef.current.push(step1, step2, step3);
   };
@@ -314,7 +330,7 @@ export function SparcSimulator(): ReactNode {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!customPrompt.trim()) return;
-    executePrompt(customPrompt);
+    executePrompt(customPrompt, "custom");
     setCustomPrompt("");
   };
 
@@ -322,6 +338,7 @@ export function SparcSimulator(): ReactNode {
     clearTimers();
     setCacheEntries([]);
     setActiveStage(-1);
+    setLoadedSlot(null);
     setIsRouting(false);
     setLastResult(null);
     setSessionStats({
@@ -342,199 +359,250 @@ export function SparcSimulator(): ReactNode {
       : 0;
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Preset Prompts + Custom Input */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
-            Select a test prompt or type your own query
-          </span>
-          <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
-            CACHE ENTRIES: {cacheEntries.length}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {PRESET_PROMPTS.map((preset, idx) => (
+    <div className="flex flex-col gap-4">
+      {/* Hardware Prompt Loader Slots + Rotary Routing Dial + Cache LED Bar */}
+      <div className="bench-surface-aluminum flex flex-col gap-3 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-chrome)] pb-3">
+          {/* Routing Dial */}
+          <div className="flex items-center gap-3">
             <button
-              key={preset.id}
               type="button"
-              onClick={() => executePrompt(preset.text)}
-              className="rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/70 px-3.5 py-2 text-left font-mono text-[11px] text-[var(--text-ice)] transition-colors duration-200 hover:border-[var(--accent)]/65 hover:bg-[var(--accent)]/10 hover:text-[var(--accent)]"
+              onClick={() =>
+                setDialIndex((prev) => (prev + 1) % DIAL_MODES.length)
+              }
+              aria-label={`Cycle routing dial (currently ${activeDial.label})`}
+              className="inline-flex items-center gap-2.5 rounded-lg border border-[var(--border-chrome-strong)] bg-[#242528] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#FBFAF7] uppercase transition-colors hover:border-[var(--bench-orange)]"
             >
-              <span className="mr-2 text-[var(--text-slate)]">0{idx + 1}</span>
-              <span>&ldquo;{preset.text}&rdquo;</span>
+              <span
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/25 bg-[#36383D] transition-transform duration-150"
+                style={{ transform: `rotate(${dialIndex * 45 - 45}deg)` }}
+              >
+                <span className="h-2 w-[2px] -translate-y-0.5 bg-[var(--bench-orange)]" />
+              </span>
+              <span>DIAL: {activeDial.label}</span>
             </button>
-          ))}
+          </div>
+
+          {/* Physical Cache LED Array */}
+          <div className="flex flex-wrap items-center gap-3">
+            <BenchLed
+              tone={cacheEntries.length > 0 ? "sage" : "off"}
+              label={`MEM ${cacheEntries.length}`}
+            />
+            <BenchLed
+              tone={
+                isRouting
+                  ? "amber"
+                  : lastResult?.target === "CACHE_HIT"
+                    ? "sage"
+                    : lastResult?.target === "FRONTIER_CLOUD"
+                      ? "orange"
+                      : lastResult
+                        ? "sage"
+                        : "off"
+              }
+              label={
+                isRouting
+                  ? "ROUTING"
+                  : lastResult
+                    ? lastResult.target
+                    : "IDLE"
+              }
+            />
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-1 flex flex-col gap-2.5 sm:flex-row">
+        {/* Cartridge Prompt Loader Slots */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {PRESET_PROMPTS.map((preset, idx) => {
+            const isActiveSlot = loadedSlot === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => executePrompt(preset.text, preset.id)}
+                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left font-mono text-[11px] transition-colors duration-150 ${
+                  isActiveSlot
+                    ? "border-[var(--bench-orange)] bg-[var(--bench-ceramic)] text-[var(--bench-ink)]"
+                    : "border-[var(--border-chrome-strong)] bg-[var(--bench-ceramic)]/70 text-[var(--bench-ink)] hover:border-[var(--bench-orange)]"
+                }`}
+              >
+                <span className="truncate">
+                  <span className="mr-2 font-semibold text-[var(--bench-orange)]">
+                    SLOT 0{idx + 1}
+                  </span>
+                  {preset.text}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Manual Prompt Loader Slot */}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
             value={customPrompt}
             onChange={(e) => setCustomPrompt(e.target.value)}
-            placeholder="Try a custom prompt (e.g., 'Prove gradient convergence' or repeat a cached question)..."
-            className="flex-1 rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/85 px-4 py-2.5 font-mono text-xs text-[var(--text-ice)] placeholder:text-[var(--text-slate)]/70 focus:border-[var(--accent)]/70 focus:outline-none"
+            placeholder="Load custom prompt (e.g. 'Prove gradient convergence')..."
+            className="flex-1 rounded-lg border border-[var(--border-chrome-strong)] bg-[var(--bench-ceramic)] px-3.5 py-2 font-mono text-xs text-[var(--bench-ink)] placeholder:text-[var(--bench-ink-muted)] focus:border-[var(--bench-orange)] focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/50 bg-[var(--accent)]/12 px-5 py-2.5 font-mono text-xs font-medium tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--accent)]/22"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--bench-orange)] bg-[var(--bench-orange)] px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--bench-ceramic)] uppercase transition-colors hover:bg-[var(--hero-light-hover)]"
           >
-            <Send className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>Send Prompt</span>
+            <Send className="h-3.5 w-3.5" />
+            <span>Inject Prompt</span>
           </button>
         </form>
       </div>
 
-      {/* Live Animated Routing Pipeline */}
-      <div className="rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/75 p-4 sm:p-5">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+      {/* Matte Carbon Device Screen: 4-Stage Pipeline */}
+      <div className="bench-surface-carbon rounded-xl p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <EngravedLabel className="!text-[#9E9C94] !shadow-none text-[10px]">
+            4-STAGE ROUTE PIPELINE
+          </EngravedLabel>
+          <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--bench-phosphor-amber)] uppercase">
+            {isRouting ? "PROCESSING..." : "BUS READY"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-4">
           {[
-            { id: 0, title: "01 // EMBEDDING CHECK", sub: "384-d Vector Projection" },
+            { id: 0, title: "01 // EMBEDDING", sub: "384-d Projection" },
             {
               id: 1,
               title: "02 // SEMANTIC CACHE",
               sub: lastResult
-                ? `Cosine Sim: ${lastResult.similarity.toFixed(2)}`
-                : "Cosine Threshold ≥ 0.84",
+                ? `Sim: ${lastResult.similarity.toFixed(2)}`
+                : `Thresh ≥ ${activeDial.threshold.toFixed(2)}`,
             },
             {
               id: 2,
-              title: "03 // COMPLEXITY ROUTER",
+              title: "03 // ROUTER",
               sub:
                 lastResult?.target === "CACHE_HIT"
-                  ? "Bypassed (Cache Hit)"
-                  : "Domain & Token Classifier",
+                  ? "Bypassed (Hit)"
+                  : "Complexity Gate",
             },
           ].map((stage) => {
             const isLit =
               activeStage >= stage.id &&
-              !(stage.id === 2 && lastResult?.target === "CACHE_HIT" && !isRouting);
+              !(
+                stage.id === 2 &&
+                lastResult?.target === "CACHE_HIT" &&
+                !isRouting
+              );
             const isCurrent = activeStage === stage.id && isRouting;
             return (
               <div
                 key={stage.id}
-                className={`relative flex flex-col justify-between gap-1.5 rounded-xl border px-3.5 py-3 transition-all duration-200 ${
+                className={`flex flex-col justify-between gap-1.5 rounded-lg border px-3 py-2.5 transition-colors duration-150 ${
                   isCurrent
-                    ? "border-[var(--accent)] bg-[var(--accent)]/14 shadow-[0_0_20px_rgba(var(--accent-rgb),0.22)]"
+                    ? "border-[var(--bench-orange)] bg-[var(--bench-orange)]/15"
                     : isLit
-                      ? "border-[var(--accent)]/45 bg-[var(--surface-charcoal)]/90"
-                      : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/40"
+                      ? "border-[var(--bench-phosphor-sage)]/55 bg-white/5"
+                      : "border-white/10 bg-black/25"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--accent)] uppercase">
-                    {stage.title}
-                  </span>
-                  {isCurrent && (
-                    <span className="h-2 w-2 animate-ping rounded-full bg-[var(--accent)]" />
-                  )}
-                </div>
-                <span className="font-mono text-[11px] tabular-nums text-[var(--text-body)]">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--bench-phosphor-amber)] uppercase">
+                  {stage.title}
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-[#FBFAF7]">
                   {stage.sub}
                 </span>
               </div>
             );
           })}
 
-          {/* 4th Node: Target Execution Outcome */}
           <div
-            className={`flex flex-col justify-between gap-1.5 rounded-xl border px-3.5 py-3 transition-all duration-200 ${
+            className={`flex flex-col justify-between gap-1.5 rounded-lg border px-3 py-2.5 transition-colors duration-150 ${
               activeStage === 3 && lastResult
-                ? lastResult.target === "FRONTIER_CLOUD"
-                  ? "border-[var(--text-ice)]/45 bg-[var(--surface-charcoal)]"
-                  : "border-[var(--accent)] bg-[var(--accent)]/15 shadow-[0_0_20px_rgba(var(--accent-rgb),0.22)]"
-                : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/40"
+                ? "border-[var(--bench-phosphor-sage)] bg-[var(--bench-phosphor-sage)]/12"
+                : "border-white/10 bg-black/25"
             }`}
           >
-            <span className="font-mono text-[10px] tracking-[0.14em] text-[var(--text-slate)] uppercase">
-              04 // DISPATCH TARGET
+            <span className="font-mono text-[10px] tracking-[0.14em] text-[#9E9C94] uppercase">
+              04 // DISPATCH
             </span>
-            <span className="font-mono text-xs font-semibold text-[var(--text-ice)]">
+            <span className="font-mono text-xs font-semibold text-[var(--bench-phosphor-sage)]">
               {isRouting
                 ? "Evaluating..."
                 : lastResult
                   ? lastResult.target === "CACHE_HIT"
-                    ? "CACHE HIT (INSTANT)"
+                    ? "CACHE HIT"
                     : lastResult.target === "LOCAL_LLM"
-                      ? "LOCAL LLM (8B)"
-                      : "FRONTIER CLOUD"
-                  : "Awaiting Prompt"}
+                      ? "LOCAL 8B"
+                      : "FRONTIER"
+                  : "STANDBY"}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Verdict Telemetry + Savings Ledger */}
+      {/* Verdict + Session Cost Ledger */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 lg:col-span-7">
+        <div className="bench-surface-carbon flex flex-col justify-between gap-2.5 rounded-xl p-4 lg:col-span-7">
           {lastResult ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums tracking-[0.1em] uppercase ${
-                    lastResult.target === "CACHE_HIT"
-                      ? "border-[var(--accent)] bg-[var(--accent)]/18 text-[var(--accent)]"
-                      : lastResult.target === "LOCAL_LLM"
-                        ? "border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--text-ice)]"
-                        : "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] text-[var(--text-ice)]"
-                  }`}
-                >
-                  <Zap className="h-3 w-3 text-[var(--accent)]" />
+                <span className="inline-flex items-center gap-1.5 rounded border border-[var(--bench-phosphor-sage)]/45 bg-[var(--bench-phosphor-sage)]/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--bench-phosphor-sage)] uppercase">
+                  <Zap className="h-3 w-3" />
                   {lastResult.badgeText}
                 </span>
-
-                <span className="font-mono text-[11px] tabular-nums text-[var(--text-slate)]">
-                  SIMILARITY: {lastResult.similarity.toFixed(2)} · {lastResult.modelName}
+                <span className="font-mono text-[11px] tabular-nums text-[#A8A69E]">
+                  SIM: {lastResult.similarity.toFixed(2)} · {lastResult.modelName}
                 </span>
               </div>
-
-              <p className="font-sans text-xs leading-relaxed text-[var(--text-body)] sm:text-sm">
+              <p className="font-sans text-xs leading-relaxed text-[#E6E4DD] sm:text-sm">
                 {lastResult.responsePreview}
               </p>
             </>
           ) : (
-            <div className="flex items-center gap-2.5 py-3 font-mono text-xs text-[var(--text-slate)]">
-              <Sparkles className="h-4 w-4 text-[var(--accent)]" />
-              <span>
-                Click Preset 03 then Preset 04 to test cosine-similarity semantic caching in action.
-              </span>
-            </div>
+            <p className="py-2 font-mono text-xs text-[#A8A69E]">
+              Inject SLOT 03 then SLOT 04 to trigger a cosine-similarity semantic cache hit.
+            </p>
           )}
         </div>
 
-        {/* Running Session Cost Ledger */}
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 lg:col-span-5">
+        <div className="bench-surface-aluminum flex flex-col justify-between gap-3 rounded-xl p-4 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
-              Session Cost Ledger ({sessionStats.requests} runs)
-            </span>
+            <EngravedLabel muted className="text-[10px]">
+              Ledger ({sessionStats.requests} runs)
+            </EngravedLabel>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-chrome-strong)] px-2.5 py-1 font-mono text-[10px] text-[var(--text-slate)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--text-ice)]"
+              className="inline-flex items-center gap-1 rounded border border-[var(--border-chrome-strong)] bg-[var(--bench-ceramic)] px-2.5 py-1 font-mono text-[10px] text-[var(--bench-ink)] uppercase transition-colors hover:border-[var(--bench-orange)] hover:text-[var(--bench-orange)]"
             >
               <RotateCcw className="h-3 w-3" />
-              Reset Cache
+              Reset
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-1 font-mono tabular-nums">
+          <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
             <div className="flex flex-col">
-              <span className="text-[10px] text-[var(--text-slate)]">BASELINE</span>
-              <span className="text-sm font-semibold text-[var(--text-ice)]">
+              <span className="text-[10px] text-[var(--bench-ink-muted)]">
+                BASELINE
+              </span>
+              <span className="text-sm font-semibold text-[var(--bench-ink)]">
                 ${sessionStats.baselineCost.toFixed(3)}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-[var(--text-slate)]">SPARC</span>
-              <span className="text-sm font-semibold text-[var(--accent)]">
+              <span className="text-[10px] text-[var(--bench-ink-muted)]">
+                SPARC
+              </span>
+              <span className="text-sm font-semibold text-[var(--bench-orange)]">
                 ${sessionStats.sparcCost.toFixed(3)}
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-[var(--text-slate)]">SAVED</span>
-              <span className="text-sm font-semibold text-[var(--accent)]">
+              <span className="text-[10px] text-[var(--bench-ink-muted)]">
+                SAVED
+              </span>
+              <span className="text-sm font-semibold text-[#15803D]">
                 {savedPercent}%
               </span>
             </div>

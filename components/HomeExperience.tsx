@@ -9,38 +9,32 @@ const Preloader = dynamic(
   () => import("@/components/Preloader").then((m) => m.Preloader),
   { ssr: false }
 );
-const HeroCanvas = dynamic(
-  () => import("@/components/HeroCanvas").then((m) => m.HeroCanvas),
-  { ssr: false }
-);
-const SelectedWork = dynamic(
-  () => import("@/components/SelectedWork").then((m) => m.SelectedWork),
-  { ssr: false }
-);
-const AboutBento = dynamic(
-  () => import("@/components/AboutBento").then((m) => m.AboutBento),
-  { ssr: false }
-);
-const LiquidFooter = dynamic(
-  () => import("@/components/LiquidFooter").then((m) => m.LiquidFooter),
+
+const BenchExperience = dynamic(
+  () =>
+    import("@/components/bench/BenchExperience").then(
+      (m) => m.BenchExperience
+    ),
   { ssr: false }
 );
 
 /**
- * Switches cleanly between the lightweight Recruiter View (default on mobile and `/?mode=recruiter`)
- * and dynamically code-split Studio WebGL sections so mobile browsers never download
- * or compile Three.js/GLSL bundles unless the user explicitly switches to `[ STUDIO VIEW ]`.
+ * Switches cleanly between the lightweight zero-WebGL Recruiter Datasheet
+ * (default on mobile and `/?mode=recruiter`) and the dynamically code-split
+ * Silicon Bench persistent 3D experience on desktop.
  */
 export function HomeExperience(): ReactNode {
   const { isHydrated, recruiterMode } = useSystem();
 
   if (!isHydrated) {
-    return <main className="min-h-screen w-full bg-[var(--bg-obsidian)]" />;
+    return (
+      <main className="min-h-screen w-full bg-[var(--bench-alabaster)]" />
+    );
   }
 
   if (recruiterMode) {
     return (
-      <main className="w-full bg-[var(--bg-obsidian)] text-[var(--text-ice)]">
+      <main className="w-full bg-[var(--bench-alabaster)] text-[var(--bench-ink)]">
         <RecruiterView />
       </main>
     );
@@ -49,12 +43,7 @@ export function HomeExperience(): ReactNode {
   return (
     <>
       <Preloader />
-      <main className="w-full bg-[var(--bg-obsidian)] text-[var(--text-ice)]">
-        <HeroCanvas />
-        <SelectedWork />
-        <AboutBento />
-        <LiquidFooter />
-      </main>
+      <BenchExperience />
     </>
   );
 }

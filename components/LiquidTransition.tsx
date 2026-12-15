@@ -34,29 +34,10 @@ export function useLiquidTransition(): TransitionContextValue {
   return ctx;
 }
 
-const SVG_WIDTH = 1440;
-const SVG_HEIGHT = 900;
-
-function buildEnterPaths(progress: number): { fill: string; edge: string } {
-  const yBase = 940 - progress * 980;
-  const curve = Math.sin(progress * Math.PI) * -190;
-  const edge = `M 0 ${yBase} Q ${SVG_WIDTH / 2} ${yBase + curve} ${SVG_WIDTH} ${yBase}`;
-  const fill = `${edge} L ${SVG_WIDTH} ${SVG_HEIGHT + 40} L 0 ${SVG_HEIGHT + 40} Z`;
-  return { fill, edge };
-}
-
-function buildExitPaths(progress: number): { fill: string; edge: string } {
-  const yBottom = 940 - progress * 980;
-  const curve = Math.sin(progress * Math.PI) * -190;
-  const edge = `M 0 ${yBottom} Q ${SVG_WIDTH / 2} ${yBottom + curve} ${SVG_WIDTH} ${yBottom}`;
-  const fill = `M 0 -40 L 0 ${yBottom} Q ${SVG_WIDTH / 2} ${yBottom + curve} ${SVG_WIDTH} ${yBottom} L ${SVG_WIDTH} -40 Z`;
-  return { fill, edge };
-}
-
 /**
- * Global Liquid Wave Route Transition provider rendering a curved #0B0C10
- * SVG curtain with a luminous #38BDF8 electric cyan edge highlight when
- * navigating into or out of case study pages.
+ * Machined Aluminum Shutter Route Transition:
+ * Slides crisp bead-blasted aluminum shutter blades with a safety-orange
+ * registration seam across the viewport during route switches.
  */
 export function LiquidTransitionProvider({
   children,
@@ -68,8 +49,7 @@ export function LiquidTransitionProvider({
   const lenis = useLenis();
 
   const [isActive, setIsActive] = useState(false);
-  const fillPathRef = useRef<SVGPathElement>(null);
-  const edgePathRef = useRef<SVGPathElement>(null);
+  const shutterRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<"idle" | "entering" | "awaiting-route" | "exiting">(
     "idle"
   );
@@ -77,14 +57,13 @@ export function LiquidTransitionProvider({
   const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeTweenRef = useRef<gsap.core.Tween | null>(null);
 
-  const runExitWave = useCallback(() => {
+  const runExitShutter = useCallback(() => {
     phaseRef.current = "exiting";
     if (safetyTimerRef.current) {
       clearTimeout(safetyTimerRef.current);
       safetyTimerRef.current = null;
     }
 
-    // Handle hash scroll cleanly once the destination route renders under the curtain
     const hash = targetHashRef.current;
     targetHashRef.current = null;
     if (hash) {
@@ -98,29 +77,23 @@ export function LiquidTransitionProvider({
           }
         }
       });
+    } else if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
     } else {
-      if (lenis) {
-        lenis.scrollTo(0, { immediate: true });
-      } else {
-        window.scrollTo(0, 0);
-      }
+      window.scrollTo(0, 0);
     }
 
-    const proxy = { progress: 0 };
-    const initial = buildExitPaths(0);
-    fillPathRef.current?.setAttribute("d", initial.fill);
-    edgePathRef.current?.setAttribute("d", initial.edge);
+    if (!shutterRef.current) {
+      phaseRef.current = "idle";
+      setIsActive(false);
+      return;
+    }
 
     activeTweenRef.current?.kill();
-    activeTweenRef.current = gsap.to(proxy, {
-      progress: 1,
-      duration: 0.62,
-      ease: "power4.inOut",
-      onUpdate: () => {
-        const { fill, edge } = buildExitPaths(proxy.progress);
-        fillPathRef.current?.setAttribute("d", fill);
-        edgePathRef.current?.setAttribute("d", edge);
-      },
+    activeTweenRef.current = gsap.to(shutterRef.current, {
+      yPercent: -100,
+      duration: 0.34,
+      ease: "power3.inOut",
       onComplete: () => {
         phaseRef.current = "idle";
         setIsActive(false);
@@ -128,12 +101,11 @@ export function LiquidTransitionProvider({
     });
   }, [lenis]);
 
-  // Trigger exit wave once the App Router finishes switching pathname
   useEffect(() => {
     if (phaseRef.current === "awaiting-route") {
-      runExitWave();
+      runExitShutter();
     }
-  }, [pathname, runExitWave]);
+  }, [pathname, runExitShutter]);
 
   useEffect(() => {
     return () => {
@@ -155,12 +127,11 @@ export function LiquidTransitionProvider({
         return;
       }
 
-      // If navigating to a hash on the exact same pathname, scroll smoothly instead
       if (targetPath === pathname && targetHashRef.current) {
         const el = document.querySelector(targetHashRef.current);
         if (el) {
           if (lenis) {
-            lenis.scrollTo(el as HTMLElement, { duration: 1.0 });
+            lenis.scrollTo(el as HTMLElement, { duration: 0.95 });
           } else {
             el.scrollIntoView({ behavior: "smooth" });
           }
@@ -173,36 +144,27 @@ export function LiquidTransitionProvider({
       setIsActive(true);
 
       requestAnimationFrame(() => {
-        const proxy = { progress: 0 };
-        const initial = buildEnterPaths(0);
-        fillPathRef.current?.setAttribute("d", initial.fill);
-        edgePathRef.current?.setAttribute("d", initial.edge);
-
+        if (!shutterRef.current) return;
+        gsap.set(shutterRef.current, { yPercent: 100 });
         activeTweenRef.current?.kill();
-        activeTweenRef.current = gsap.to(proxy, {
-          progress: 1,
-          duration: 0.52,
-          ease: "power4.inOut",
-          onUpdate: () => {
-            const { fill, edge } = buildEnterPaths(proxy.progress);
-            fillPathRef.current?.setAttribute("d", fill);
-            edgePathRef.current?.setAttribute("d", edge);
-          },
+        activeTweenRef.current = gsap.to(shutterRef.current, {
+          yPercent: 0,
+          duration: 0.28,
+          ease: "power3.inOut",
           onComplete: () => {
             phaseRef.current = "awaiting-route";
             router.push(targetPath);
 
-            // Safety fallback so curtain never locks if navigation is cancelled
             safetyTimerRef.current = setTimeout(() => {
               if (phaseRef.current === "awaiting-route") {
-                runExitWave();
+                runExitShutter();
               }
-            }, 1400);
+            }, 1200);
           },
         });
       });
     },
-    [lenis, pathname, router, runExitWave]
+    [lenis, pathname, router, runExitShutter]
   );
 
   return (
@@ -212,25 +174,17 @@ export function LiquidTransitionProvider({
       {children}
       {isActive && (
         <div
+          ref={shutterRef}
           aria-hidden="true"
-          className="pointer-events-auto fixed inset-0 z-[9985] overflow-hidden"
+          className="bench-surface-aluminum pointer-events-auto fixed inset-0 z-[9985] flex flex-col justify-between"
         >
-          <svg
-            viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-            preserveAspectRatio="none"
-            className="h-full w-full"
-          >
-            <path ref={fillPathRef} fill="var(--bg-obsidian)" />
-            <path
-              ref={edgePathRef}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="3"
-              style={{
-                filter: "drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.65))",
-              }}
-            />
-          </svg>
+          <div className="h-[3px] w-full bg-[var(--bench-orange)]" />
+          <div className="flex items-center justify-center">
+            <span className="bench-engraved font-mono text-xs font-semibold tracking-[0.22em] text-[var(--bench-ink)] uppercase">
+              INDEXING STATION...
+            </span>
+          </div>
+          <div className="h-[3px] w-full bg-[var(--bench-orange)]" />
         </div>
       )}
     </TransitionContext.Provider>
@@ -247,7 +201,7 @@ type TransitionLinkProps = Omit<
   };
 
 /**
- * Drop-in Next.js Link that triggers the Liquid Wave curtain transition.
+ * Drop-in Next.js Link that triggers the machined shutter transition.
  */
 export function TransitionLink({
   href,
@@ -258,6 +212,7 @@ export function TransitionLink({
   const { navigateWithWave } = useLiquidTransition();
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    playClickSound();
     onClick?.(e);
     if (
       e.defaultPrevented ||
@@ -265,12 +220,12 @@ export function TransitionLink({
       e.ctrlKey ||
       e.shiftKey ||
       e.altKey ||
-      e.button !== 0
+      props.target === "_blank"
     ) {
       return;
     }
+
     e.preventDefault();
-    playClickSound();
     navigateWithWave(href);
   };
 

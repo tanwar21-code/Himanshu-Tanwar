@@ -1,8 +1,15 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Flame, RotateCcw, ShieldCheck, Waves } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Flame,
+  RotateCcw,
+  ShieldCheck,
+  Waves,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { useSystem } from "@/context/SystemContext";
+import { BenchLed, EngravedLabel } from "@/components/bench/BenchPrimitives";
 
 type HazardKey = "earthquake" | "flood" | "fire";
 
@@ -32,11 +39,13 @@ const HAZARDS: Record<
     stages: [
       {
         stageCode: "01 BEFORE",
-        prompt: "You are inspecting a campus computer lab prior to semester exams. Which mitigation step has the highest impact?",
+        prompt:
+          "You are inspecting a campus computer lab prior to semester exams. Which mitigation step has the highest impact?",
         choices: [
           {
             id: "eq-b-1",
-            label: "Bolt tall server racks/bookshelves and map two unobstructed exit routes",
+            label:
+              "Bolt tall server racks/bookshelves and map two unobstructed exit routes",
             rating: "optimal",
             points: 100,
             feedback:
@@ -44,7 +53,8 @@ const HAZARDS: Record<
           },
           {
             id: "eq-b-2",
-            label: "Tape a laminated paper notice inside a closed faculty cupboard",
+            label:
+              "Tape a laminated paper notice inside a closed faculty cupboard",
             rating: "partial",
             points: 45,
             feedback:
@@ -52,7 +62,8 @@ const HAZARDS: Record<
           },
           {
             id: "eq-b-3",
-            label: "Prop fire doors permanently open with heavy glass jars for faster rush exit",
+            label:
+              "Prop fire doors permanently open with heavy glass jars for faster rush exit",
             rating: "risk",
             points: 10,
             feedback:
@@ -62,7 +73,8 @@ const HAZARDS: Record<
       },
       {
         stageCode: "02 DURING",
-        prompt: "Strong seismic shaking begins while you are inside a third-floor lecture hall. What is your immediate move?",
+        prompt:
+          "Strong seismic shaking begins while you are inside a third-floor lecture hall. What is your immediate move?",
         choices: [
           {
             id: "eq-d-1",
@@ -74,7 +86,8 @@ const HAZARDS: Record<
           },
           {
             id: "eq-d-2",
-            label: "Drop under a sturdy desk, Cover head/neck, and Hold On until shaking stops",
+            label:
+              "Drop under a sturdy desk, Cover head/neck, and Hold On until shaking stops",
             rating: "optimal",
             points: 100,
             feedback:
@@ -92,11 +105,13 @@ const HAZARDS: Record<
       },
       {
         stageCode: "03 AFTER",
-        prompt: "Shaking has stopped and dust fills the corridor. How do you evacuate safely?",
+        prompt:
+          "Shaking has stopped and dust fills the corridor. How do you evacuate safely?",
         choices: [
           {
             id: "eq-a-1",
-            label: "Take the campus elevator down to save time for injured peers",
+            label:
+              "Take the campus elevator down to save time for injured peers",
             rating: "risk",
             points: 10,
             feedback:
@@ -104,7 +119,8 @@ const HAZARDS: Record<
           },
           {
             id: "eq-a-2",
-            label: "Use stairs, watch for downed lines, gather at open assembly zone & await clearance",
+            label:
+              "Use stairs, watch for downed lines, gather at open assembly zone & await clearance",
             rating: "optimal",
             points: 100,
             feedback:
@@ -112,7 +128,8 @@ const HAZARDS: Record<
           },
           {
             id: "eq-a-3",
-            label: "Return briefly to your dorm room to gather laptops before walking out",
+            label:
+              "Return briefly to your dorm room to gather laptops before walking out",
             rating: "partial",
             points: 40,
             feedback:
@@ -127,11 +144,13 @@ const HAZARDS: Record<
     stages: [
       {
         stageCode: "01 BEFORE",
-        prompt: "Monsoon weather alerts warn of sudden urban flash flooding near campus hostels. What should you prepare first?",
+        prompt:
+          "Monsoon weather alerts warn of sudden urban flash flooding near campus hostels. What should you prepare first?",
         choices: [
           {
             id: "fl-b-1",
-            label: "Move vital electronics/documents above ground level & pack waterproof emergency kit",
+            label:
+              "Move vital electronics/documents above ground level & pack waterproof emergency kit",
             rating: "optimal",
             points: 100,
             feedback:
@@ -139,7 +158,8 @@ const HAZARDS: Record<
           },
           {
             id: "fl-b-2",
-            label: "Wait until ankle-deep water enters ground corridors before turning off power",
+            label:
+              "Wait until ankle-deep water enters ground corridors before turning off power",
             rating: "risk",
             points: 10,
             feedback:
@@ -147,7 +167,8 @@ const HAZARDS: Record<
           },
           {
             id: "fl-b-3",
-            label: "Keep emergency contact numbers saved only as unsynced screenshots on one low-battery phone",
+            label:
+              "Keep emergency contact numbers saved only as unsynced screenshots on one low-battery phone",
             rating: "partial",
             points: 45,
             feedback:
@@ -157,11 +178,13 @@ const HAZARDS: Record<
       },
       {
         stageCode: "02 DURING",
-        prompt: "Water is rising swiftly across the campus approach road at 45 cm depth. What is the safest protocol?",
+        prompt:
+          "Water is rising swiftly across the campus approach road at 45 cm depth. What is the safest protocol?",
         choices: [
           {
             id: "fl-d-1",
-            label: "Wad across moving floodwater on foot to reach the main gate faster",
+            label:
+              "Wad across moving floodwater on foot to reach the main gate faster",
             rating: "risk",
             points: 10,
             feedback:
@@ -169,7 +192,8 @@ const HAZARDS: Record<
           },
           {
             id: "fl-d-2",
-            label: "Stay off lower floors, shut off mains if dry, and shelter on upper floor or high ground",
+            label:
+              "Stay off lower floors, shut off mains if dry, and shelter on upper floor or high ground",
             rating: "optimal",
             points: 100,
             feedback:
@@ -177,7 +201,8 @@ const HAZARDS: Record<
           },
           {
             id: "fl-d-3",
-            label: "Drive a parked sedan straight through the submerged underpass",
+            label:
+              "Drive a parked sedan straight through the submerged underpass",
             rating: "partial",
             points: 20,
             feedback:
@@ -187,11 +212,13 @@ const HAZARDS: Record<
       },
       {
         stageCode: "03 AFTER",
-        prompt: "Floodwaters recede leaving damp classrooms and silt behind. What check comes first before resuming classes?",
+        prompt:
+          "Floodwaters recede leaving damp classrooms and silt behind. What check comes first before resuming classes?",
         choices: [
           {
             id: "fl-a-1",
-            label: "Verify electrical isolation, boil/treat water, and check for structural erosion/contamination",
+            label:
+              "Verify electrical isolation, boil/treat water, and check for structural erosion/contamination",
             rating: "optimal",
             points: 100,
             feedback:
@@ -207,7 +234,8 @@ const HAZARDS: Record<
           },
           {
             id: "fl-a-3",
-            label: "Use untreated tap water directly since visible mud has settled",
+            label:
+              "Use untreated tap water directly since visible mud has settled",
             rating: "partial",
             points: 35,
             feedback:
@@ -222,7 +250,8 @@ const HAZARDS: Record<
     stages: [
       {
         stageCode: "01 BEFORE",
-        prompt: "During a routine robotics lab check, you notice overloaded daisy-chained power strips near foam packaging. What do you do?",
+        prompt:
+          "During a routine robotics lab check, you notice overloaded daisy-chained power strips near foam packaging. What do you do?",
         choices: [
           {
             id: "fr-b-1",
@@ -234,7 +263,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-b-2",
-            label: "Distribute high-draw loads across wall outlets, clear flammables, and verify ABC extinguisher gauge",
+            label:
+              "Distribute high-draw loads across wall outlets, clear flammables, and verify ABC extinguisher gauge",
             rating: "optimal",
             points: 100,
             feedback:
@@ -242,7 +272,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-b-3",
-            label: "Cover the hot extension cord with a damp cloth to keep it cool",
+            label:
+              "Cover the hot extension cord with a damp cloth to keep it cool",
             rating: "partial",
             points: 20,
             feedback:
@@ -252,11 +283,13 @@ const HAZARDS: Record<
       },
       {
         stageCode: "02 DURING",
-        prompt: "Thick smoke fills the upper half of a hostel hallway as the fire alarm sounds. How do you move to the stairwell?",
+        prompt:
+          "Thick smoke fills the upper half of a hostel hallway as the fire alarm sounds. How do you move to the stairwell?",
         choices: [
           {
             id: "fr-d-1",
-            label: "Stay low below smoke layer, check door heat with back of hand, and exit via stairs",
+            label:
+              "Stay low below smoke layer, check door heat with back of hand, and exit via stairs",
             rating: "optimal",
             points: 100,
             feedback:
@@ -264,7 +297,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-d-2",
-            label: "Walk upright quickly while taking deep breaths to reach the lift first",
+            label:
+              "Walk upright quickly while taking deep breaths to reach the lift first",
             rating: "risk",
             points: 10,
             feedback:
@@ -272,7 +306,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-d-3",
-            label: "Pour drinking water over an active lithium/electrical switchboard blaze",
+            label:
+              "Pour drinking water over an active lithium/electrical switchboard blaze",
             rating: "partial",
             points: 25,
             feedback:
@@ -282,11 +317,13 @@ const HAZARDS: Record<
       },
       {
         stageCode: "03 AFTER",
-        prompt: "You safely exit to the campus lawn, and someone realizes their bag is still inside a lightly smoking wing. What now?",
+        prompt:
+          "You safely exit to the campus lawn, and someone realizes their bag is still inside a lightly smoking wing. What now?",
         choices: [
           {
             id: "fr-a-1",
-            label: "Dash back inside quickly while fire crews are still arriving",
+            label:
+              "Dash back inside quickly while fire crews are still arriving",
             rating: "risk",
             points: 10,
             feedback:
@@ -294,7 +331,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-a-2",
-            label: "Complete headcount at assembly point and report unaccounted persons/hazards to responders",
+            label:
+              "Complete headcount at assembly point and report unaccounted persons/hazards to responders",
             rating: "optimal",
             points: 100,
             feedback:
@@ -302,7 +340,8 @@ const HAZARDS: Record<
           },
           {
             id: "fr-a-3",
-            label: "Leave campus immediately without telling your floor warden",
+            label:
+              "Leave campus immediately without telling your floor warden",
             rating: "partial",
             points: 40,
             feedback:
@@ -314,24 +353,16 @@ const HAZARDS: Record<
   },
 };
 
-export function SakshamSimulator(): ReactNode {
-  const { themeConfig } = useSystem();
-  const isWarmTheme = themeConfig.id === "amber" || themeConfig.id === "crimson";
-  const safeColor = isWarmTheme ? "#34D399" : themeConfig.accent;
-  const safeBorderStrong = isWarmTheme ? "rgba(52, 211, 153, 0.85)" : themeConfig.accent;
-  const safeBgStrong = isWarmTheme
-    ? "rgba(52, 211, 153, 0.14)"
-    : `rgba(${themeConfig.accentRgb.join(",")}, 0.14)`;
-  const safeBorderSoft = isWarmTheme
-    ? "rgba(52, 211, 153, 0.45)"
-    : `rgba(${themeConfig.accentRgb.join(",")}, 0.45)`;
-  const safeBgSoft = isWarmTheme
-    ? "rgba(52, 211, 153, 0.06)"
-    : `rgba(${themeConfig.accentRgb.join(",")}, 0.06)`;
+const HAZARD_KEYS: readonly HazardKey[] = ["earthquake", "flood", "fire"];
 
+export function SakshamSimulator(): ReactNode {
   const [hazard, setHazard] = useState<HazardKey>("earthquake");
   const [stageIdx, setStageIdx] = useState(0);
-  const [answers, setAnswers] = useState<(DrillChoice | null)[]>([null, null, null]);
+  const [answers, setAnswers] = useState<(DrillChoice | null)[]>([
+    null,
+    null,
+    null,
+  ]);
   const [showReport, setShowReport] = useState(false);
 
   const currentHazard = HAZARDS[hazard];
@@ -392,113 +423,134 @@ export function SakshamSimulator(): ReactNode {
     0
   );
 
+  const hazardIndex = HAZARD_KEYS.indexOf(hazard);
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Header: Hazard Selector Chips + Pinned SAKSHAM Readiness Score Meter */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/70 p-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-2">
-          {(["earthquake", "flood", "fire"] as HazardKey[]).map((key) => {
-            const active = hazard === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleSelectHazard(key)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
-                  active
-                    ? "border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]"
-                    : "border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/60 text-[var(--text-slate)] hover:text-[var(--text-ice)]"
-                }`}
-              >
-                {key === "earthquake" && <AlertTriangle className="h-3.5 w-3.5" />}
-                {key === "flood" && <Waves className="h-3.5 w-3.5" />}
-                {key === "fire" && <Flame className="h-3.5 w-3.5" />}
-                <span>{HAZARDS[key].label}</span>
-              </button>
-            );
-          })}
+    <div className="flex flex-col gap-4">
+      {/* Hardware Header: Hazard Rotary + Stage Stepper + Live Readiness Gauge */}
+      <div className="bench-surface-aluminum flex flex-col justify-between gap-4 rounded-xl p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* 3-Position Hazard Rotary Dial */}
+          <div className="flex items-center gap-2 rounded-lg bg-[#242528] p-1.5">
+            <span
+              aria-hidden="true"
+              className="mx-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-[#36383D]"
+            >
+              <span
+                className="h-2.5 w-0.5 origin-bottom rounded-full bg-[var(--bench-orange)] transition-transform duration-150"
+                style={{ transform: `rotate(${hazardIndex * 45 - 45}deg)` }}
+              />
+            </span>
+            {HAZARD_KEYS.map((key) => {
+              const active = hazard === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSelectHazard(key)}
+                  className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                    active
+                      ? "bg-[var(--bench-orange)] text-[var(--bench-ceramic)]"
+                      : "text-[#A8A69E] hover:text-[#FBFAF7]"
+                  }`}
+                >
+                  {key === "earthquake" && (
+                    <AlertTriangle className="h-3 w-3" />
+                  )}
+                  {key === "flood" && <Waves className="h-3 w-3" />}
+                  {key === "fire" && <Flame className="h-3 w-3" />}
+                  <span>{HAZARDS[key].label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Live SAKSHAM Readiness Score Meter */}
-        <div className="flex min-w-[230px] flex-col gap-1.5">
+        {/* Live Readiness Meter */}
+        <div className="flex min-w-[210px] flex-col gap-1.5">
           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[var(--text-slate)]">SAKSHAM READINESS</span>
-            <span className="font-semibold text-[var(--accent)]">{readinessScore}%</span>
+            <EngravedLabel muted className="text-[10px]">
+              Readiness Score
+            </EngravedLabel>
+            <span className="font-semibold text-[var(--bench-orange)]">
+              {readinessScore}% · {readinessTier}
+            </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
+          <div className="h-2 w-full overflow-hidden rounded-sm bg-[#242528]">
             <div
-              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+              className="h-full bg-[var(--bench-orange)] transition-all duration-300"
               style={{ width: `${readinessScore}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Drill Content OR Final Preparedness Report */}
+      {/* Drill Console Screen */}
       {!showReport ? (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/75 p-5 sm:p-6">
-          {/* 3-Stage Stepper Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-chrome)] pb-3">
+        <div className="bench-surface-carbon flex flex-col gap-4 rounded-xl p-5">
+          {/* Physical Stage Stepper Switch Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               {currentHazard.stages.map((st, idx) => {
                 const isDone = answers[idx] !== null;
                 const isCurrent = idx === stageIdx;
                 return (
-                  <span
+                  <button
                     key={st.stageCode}
-                    className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase ${
+                    type="button"
+                    onClick={() => setStageIdx(idx)}
+                    className={`rounded border px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors ${
                       isCurrent
-                        ? "border-[var(--accent)] bg-[var(--accent)]/14 text-[var(--accent)]"
+                        ? "border-[var(--bench-orange)] bg-[var(--bench-orange)]/18 text-[var(--bench-phosphor-amber)]"
                         : isDone
-                          ? "border-[var(--border-chrome-strong)] bg-[var(--surface-subtle)] text-[var(--text-ice)]"
-                          : "border-[var(--border-chrome)] text-[var(--text-slate)]"
+                          ? "border-[var(--bench-phosphor-sage)]/50 bg-white/5 text-[var(--bench-phosphor-sage)]"
+                          : "border-white/10 text-[#9E9C94] hover:text-[#FBFAF7]"
                     }`}
                   >
                     {st.stageCode}
-                  </span>
+                  </button>
                 );
               })}
             </div>
 
-            <span className="font-mono text-[11px] text-[var(--text-slate)] uppercase">
-              {currentHazard.label} Drill
-            </span>
+            <BenchLed
+              tone={
+                selectedChoice
+                  ? selectedChoice.rating === "optimal"
+                    ? "sage"
+                    : "orange"
+                  : "amber"
+              }
+              label={`${currentHazard.label} DRILL`}
+            />
           </div>
 
-          <h4 className="font-display text-lg font-semibold text-[var(--text-ice)] sm:text-xl">
+          <h4 className="font-display text-lg font-semibold text-[#FBFAF7] sm:text-xl">
             {currentStage.prompt}
           </h4>
 
-          {/* Choices */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2">
             {currentStage.choices.map((choice) => {
               const isPicked = selectedChoice?.id === choice.id;
               const isOptimal = choice.rating === "optimal";
               let borderClass =
-                "border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/65 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-charcoal)]";
-              let choiceStyle: React.CSSProperties | undefined;
+                "border-white/12 bg-white/5 hover:border-[var(--bench-orange)]/70 hover:bg-white/10";
 
               if (selectedChoice) {
                 if (isPicked && isOptimal) {
-                  borderClass = "";
-                  choiceStyle = {
-                    borderColor: safeBorderStrong,
-                    backgroundColor: safeBgStrong,
-                  };
+                  borderClass =
+                    "border-[var(--bench-phosphor-sage)] bg-[var(--bench-phosphor-sage)]/14";
                 } else if (isPicked && choice.rating === "risk") {
                   borderClass =
-                    "border-[var(--status-error-border)] bg-[var(--status-error-bg)]";
+                    "border-[var(--bench-orange)] bg-[var(--bench-orange)]/16";
                 } else if (isPicked) {
                   borderClass =
-                    "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)]";
+                    "border-[var(--bench-phosphor-amber)] bg-[var(--bench-phosphor-amber)]/14";
                 } else if (isOptimal) {
-                  borderClass = "";
-                  choiceStyle = {
-                    borderColor: safeBorderSoft,
-                    backgroundColor: safeBgSoft,
-                  };
+                  borderClass =
+                    "border-[var(--bench-phosphor-sage)]/45 bg-[var(--bench-phosphor-sage)]/8";
                 } else {
-                  borderClass = "border-[var(--border-subtle)] opacity-60";
+                  borderClass = "border-white/8 opacity-55";
                 }
               }
 
@@ -508,20 +560,18 @@ export function SakshamSimulator(): ReactNode {
                   type="button"
                   disabled={selectedChoice !== null}
                   onClick={() => handlePickChoice(choice)}
-                  style={choiceStyle}
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left font-sans text-xs text-[var(--text-ice)] transition-colors sm:text-sm ${borderClass}`}
+                  className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left font-sans text-xs text-[#FBFAF7] transition-colors sm:text-sm ${borderClass}`}
                 >
                   <span>{choice.label}</span>
                   {isPicked && (
                     <span
                       className={`shrink-0 font-mono text-[10px] tracking-[0.14em] uppercase ${
                         isOptimal
-                          ? ""
+                          ? "text-[var(--bench-phosphor-sage)]"
                           : choice.rating === "risk"
-                            ? "text-[var(--status-error-text)]"
-                            : "text-[var(--status-warning-text)]"
+                            ? "text-[var(--bench-orange)]"
+                            : "text-[var(--bench-phosphor-amber)]"
                       }`}
-                      style={isOptimal ? { color: safeColor } : undefined}
                     >
                       {isOptimal
                         ? "SAFE PROTOCOL ✓"
@@ -535,29 +585,23 @@ export function SakshamSimulator(): ReactNode {
             })}
           </div>
 
-          {/* Feedback + Next Button */}
           {selectedChoice && (
-            <div className="mt-1 flex flex-col justify-between gap-4 rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--surface-charcoal)]/80 p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-lg border border-white/12 bg-black/35 p-4 sm:flex-row sm:items-center">
               <div className="flex flex-col gap-1">
                 <span
                   className={`font-mono text-[11px] font-semibold tracking-[0.16em] uppercase ${
                     selectedChoice.rating === "optimal"
-                      ? ""
+                      ? "text-[var(--bench-phosphor-sage)]"
                       : selectedChoice.rating === "risk"
-                        ? "text-[var(--status-error-text)]"
-                        : "text-[var(--status-warning-text)]"
+                        ? "text-[var(--bench-orange)]"
+                        : "text-[var(--bench-phosphor-amber)]"
                   }`}
-                  style={
-                    selectedChoice.rating === "optimal"
-                      ? { color: safeColor }
-                      : undefined
-                  }
                 >
                   {selectedChoice.rating === "optimal"
                     ? "SAFE PROTOCOL ✓"
                     : "HAZARD RISK ✕ // DO'S & DON'TS"}
                 </span>
-                <p className="font-sans text-xs leading-relaxed text-[var(--text-body)] sm:text-sm">
+                <p className="font-sans text-xs leading-relaxed text-[#E6E4DD] sm:text-sm">
                   {selectedChoice.feedback}
                 </p>
               </div>
@@ -565,7 +609,7 @@ export function SakshamSimulator(): ReactNode {
               <button
                 type="button"
                 onClick={handleAdvance}
-                className="shrink-0 rounded-full border border-[var(--accent)] bg-[var(--accent)]/15 px-5 py-2 font-mono text-xs font-medium tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:bg-[var(--accent)]/25"
+                className="shrink-0 rounded-lg border border-[var(--bench-orange)] bg-[var(--bench-orange)] px-4 py-2 font-mono text-xs font-semibold tracking-[0.14em] text-[var(--bench-ceramic)] uppercase transition-colors hover:bg-[var(--hero-light-hover)]"
               >
                 {stageIdx < currentHazard.stages.length - 1
                   ? "Next Stage →"
@@ -575,76 +619,74 @@ export function SakshamSimulator(): ReactNode {
           )}
         </div>
       ) : (
-        /* Final Preparedness Report */
-        <div className="flex flex-col gap-5 rounded-2xl border border-[var(--accent)]/30 bg-[var(--bg-obsidian)]/80 p-6">
+        <div className="bench-surface-carbon flex flex-col gap-4 rounded-xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-[var(--accent)]" />
-              <span className="font-mono text-xs tracking-[0.18em] text-[var(--accent)] uppercase">
+              <ShieldCheck className="h-5 w-5 text-[var(--bench-phosphor-sage)]" />
+              <span className="font-mono text-xs tracking-[0.18em] text-[var(--bench-phosphor-sage)] uppercase">
                 Preparedness Report // {currentHazard.label}
               </span>
             </div>
 
-            <span className="rounded-full border border-[var(--accent)]/45 bg-[var(--accent)]/12 px-3.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent)] uppercase">
-              Readiness Tier: {readinessTier} ({readinessScore}%)
+            <span className="rounded border border-[var(--bench-orange)]/55 bg-[var(--bench-orange)]/15 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--bench-phosphor-amber)] uppercase">
+              Readiness: {readinessTier} ({readinessScore}%)
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {currentHazard.stages.map((st, idx) => {
               const ans = answers[idx];
-              const isWeak = idx === weakestStageIdx && (ans?.points ?? 0) < 100;
+              const isWeak =
+                idx === weakestStageIdx && (ans?.points ?? 0) < 100;
               return (
                 <div
                   key={st.stageCode}
-                  className={`flex flex-col justify-between gap-2 rounded-xl border p-4 ${
+                  className={`flex flex-col justify-between gap-2 rounded-lg border p-3.5 ${
                     isWeak
-                      ? "border-[var(--status-error-border)] bg-[var(--status-error-bg)]"
-                      : "border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/70"
+                      ? "border-[var(--bench-orange)]/60 bg-[var(--bench-orange)]/12"
+                      : "border-white/12 bg-black/30"
                   }`}
                 >
                   <div className="flex items-center justify-between font-mono text-[10px]">
-                    <span className="text-[var(--text-slate)]">{st.stageCode}</span>
+                    <span className="text-[#9E9C94]">{st.stageCode}</span>
                     {ans?.rating === "optimal" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" style={{ color: safeColor }} />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--bench-phosphor-sage)]" />
                     ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-[var(--status-error-text)]" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-[var(--bench-orange)]" />
                     )}
                   </div>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[var(--text-ice)]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#FBFAF7]">
                     {ans?.points ?? 0}% Score
                   </span>
-                  <span className="font-sans text-xs text-[var(--text-slate)]">
-                    {isWeak ? "Priority Review Recommended" : "Protocol Verified"}
+                  <span className="font-sans text-xs text-[#A8A69E]">
+                    {isWeak ? "Priority Review" : "Protocol Verified"}
                   </span>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleRetry}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/55 bg-[var(--accent)]/12 px-5 py-2 font-mono text-xs tracking-[0.14em] text-[var(--text-ice)] uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]/22"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--bench-orange)] bg-[var(--bench-orange)] px-4 py-2 font-mono text-xs font-semibold tracking-[0.14em] text-[var(--bench-ceramic)] uppercase transition-colors hover:bg-[var(--hero-light-hover)]"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <RotateCcw className="h-3.5 w-3.5" />
               <span>Retry {currentHazard.label}</span>
             </button>
 
             <div className="flex flex-wrap gap-2">
-              {(["earthquake", "flood", "fire"] as HazardKey[])
-                .filter((k) => k !== hazard)
-                .map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => handleSelectHazard(k)}
-                    className="rounded-full border border-[var(--border-chrome-strong)] px-4 py-2 font-mono text-xs tracking-[0.12em] text-[var(--text-slate)] uppercase transition-colors hover:border-[var(--accent)]/60 hover:text-[var(--text-ice)]"
-                  >
-                    Switch to {HAZARDS[k].label}
-                  </button>
-                ))}
+              {HAZARD_KEYS.filter((k) => k !== hazard).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => handleSelectHazard(k)}
+                  className="rounded-lg border border-white/15 px-3.5 py-2 font-mono text-[11px] tracking-[0.12em] text-[#A8A69E] uppercase transition-colors hover:border-[var(--bench-orange)] hover:text-[#FBFAF7]"
+                >
+                  Switch to {HAZARDS[k].label}
+                </button>
+              ))}
             </div>
           </div>
         </div>

@@ -1,12 +1,11 @@
 "use client";
 
-import { Cpu, Gauge } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { BenchLed, EngravedLabel } from "@/components/bench/BenchPrimitives";
 import {
   useElementInView,
   usePrefersReducedMotion,
 } from "@/components/simulators/useSimulatorHooks";
-import { useSystem } from "@/context/SystemContext";
 
 type PrecisionKey = "FP32" | "FP16" | "INT8";
 
@@ -117,8 +116,70 @@ const TARGETS: readonly MovingTarget[] = [
 const LOGICAL_WIDTH = 880;
 const LOGICAL_HEIGHT = 340;
 
+function InstrumentGauge({
+  label,
+  valueText,
+  ratio,
+  toneColor,
+}: {
+  label: string;
+  valueText: string;
+  ratio: number;
+  toneColor: string;
+}): ReactNode {
+  const r = 24;
+  const circ = 2 * Math.PI * r;
+  const arcLen = circ * 0.72;
+  const clamped = Math.max(0.05, Math.min(1, ratio));
+  const dashOffset = arcLen * (1 - clamped);
+
+  return (
+    <div className="bench-surface-carbon flex items-center gap-3 rounded-xl px-3.5 py-2.5">
+      <div className="relative h-14 w-14 shrink-0">
+        <svg viewBox="0 0 60 60" className="h-full w-full -rotate-[220deg]">
+          <circle
+            cx="30"
+            cy="30"
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth="4.5"
+            strokeDasharray={`${arcLen} ${circ}`}
+            strokeLinecap="round"
+          />
+          <circle
+            cx="30"
+            cy="30"
+            r={r}
+            fill="none"
+            stroke={toneColor}
+            strokeWidth="4.5"
+            strokeDasharray={`${arcLen} ${circ}`}
+            strokeDashoffset={dashOffset}
+            strokeLinecap="round"
+            className="transition-[stroke-dashoffset] duration-300"
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] font-semibold text-[#FBFAF7]">
+          {Math.round(clamped * 100)}%
+        </span>
+      </div>
+      <div className="flex flex-col gap-0.5 font-mono">
+        <span className="text-[10px] tracking-[0.14em] text-[#9E9C94] uppercase">
+          {label}
+        </span>
+        <span
+          className="text-sm font-semibold tabular-nums"
+          style={{ color: toneColor }}
+        >
+          {valueText}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function OpticSimulator(): ReactNode {
-  const { telemetryRef } = useSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fpsReadoutRef = useRef<HTMLSpanElement>(null);
@@ -145,7 +206,6 @@ export function OpticSimulator(): ReactNode {
     const startTime = performance.now();
     let lastInferenceTime = -9999;
 
-    // Sampled bounding-box positions updated ONLY at the active precision inference cadence
     const detectedBoxes = TARGETS.map((target) => ({
       x: target.baseX,
       y: target.baseY,
@@ -156,7 +216,6 @@ export function OpticSimulator(): ReactNode {
     const renderFrame = (now: number) => {
       const t = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
 
-      // Update live physical object positions every frame (~60Hz)
       const worldPositions = TARGETS.map((tg) => {
         const x = tg.baseX + Math.sin(t * tg.freqX) * tg.ampX;
         const y = tg.baseY + Math.cos(t * tg.freqY) * tg.ampY;
@@ -165,7 +224,6 @@ export function OpticSimulator(): ReactNode {
         return { x, y, vx, vy };
       });
 
-      // Only refresh bounding boxes at the simulated precision inference interval
       const elapsedSinceInfer = now - lastInferenceTime;
       if (
         lastInferenceTime < 0 ||
@@ -177,7 +235,6 @@ export function OpticSimulator(): ReactNode {
           detectedBoxes[idx] = { ...wp };
         });
 
-        // Update DOM refs directly (zero React re-renders per frame)
         const jitter =
           activeProfile.key === "INT8"
             ? Math.round(62 + (Math.sin(t * 7) * 0.5 + 0.5) * 2)
@@ -199,23 +256,17 @@ export function OpticSimulator(): ReactNode {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Framed dark void sensor feed backdrop (preserved in Daylight mode)
-      const activeTheme = telemetryRef.current.theme;
-      const [ar, ag, ab] = activeTheme.accentRgb;
       const boxColorForPrecision =
         activeProfile.key === "INT8"
-          ? activeTheme.accent
+          ? "#9AF0C8"
           : activeProfile.key === "FP16"
-            ? activeTheme.id === "crimson"
-              ? "#E4E4E7"
-              : "#F4F6FA"
-            : "#FBBF24";
+            ? "#FFB35C"
+            : "#FF4D00";
 
-      ctx.fillStyle = activeTheme.voidBg;
+      ctx.fillStyle = "#141517";
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-      // Industrial grid
-      ctx.strokeStyle = "rgba(244, 246, 250, 0.05)";
+      ctx.strokeStyle = "rgba(251, 250, 247, 0.05)";
       ctx.lineWidth = 1;
       for (let gx = 0; gx <= LOGICAL_WIDTH; gx += 44) {
         ctx.beginPath();
@@ -230,14 +281,13 @@ export function OpticSimulator(): ReactNode {
         ctx.stroke();
       }
 
-      // Subtle moving sensor targets (physical reality at 60Hz)
       TARGETS.forEach((tg, idx) => {
         const wp = worldPositions[idx];
         ctx.save();
         ctx.translate(wp.x, wp.y);
 
-        ctx.strokeStyle = "rgba(244, 246, 250, 0.85)";
-        ctx.fillStyle = "rgba(244, 246, 250, 0.12)";
+        ctx.strokeStyle = "rgba(251, 250, 247, 0.85)";
+        ctx.fillStyle = "rgba(251, 250, 247, 0.12)";
         ctx.lineWidth = 1.8;
 
         if (tg.kind === "circle") {
@@ -258,52 +308,46 @@ export function OpticSimulator(): ReactNode {
           ctx.fill();
           ctx.stroke();
         } else {
-          ctx.rotate(t * 0.45);
-          ctx.fillRect(-18, -14, 36, 28);
-          ctx.strokeRect(-18, -14, 36, 28);
+          ctx.fillRect(-19, -15, 38, 30);
+          ctx.strokeRect(-19, -15, 38, 30);
         }
         ctx.restore();
       });
 
-      // Detected bounding boxes & velocity vectors (updated at inference FPS)
       TARGETS.forEach((tg, idx) => {
-        const det = detectedBoxes[idx];
-        const bx = det.x - tg.w * 0.5;
-        const by = det.y - tg.h * 0.5;
+        const box = detectedBoxes[idx];
+        const bx = box.x - tg.w * 0.5;
+        const by = box.y - tg.h * 0.5;
 
-        // Velocity vector arrow
-        ctx.beginPath();
-        ctx.moveTo(det.x, det.y);
-        ctx.lineTo(det.x + det.vx * 0.16, det.y + det.vy * 0.16);
         ctx.strokeStyle = boxColorForPrecision;
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        // Corner brackets + box outline
-        ctx.strokeStyle = boxColorForPrecision;
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = 1.6;
         ctx.strokeRect(bx, by, tg.w, tg.h);
 
-        // Confidence pill header
-        const label = `${tg.label} ${tg.conf}`;
-        ctx.font = "600 10px monospace";
-        const textW = ctx.measureText(label).width + 10;
-        ctx.fillStyle = "rgba(11, 12, 16, 0.9)";
-        ctx.fillRect(bx, by - 18, textW, 16);
-        ctx.fillStyle = boxColorForPrecision;
-        ctx.fillText(label, bx + 5, by - 6);
-      });
+        const cLen = 10;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + cLen);
+        ctx.lineTo(bx, by);
+        ctx.lineTo(bx + cLen, by);
+        ctx.moveTo(bx + tg.w - cLen, by);
+        ctx.lineTo(bx + tg.w, by);
+        ctx.lineTo(bx + tg.w, by + cLen);
+        ctx.moveTo(bx, by + tg.h - cLen);
+        ctx.lineTo(bx, by + tg.h);
+        ctx.lineTo(bx + cLen, by + tg.h);
+        ctx.moveTo(bx + tg.w - cLen, by + tg.h);
+        ctx.lineTo(bx + tg.w, by + tg.h);
+        ctx.lineTo(bx + tg.w, by + tg.h - cLen);
+        ctx.stroke();
 
-      // Horizontal sensor scanline sweep
-      if (!prefersReducedMotion) {
-        const scanY = ((t * 90) % (LOGICAL_HEIGHT + 40)) - 20;
-        const scanGrad = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
-        scanGrad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0)`);
-        scanGrad.addColorStop(0.5, `rgba(${ar}, ${ag}, ${ab}, 0.14)`);
-        scanGrad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
-        ctx.fillStyle = scanGrad;
-        ctx.fillRect(0, scanY - 12, LOGICAL_WIDTH, 24);
-      }
+        const labelText = `${tg.label} ${tg.conf}`;
+        ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+        const tw = ctx.measureText(labelText).width;
+        ctx.fillStyle = "rgba(20, 21, 23, 0.92)";
+        ctx.fillRect(bx, by - 19, tw + 10, 16);
+        ctx.fillStyle = boxColorForPrecision;
+        ctx.fillText(labelText, bx + 5, by - 7);
+      });
 
       ctx.restore();
 
@@ -314,109 +358,93 @@ export function OpticSimulator(): ReactNode {
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [isInView, precision, prefersReducedMotion, telemetryRef]);
+  }, [isInView, precision, prefersReducedMotion]);
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Precision Selector Pills + Live Frame Telemetry */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Quantization precision selector"
-          className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-obsidian)]/80 p-1.5"
-        >
-          {(["FP32", "FP16", "INT8"] as const).map((key) => {
-            const active = precision === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setPrecision(key)}
-                className={`rounded-xl px-4 py-1.5 font-mono text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
-                  active
-                    ? "border border-[var(--accent)]/65 bg-[var(--accent)]/18 text-[var(--accent)]"
-                    : "border border-transparent text-[var(--text-slate)] hover:text-[var(--text-ice)]"
-                }`}
-              >
-                {key}
-              </button>
-            );
-          })}
+    <div className="flex flex-col gap-4">
+      {/* Physical 3-Way Precision Selector Block */}
+      <div className="bench-surface-aluminum flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+        <div className="flex items-center gap-3">
+          <EngravedLabel muted className="text-[10px]">
+            Quantization Switch
+          </EngravedLabel>
+          <div
+            role="group"
+            aria-label="Quantization precision selector"
+            className="inline-flex rounded-lg bg-[#242528] p-1 shadow-inner"
+          >
+            {(["FP32", "FP16", "INT8"] as const).map((key) => {
+              const active = precision === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setPrecision(key)}
+                  className={`rounded-md px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-150 ${
+                    active
+                      ? "bg-[var(--bench-orange)] text-[var(--bench-ceramic)]"
+                      : "text-[#A8A69E] hover:text-[#FBFAF7]"
+                  }`}
+                >
+                  {key}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
-          <span className="inline-flex items-center gap-1.5 text-[var(--text-ice)]">
-            <Gauge className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span ref={fpsReadoutRef}>{profile.targetFps} FPS</span>
+        <div className="flex items-center gap-4 font-mono text-xs tabular-nums text-[var(--bench-ink)]">
+          <BenchLed
+            tone={precision === "INT8" ? "sage" : "amber"}
+            label={precision === "INT8" ? "60+ FPS" : "THROTTLED"}
+          />
+          <span ref={fpsReadoutRef} className="font-semibold">
+            {profile.targetFps} FPS
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[var(--text-slate)]">
-            <Cpu className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span ref={latencyReadoutRef}>{profile.latencyMs.toFixed(1)} ms</span>
+          <span
+            ref={latencyReadoutRef}
+            className="text-[var(--bench-ink-muted)]"
+          >
+            {profile.latencyMs.toFixed(1)} ms
           </span>
         </div>
       </div>
 
-      {/* Synthetic Vision Sensor Viewport (Dark Framed Hardware Monitor) */}
+      {/* Matte-Carbon Vision Sensor Viewport */}
       <div
         ref={containerRef}
-        className="relative aspect-[880/340] w-full overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)]"
+        className="bench-surface-carbon relative aspect-[880/340] w-full overflow-hidden rounded-xl"
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
-
-        <div className="pointer-events-none absolute top-3 left-3 rounded-lg border border-white/15 bg-[#08090D]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#F4F6FA] uppercase backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-3 left-3 rounded border border-white/15 bg-[#141517]/90 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#FBFAF7] uppercase">
           ENGINE: {profile.title}
         </div>
       </div>
 
-      {/* Live Quantization Telemetry Bars */}
-      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/65 p-4 md:grid-cols-3">
-        {/* Throughput (FPS) */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[var(--text-slate)]">THROUGHPUT</span>
-            <span className="font-semibold text-[var(--accent)]">
-              {profile.key === "INT8" ? "60+ FPS (63)" : `~${profile.targetFps} FPS`}
-            </span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
-            <div
-              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
-              style={{ width: `${Math.min(100, (profile.targetFps / 65) * 100)}%` }}
-            />
-          </div>
-        </div>
-
-        {/* VRAM Footprint */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[var(--text-slate)]">VRAM FOOTPRINT</span>
-            <span className="font-semibold text-[var(--text-ice)]">
-              {profile.vramGb.toFixed(2)} GB
-            </span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
-            <div
-              className="h-full rounded-full bg-[var(--text-ice)] transition-all duration-500"
-              style={{ width: `${(profile.vramGb / 4.0) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Accuracy Retention */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-            <span className="text-[var(--text-slate)]">mAP@0.5 RETENTION</span>
-            <span className="font-semibold text-[var(--accent)]">
-              {profile.mapPct.toFixed(1)}% ({profile.mapDelta})
-            </span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-track)]">
-            <div
-              className="h-full rounded-full bg-[var(--accent)]/80 transition-all duration-500"
-              style={{ width: `${profile.mapPct}%` }}
-            />
-          </div>
-        </div>
+      {/* Instrument Gauge Bezels */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <InstrumentGauge
+          label="Throughput"
+          valueText={
+            profile.key === "INT8"
+              ? "63 FPS (Target 60+)"
+              : `~${profile.targetFps} FPS`
+          }
+          ratio={profile.targetFps / 65}
+          toneColor="#9AF0C8"
+        />
+        <InstrumentGauge
+          label="VRAM Footprint"
+          valueText={`${profile.vramGb.toFixed(2)} GB`}
+          ratio={profile.vramGb / 4.0}
+          toneColor="#FFB35C"
+        />
+        <InstrumentGauge
+          label="mAP@0.5 Retention"
+          valueText={`${profile.mapPct.toFixed(1)}% (${profile.mapDelta})`}
+          ratio={profile.mapPct / 100}
+          toneColor="#FF4D00"
+        />
       </div>
     </div>
   );

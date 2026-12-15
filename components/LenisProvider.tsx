@@ -24,9 +24,9 @@ function getServerFalseSnapshot(): boolean {
 }
 
 /**
- * Wraps the application in Lenis inertial smooth scrolling on desktop Studio views,
+ * Wraps the application in Lenis mechanical-inertia scrolling on desktop Bench views,
  * disabling scroll hijacking on mobile/touch viewports, Recruiter Mode, or
- * when `prefers-reduced-motion` is enabled for native 60–120fps momentum scrolling.
+ * when `prefers-reduced-motion` is enabled.
  */
 export function LenisProvider({ children }: { children: ReactNode }): ReactNode {
   const { recruiterMode } = useSystem();
@@ -51,8 +51,8 @@ export function LenisProvider({ children }: { children: ReactNode }): ReactNode 
     <ReactLenis
       root
       options={{
-        lerp: 0.1,
-        duration: 1.2,
+        lerp: 0.13,
+        duration: 0.95,
         smoothWheel: true,
       }}
     >

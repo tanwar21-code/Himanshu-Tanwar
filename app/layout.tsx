@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { CommandPalette } from "@/components/CommandPalette";
-import { FilmGrainOverlay } from "@/components/FilmGrainOverlay";
 import { LenisProvider } from "@/components/LenisProvider";
 import { LiquidTransitionProvider } from "@/components/LiquidTransition";
-import { MercuryCursor } from "@/components/MercuryCursor";
-import { MusicPlayer } from "@/components/MusicPlayer";
 import { Navbar } from "@/components/Navbar";
 import { SystemProvider } from "@/context/SystemContext";
-import { DEFAULT_THEME, THEME_IDS } from "@/data/themes";
 import "./globals.css";
 
 const spaceGrotesk = localFont({
@@ -29,6 +25,13 @@ const jetbrainsMono = localFont({
   src: "./fonts/jetbrains-mono.woff2",
   variable: "--font-jetbrains-mono",
   weight: "100 800",
+  display: "swap",
+});
+
+const caveat = localFont({
+  src: "./fonts/caveat.woff2",
+  variable: "--font-handwriting",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -83,26 +86,17 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_BOOT_SCRIPT = `(function(){var v=${JSON.stringify(THEME_IDS)};var t="${DEFAULT_THEME}";try{var q=new URLSearchParams(window.location.search).get("theme");if(q&&v.indexOf(q)!==-1){t=q;}else{try{var s=window.localStorage.getItem("portfolio-theme");if(s&&v.indexOf(s)!==-1)t=s;}catch(e){}}}catch(e){}document.documentElement.dataset.theme=t;})();`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-      </head>
-      <body className="min-h-full flex flex-col bg-[var(--bg-obsidian)] text-[var(--text-ice)] font-sans selection:bg-[var(--accent-glow)] selection:text-[var(--text-ice)]">
+      <body className="min-h-full flex flex-col bg-[var(--bench-alabaster)] text-[var(--bench-ink)] font-sans selection:bg-[var(--accent-glow)] selection:text-[var(--bench-ink)]">
         <SystemProvider>
           <LenisProvider>
             <LiquidTransitionProvider>
-              <FilmGrainOverlay />
-              <MercuryCursor />
               <Navbar />
-              <MusicPlayer />
               <CommandPalette />
               {children}
             </LiquidTransitionProvider>

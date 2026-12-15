@@ -238,7 +238,7 @@ function VyomDiagram({
       ? themeAccent
       : isOutput
         ? accentRgba(0.45)
-        : "rgba(244, 246, 250, 0.16)";
+        : "rgba(42, 42, 40, 0.24)";
 
   return (
     <svg
@@ -271,7 +271,7 @@ function VyomDiagram({
       </defs>
 
       {/* Connector Base Lines */}
-      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+      <g fill="none" stroke="#6E6D67" strokeOpacity="0.35" strokeWidth="1.5">
         <use href="#vyom-path-top-in" />
         <use href="#vyom-path-bot-in" />
         <use href="#vyom-path-1-2" />
@@ -375,7 +375,7 @@ function VyomDiagram({
           width="200"
           height="120"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
           stroke={strokeFor("ch2")}
           strokeWidth="1.5"
@@ -383,7 +383,7 @@ function VyomDiagram({
         <text
           x="42"
           y="82"
-          fill="#8E95A5"
+          fill="#6E6D67"
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -393,14 +393,14 @@ function VyomDiagram({
         <text
           x="42"
           y="102"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           Chandrayaan-2
         </text>
-        <text x="42" y="120" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="42" y="120" fill="#6E6D67" fontSize="11" className="font-mono">
           OHRC / TMC-2 / IIRS
         </text>
         {/* Crater Wireframe Rings (Top-left shadow) */}
@@ -411,12 +411,12 @@ function VyomDiagram({
             rx="22"
             ry="15"
             fill="none"
-            stroke="#8E95A5"
+            stroke="#6E6D67"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
           <path d="M -18 -6 A 18 12 0 0 1 12 -9" fill="none" stroke={themeAccent} strokeWidth="1.8" />
-          <ellipse cx="0" cy="0" rx="10" ry="6" fill={accentRgba(0.12)} stroke="#F4F6FA" strokeOpacity="0.45" strokeWidth="1" />
+          <ellipse cx="0" cy="0" rx="10" ry="6" fill={accentRgba(0.12)} stroke="#2A2A28" strokeOpacity="0.45" strokeWidth="1" />
         </g>
       </g>
 
@@ -435,7 +435,7 @@ function VyomDiagram({
           width="200"
           height="120"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
           stroke={strokeFor("ref")}
           strokeWidth="1.5"
@@ -443,7 +443,7 @@ function VyomDiagram({
         <text
           x="42"
           y="246"
-          fill="#8E95A5"
+          fill="#6E6D67"
           fontSize="10"
           className="font-mono"
           letterSpacing="1.6"
@@ -453,14 +453,14 @@ function VyomDiagram({
         <text
           x="42"
           y="266"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           Reference Dataset
         </text>
-        <text x="42" y="284" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="42" y="284" fill="#6E6D67" fontSize="11" className="font-mono">
           NASA LRO / SELENE
         </text>
         {/* Crater Wireframe Rings (Opposing bottom-right shadow) */}
@@ -471,12 +471,12 @@ function VyomDiagram({
             rx="22"
             ry="15"
             fill="none"
-            stroke="#8E95A5"
+            stroke="#6E6D67"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
-          <path d="M 18 6 A 18 12 0 0 1 -12 9" fill="none" stroke="#F4F6FA" strokeWidth="1.8" />
-          <ellipse cx="0" cy="0" rx="10" ry="6" fill="rgba(244,246,250,0.08)" stroke="#8E95A5" strokeWidth="1" />
+          <path d="M 18 6 A 18 12 0 0 1 -12 9" fill="none" stroke="#2A2A28" strokeWidth="1.8" />
+          <ellipse cx="0" cy="0" rx="10" ry="6" fill="rgba(42,42,40,0.08)" stroke="#6E6D67" strokeWidth="1" />
         </g>
       </g>
 
@@ -495,7 +495,7 @@ function VyomDiagram({
           width="150"
           height="144"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("phase")}
           strokeWidth="1.5"
@@ -513,7 +513,7 @@ function VyomDiagram({
         <text
           x="318"
           y="174"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -523,7 +523,7 @@ function VyomDiagram({
         <text
           x="318"
           y="191"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -535,7 +535,7 @@ function VyomDiagram({
           <path
             d="M 0 12 Q 15 -10 30 12 T 60 12 T 90 12 T 120 12"
             fill="none"
-            stroke="#8E95A5"
+            stroke="#6E6D67"
             strokeWidth="1.2"
           />
           <path
@@ -573,7 +573,7 @@ function VyomDiagram({
           width="150"
           height="144"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("diffusion")}
           strokeWidth="1.5"
@@ -591,7 +591,7 @@ function VyomDiagram({
         <text
           x="504"
           y="174"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -601,7 +601,7 @@ function VyomDiagram({
         <text
           x="504"
           y="191"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -610,9 +610,9 @@ function VyomDiagram({
         </text>
         {/* Keypoint correspondence snapping lines */}
         <g transform="translate(506, 214)">
-          <circle cx="8" cy="6" r="2.5" fill="#F4F6FA" />
-          <circle cx="14" cy="22" r="2.5" fill="#F4F6FA" />
-          <circle cx="6" cy="36" r="2.5" fill="#F4F6FA" />
+          <circle cx="8" cy="6" r="2.5" fill="#2A2A28" />
+          <circle cx="14" cy="22" r="2.5" fill="#2A2A28" />
+          <circle cx="6" cy="36" r="2.5" fill="#2A2A28" />
           <circle cx="108" cy="10" r="2.5" fill={themeAccent} />
           <circle cx="114" cy="24" r="2.5" fill={themeAccent} />
           <circle cx="104" cy="36" r="2.5" fill={themeAccent} />
@@ -671,7 +671,7 @@ function VyomDiagram({
           width="120"
           height="144"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("homography")}
           strokeWidth="1.5"
@@ -689,7 +689,7 @@ function VyomDiagram({
         <text
           x="690"
           y="174"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -699,7 +699,7 @@ function VyomDiagram({
         <text
           x="690"
           y="191"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="12"
           fontWeight="600"
           className="font-mono"
@@ -711,7 +711,7 @@ function VyomDiagram({
           <polygon
             points="12,6 76,0 82,40 4,34"
             fill="none"
-            stroke="#8E95A5"
+            stroke="#6E6D67"
             strokeWidth="1"
             strokeDasharray="3 2"
           />
@@ -748,7 +748,7 @@ function VyomDiagram({
           width="112"
           height="160"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={strokeFor("mosaic", true)}
           strokeWidth="1.6"
@@ -782,7 +782,7 @@ function VyomDiagram({
         <text
           x="838"
           y="168"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="12"
           fontWeight="600"
           className="font-mono"
@@ -792,7 +792,7 @@ function VyomDiagram({
         <text
           x="838"
           y="184"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="12"
           fontWeight="600"
           className="font-mono"
@@ -802,7 +802,7 @@ function VyomDiagram({
         <text
           x="838"
           y="200"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="12"
           fontWeight="600"
           className="font-mono"
@@ -833,7 +833,7 @@ function VyomDiagram({
         <g transform="translate(882, 260)" stroke={themeAccent} strokeWidth="1.2">
           <line x1="-10" y1="0" x2="10" y2="0" />
           <line x1="0" y1="-10" x2="0" y2="10" />
-          <circle cx="0" cy="0" r="6" fill="none" stroke="#F4F6FA" />
+          <circle cx="0" cy="0" r="6" fill="none" stroke="#2A2A28" />
         </g>
       </g>
     </svg>
@@ -852,7 +852,7 @@ function SparcDiagram({
       ? themeAccent
       : accent
         ? accentRgba(0.45)
-        : "rgba(244, 246, 250, 0.16)";
+        : "rgba(42, 42, 40, 0.24)";
 
   return (
     <svg
@@ -895,7 +895,7 @@ function SparcDiagram({
       </defs>
 
       {/* Connector Base Lines */}
-      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+      <g fill="none" stroke="#6E6D67" strokeOpacity="0.35" strokeWidth="1.5">
         <use href="#sparc-in" />
         <use href="#sparc-to-cache" />
         <use href="#sparc-cache-hit-loop" strokeDasharray="5 5" />
@@ -959,7 +959,7 @@ function SparcDiagram({
             />
           )}
         </path>
-        <path d="M 610 312 L 686 312" stroke="#F4F6FA" strokeOpacity="0.65">
+        <path d="M 610 312 L 686 312" stroke="#2A2A28" strokeOpacity="0.65">
           {!reducedMotion && (
             <animate
               attributeName="stroke-dashoffset"
@@ -985,7 +985,7 @@ function SparcDiagram({
               <mpath href="#sparc-flow-local" />
             </animateMotion>
           </circle>
-          <circle r="4" fill="#F4F6FA">
+          <circle r="4" fill="#2A2A28">
             <animateMotion dur="2.9s" begin="1.7s" repeatCount="indefinite">
               <mpath href="#sparc-flow-frontier" />
             </animateMotion>
@@ -1001,7 +1001,7 @@ function SparcDiagram({
           width="148"
           height="24"
           rx="12"
-          fill="#0B0C10"
+          fill="#F2F0EA"
           stroke={themeAccent}
           strokeOpacity="0.55"
           strokeWidth="1"
@@ -1034,7 +1034,7 @@ function SparcDiagram({
           width="136"
           height="88"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("prompt")}
           strokeWidth="1.5"
@@ -1045,14 +1045,14 @@ function SparcDiagram({
         <text
           x="44"
           y="206"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           User Prompt
         </text>
-        <text x="44" y="226" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="44" y="226" fill="#6E6D67" fontSize="10" className="font-mono">
           /v1/chat/completions
         </text>
       </g>
@@ -1068,7 +1068,7 @@ function SparcDiagram({
       >
         <polygon
           points="320,136 384,200 320,264 256,200"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={strokeFor("proxy", true)}
           strokeWidth="1.8"
@@ -1086,7 +1086,7 @@ function SparcDiagram({
           x="320"
           y="196"
           textAnchor="middle"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -1120,7 +1120,7 @@ function SparcDiagram({
           width="244"
           height="76"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.95"
           stroke={strokeFor("cache", true)}
           strokeWidth="1.5"
@@ -1131,14 +1131,14 @@ function SparcDiagram({
         <text
           x="482"
           y="96"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           Vector Semantic Cache
         </text>
-        <text x="482" y="114" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="482" y="114" fill="#6E6D67" fontSize="10" className="font-mono">
           Cosine Similarity ≥ Threshold
         </text>
       </g>
@@ -1158,18 +1158,18 @@ function SparcDiagram({
           width="154"
           height="184"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("router")}
           strokeWidth="1.5"
         />
-        <text x="472" y="188" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="472" y="188" fill="#6E6D67" fontSize="10" className="font-mono">
           CLASSIFIER
         </text>
         <text
           x="472"
           y="208"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -1179,7 +1179,7 @@ function SparcDiagram({
         <text
           x="472"
           y="224"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -1191,13 +1191,13 @@ function SparcDiagram({
           y1="242"
           x2="594"
           y2="242"
-          stroke="rgba(244,246,250,0.1)"
+          stroke="rgba(42,42,40,0.1)"
           strokeWidth="1"
         />
         <text x="472" y="264" fill={themeAccent} fontSize="10" className="font-mono">
           • Simple Query →
         </text>
-        <text x="472" y="316" fill="#F4F6FA" fontSize="10" className="font-mono">
+        <text x="472" y="316" fill="#2A2A28" fontSize="10" className="font-mono">
           • Complex Reasoning →
         </text>
       </g>
@@ -1217,7 +1217,7 @@ function SparcDiagram({
           width="244"
           height="76"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.95"
           stroke={strokeFor("local", true)}
           strokeWidth="1.5"
@@ -1228,7 +1228,7 @@ function SparcDiagram({
         <text
           x="704"
           y="208"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
@@ -1255,25 +1255,25 @@ function SparcDiagram({
           width="244"
           height="76"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.95"
           stroke={strokeFor("frontier")}
           strokeWidth="1.5"
         />
-        <text x="704" y="298" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="704" y="298" fill="#6E6D67" fontSize="10" className="font-mono">
           BRANCH 03 // FRONTIER PATH
         </text>
         <text
           x="704"
           y="320"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           Frontier Cloud LLM
         </text>
-        <text x="704" y="338" fill="#CBD5E1" fontSize="10" className="font-mono">
+        <text x="704" y="338" fill="#3A3A36" fontSize="10" className="font-mono">
           GPT-4o / Claude (Deep Reasoning)
         </text>
       </g>
@@ -1293,7 +1293,7 @@ function OpticDiagram({
       ? themeAccent
       : accent
         ? accentRgba(0.5)
-        : "rgba(244, 246, 250, 0.16)";
+        : "rgba(42, 42, 40, 0.24)";
 
   return (
     <svg
@@ -1317,7 +1317,7 @@ function OpticDiagram({
       </defs>
 
       {/* Connector Lines */}
-      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+      <g fill="none" stroke="#6E6D67" strokeOpacity="0.35" strokeWidth="1.5">
         <use href="#optic-p1" />
         <use href="#optic-p2" />
         <use href="#optic-p3" />
@@ -1369,7 +1369,7 @@ function OpticDiagram({
       {/* High-Frequency Pulse Stream */}
       {!reducedMotion && (
         <g filter="url(#optic-glow)">
-          <circle r="3.5" fill="#F4F6FA">
+          <circle r="3.5" fill="#2A2A28">
             <animateMotion dur="2.1s" repeatCount="indefinite">
               <mpath href="#optic-stream" />
             </animateMotion>
@@ -1402,25 +1402,25 @@ function OpticDiagram({
           width="194"
           height="212"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("pytorch")}
           strokeWidth="1.5"
         />
-        <text x="44" y="100" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="44" y="100" fill="#6E6D67" fontSize="10" className="font-mono">
           STAGE 01 // TRAINING
         </text>
         <text
           x="44"
           y="122"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           PyTorch Model
         </text>
-        <text x="44" y="140" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="44" y="140" fill="#6E6D67" fontSize="11" className="font-mono">
           FP32 Weights
         </text>
 
@@ -1435,8 +1435,8 @@ function OpticDiagram({
                 width="20"
                 height="12"
                 rx="2"
-                fill="rgba(244,246,250,0.22)"
-                stroke="rgba(244,246,250,0.25)"
+                fill="rgba(42,42,40,0.22)"
+                stroke="rgba(42,42,40,0.25)"
                 strokeWidth="0.8"
               >
                 {!reducedMotion && (
@@ -1459,14 +1459,14 @@ function OpticDiagram({
           width="88"
           height="24"
           rx="12"
-          fill="rgba(244,246,250,0.05)"
-          stroke="rgba(244,246,250,0.14)"
+          fill="rgba(42,42,40,0.05)"
+          stroke="rgba(42,42,40,0.14)"
         />
         <text
           x="88"
           y="257"
           textAnchor="middle"
-          fill="#8E95A5"
+          fill="#6E6D67"
           fontSize="10"
           className="font-mono"
         >
@@ -1489,41 +1489,41 @@ function OpticDiagram({
           width="184"
           height="212"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.94"
           stroke={strokeFor("onnx")}
           strokeWidth="1.5"
         />
-        <text x="274" y="100" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="274" y="100" fill="#6E6D67" fontSize="10" className="font-mono">
           STAGE 02 // EXPORT
         </text>
         <text
           x="274"
           y="122"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           ONNX Graph
         </text>
-        <text x="274" y="140" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="274" y="140" fill="#6E6D67" fontSize="11" className="font-mono">
           Fused Static IR
         </text>
 
         {/* Streamlined Node Graph */}
-        <g transform="translate(284, 166)" stroke="#8E95A5" strokeWidth="1.2">
+        <g transform="translate(284, 166)" stroke="#6E6D67" strokeWidth="1.2">
           <line x1="14" y1="24" x2="62" y2="8" />
           <line x1="14" y1="24" x2="62" y2="40" />
           <line x1="62" y1="8" x2="114" y2="24" stroke={themeAccent} />
           <line x1="62" y1="40" x2="114" y2="24" stroke={themeAccent} />
-          <circle cx="14" cy="24" r="6" fill="#0B0C10" stroke="#F4F6FA" />
-          <circle cx="62" cy="8" r="6" fill="#0B0C10" stroke={themeAccent} />
-          <circle cx="62" cy="40" r="6" fill="#0B0C10" stroke={themeAccent} />
-          <circle cx="114" cy="24" r="6" fill={themeAccent} stroke="#F4F6FA" />
+          <circle cx="14" cy="24" r="6" fill="#F2F0EA" stroke="#2A2A28" />
+          <circle cx="62" cy="8" r="6" fill="#F2F0EA" stroke={themeAccent} />
+          <circle cx="62" cy="40" r="6" fill="#F2F0EA" stroke={themeAccent} />
+          <circle cx="114" cy="24" r="6" fill={themeAccent} stroke="#2A2A28" />
         </g>
 
-        <text x="274" y="256" fill="#8E95A5" fontSize="10" className="font-mono">
+        <text x="274" y="256" fill="#6E6D67" fontSize="10" className="font-mono">
           CONV + BN + SILU FUSED
         </text>
       </g>
@@ -1543,7 +1543,7 @@ function OpticDiagram({
           width="200"
           height="212"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.95"
           stroke={strokeFor("calibration", true)}
           strokeWidth="1.5"
@@ -1554,28 +1554,28 @@ function OpticDiagram({
         <text
           x="494"
           y="122"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           INT8 Calibration
         </text>
-        <text x="494" y="140" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="494" y="140" fill="#6E6D67" fontSize="11" className="font-mono">
           Bit-Width Compression
         </text>
 
         {/* Animated Bit-Width Compression Bars (32 -> 16 -> 8 bit) */}
         <g transform="translate(494, 164)">
-          <text x="0" y="10" fill="#8E95A5" fontSize="9" className="font-mono">
+          <text x="0" y="10" fill="#6E6D67" fontSize="9" className="font-mono">
             32-BIT
           </text>
-          <rect x="44" y="2" width="118" height="9" rx="4.5" fill="rgba(244,246,250,0.35)" />
+          <rect x="44" y="2" width="118" height="9" rx="4.5" fill="rgba(42,42,40,0.35)" />
 
-          <text x="0" y="34" fill="#CBD5E1" fontSize="9" className="font-mono">
+          <text x="0" y="34" fill="#3A3A36" fontSize="9" className="font-mono">
             16-BIT
           </text>
-          <rect x="44" y="26" width="64" height="9" rx="4.5" fill="rgba(244,246,250,0.7)" />
+          <rect x="44" y="26" width="64" height="9" rx="4.5" fill="rgba(42,42,40,0.7)" />
 
           <text x="0" y="58" fill={themeAccent} fontSize="9" fontWeight="600" className="font-mono">
             8-BIT
@@ -1612,7 +1612,7 @@ function OpticDiagram({
           width="218"
           height="212"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={strokeFor("tensorrt", true)}
           strokeWidth="1.7"
@@ -1623,20 +1623,20 @@ function OpticDiagram({
         <text
           x="730"
           y="122"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="13"
           fontWeight="600"
           className="font-mono"
         >
           C++ TensorRT Engine
         </text>
-        <text x="730" y="140" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="730" y="140" fill="#6E6D67" fontSize="11" className="font-mono">
           Async CUDA Streams
         </text>
 
         {/* Live Animated Throughput Meter Bar */}
         <g transform="translate(730, 166)">
-          <text x="0" y="10" fill="#8E95A5" fontSize="9" className="font-mono">
+          <text x="0" y="10" fill="#6E6D67" fontSize="9" className="font-mono">
             THROUGHPUT TELEMETRY
           </text>
           <rect
@@ -1645,7 +1645,7 @@ function OpticDiagram({
             width="184"
             height="12"
             rx="6"
-            fill="rgba(244,246,250,0.08)"
+            fill="rgba(42,42,40,0.08)"
           />
           <rect
             x="0"
@@ -1724,7 +1724,7 @@ function SanctuaryDiagram({
       </defs>
 
       {/* Connector Lines */}
-      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+      <g fill="none" stroke="#6E6D67" strokeOpacity="0.35" strokeWidth="1.5">
         <use href="#sanc-p1" />
         <use href="#sanc-p2" />
         <use href="#sanc-p3" />
@@ -1805,7 +1805,7 @@ function SanctuaryDiagram({
               <mpath href="#sanc-p1" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#F4F6FA">
+          <circle r="3.5" fill="#2A2A28">
             <animateMotion dur="2.8s" begin="0.5s" repeatCount="indefinite">
               <mpath href="#sanc-p2" />
             </animateMotion>
@@ -1838,9 +1838,9 @@ function SanctuaryDiagram({
           width="195"
           height="92"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
-          stroke={isLit("student") ? themeAccent : "rgba(244,246,250,0.16)"}
+          stroke={isLit("student") ? themeAccent : "rgba(42,42,40,0.16)"}
           strokeWidth={isLit("student") ? "2" : "1.2"}
         />
         <text
@@ -1856,14 +1856,14 @@ function SanctuaryDiagram({
         <text
           x="48"
           y="114"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           Student Portal
         </text>
-        <text x="48" y="136" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="48" y="136" fill="#6E6D67" fontSize="11" className="font-mono">
           Mood • 4-7-8 • Match
         </text>
       </g>
@@ -1883,9 +1883,9 @@ function SanctuaryDiagram({
           width="195"
           height="92"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
-          stroke={isLit("counsellor") ? themeAccent : "rgba(244,246,250,0.16)"}
+          stroke={isLit("counsellor") ? themeAccent : "rgba(42,42,40,0.16)"}
           strokeWidth={isLit("counsellor") ? "2" : "1.2"}
         />
         <text
@@ -1901,14 +1901,14 @@ function SanctuaryDiagram({
         <text
           x="48"
           y="254"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           Counsellor Hub
         </text>
-        <text x="48" y="276" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="48" y="276" fill="#6E6D67" fontSize="11" className="font-mono">
           Inbox • Slots • Notes
         </text>
       </g>
@@ -1928,7 +1928,7 @@ function SanctuaryDiagram({
           width="210"
           height="90"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={isLit("ai_companion") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("ai_companion") ? "2.2" : "1.4"}
@@ -1946,14 +1946,14 @@ function SanctuaryDiagram({
         <text
           x="328"
           y="114"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           AI Companion 24/7
         </text>
-        <text x="328" y="136" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="328" y="136" fill="#6E6D67" fontSize="11" className="font-mono">
           DeepSeek / Ling-2.6-1T
         </text>
       </g>
@@ -1973,9 +1973,9 @@ function SanctuaryDiagram({
           width="210"
           height="90"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
-          stroke={isLit("postgres") ? themeAccent : "rgba(244,246,250,0.2)"}
+          stroke={isLit("postgres") ? themeAccent : "rgba(42,42,40,0.2)"}
           strokeWidth={isLit("postgres") ? "2.2" : "1.3"}
         />
         <text
@@ -1991,14 +1991,14 @@ function SanctuaryDiagram({
         <text
           x="328"
           y="256"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           PostgreSQL Core
         </text>
-        <text x="328" y="278" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="328" y="278" fill="#6E6D67" fontSize="11" className="font-mono">
           30d Mood + Sessions
         </text>
       </g>
@@ -2018,7 +2018,7 @@ function SanctuaryDiagram({
           width="240"
           height="144"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={isLit("vercel_edge") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("vercel_edge") ? "2.2" : "1.5"}
@@ -2047,17 +2047,17 @@ function SanctuaryDiagram({
         <text
           x="712"
           y="168"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="15"
           fontWeight="600"
           className="font-display"
         >
           Next.js App Router
         </text>
-        <text x="712" y="192" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="712" y="192" fill="#6E6D67" fontSize="11" className="font-mono">
           Pure CSS Modules
         </text>
-        <text x="712" y="210" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="712" y="210" fill="#6E6D67" fontSize="11" className="font-mono">
           Sage &amp; Lavender Glass
         </text>
         <rect
@@ -2108,7 +2108,7 @@ function SakshamDiagram({
       </defs>
 
       {/* Connector Lines */}
-      <g fill="none" stroke="#8E95A5" strokeOpacity="0.35" strokeWidth="1.5">
+      <g fill="none" stroke="#6E6D67" strokeOpacity="0.35" strokeWidth="1.5">
         <use href="#sak-p1" />
         <use href="#sak-p2" />
         <use href="#sak-p3" />
@@ -2165,7 +2165,7 @@ function SakshamDiagram({
               <mpath href="#sak-stream" />
             </animateMotion>
           </circle>
-          <circle r="3.5" fill="#F4F6FA">
+          <circle r="3.5" fill="#2A2A28">
             <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite">
               <mpath href="#sak-stream" />
             </animateMotion>
@@ -2188,9 +2188,9 @@ function SakshamDiagram({
           width="188"
           height="168"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
-          stroke={isLit("hazards") ? themeAccent : "rgba(244,246,250,0.16)"}
+          stroke={isLit("hazards") ? themeAccent : "rgba(42,42,40,0.16)"}
           strokeWidth={isLit("hazards") ? "2" : "1.2"}
         />
         <text
@@ -2206,19 +2206,19 @@ function SakshamDiagram({
         <text
           x="48"
           y="150"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           Hazard Modules
         </text>
-        <rect x="48" y="170" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
-        <text x="58" y="185" fill="#F4F6FA" fontSize="10.5" className="font-mono">Earthquakes</text>
-        <rect x="48" y="198" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
-        <text x="58" y="213" fill="#F4F6FA" fontSize="10.5" className="font-mono">Floods</text>
-        <rect x="48" y="226" width="152" height="22" rx="6" fill="rgba(244,246,250,0.04)" stroke="rgba(244,246,250,0.08)" />
-        <text x="58" y="241" fill="#F4F6FA" fontSize="10.5" className="font-mono">Fire Emergencies</text>
+        <rect x="48" y="170" width="152" height="22" rx="6" fill="rgba(42,42,40,0.04)" stroke="rgba(42,42,40,0.08)" />
+        <text x="58" y="185" fill="#2A2A28" fontSize="10.5" className="font-mono">Earthquakes</text>
+        <rect x="48" y="198" width="152" height="22" rx="6" fill="rgba(42,42,40,0.04)" stroke="rgba(42,42,40,0.08)" />
+        <text x="58" y="213" fill="#2A2A28" fontSize="10.5" className="font-mono">Floods</text>
+        <rect x="48" y="226" width="152" height="22" rx="6" fill="rgba(42,42,40,0.04)" stroke="rgba(42,42,40,0.08)" />
+        <text x="58" y="241" fill="#2A2A28" fontSize="10.5" className="font-mono">Fire Emergencies</text>
       </g>
 
       {/* Stage 2: 6-Stage Learning Flow */}
@@ -2236,7 +2236,7 @@ function SakshamDiagram({
           width="200"
           height="204"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={isLit("learning_flow") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("learning_flow") ? "2.2" : "1.4"}
@@ -2254,19 +2254,19 @@ function SakshamDiagram({
         <text
           x="272"
           y="132"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           6-Step Progression
         </text>
-        <text x="272" y="158" fill="#8E95A5" fontSize="10.5" className="font-mono">01. What happens?</text>
-        <text x="272" y="177" fill="#F4F6FA" fontSize="10.5" className="font-mono">02. BEFORE Protocol</text>
+        <text x="272" y="158" fill="#6E6D67" fontSize="10.5" className="font-mono">01. What happens?</text>
+        <text x="272" y="177" fill="#2A2A28" fontSize="10.5" className="font-mono">02. BEFORE Protocol</text>
         <text x="272" y="196" fill={themeAccent} fontSize="10.5" className="font-mono">03. DURING Action</text>
-        <text x="272" y="215" fill="#F4F6FA" fontSize="10.5" className="font-mono">04. AFTER Recovery</text>
-        <text x="272" y="234" fill="#8E95A5" fontSize="10.5" className="font-mono">05. Do&apos;s &amp; Don&apos;ts</text>
-        <text x="272" y="253" fill="#8E95A5" fontSize="10.5" className="font-mono">06. Quick Assessment</text>
+        <text x="272" y="215" fill="#2A2A28" fontSize="10.5" className="font-mono">04. AFTER Recovery</text>
+        <text x="272" y="234" fill="#6E6D67" fontSize="10.5" className="font-mono">05. Do&apos;s &amp; Don&apos;ts</text>
+        <text x="272" y="253" fill="#6E6D67" fontSize="10.5" className="font-mono">06. Quick Assessment</text>
       </g>
 
       {/* Stage 3: Scenario Practice Engine */}
@@ -2284,9 +2284,9 @@ function SakshamDiagram({
           width="188"
           height="168"
           rx="14"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.92"
-          stroke={isLit("scenarios") ? themeAccent : "rgba(244,246,250,0.16)"}
+          stroke={isLit("scenarios") ? themeAccent : "rgba(42,42,40,0.16)"}
           strokeWidth={isLit("scenarios") ? "2" : "1.2"}
         />
         <text
@@ -2302,20 +2302,20 @@ function SakshamDiagram({
         <text
           x="508"
           y="150"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="14"
           fontWeight="600"
           className="font-display"
         >
           Scenario Practice
         </text>
-        <text x="508" y="176" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="508" y="176" fill="#6E6D67" fontSize="11" className="font-mono">
           Branching Decisions
         </text>
-        <text x="508" y="196" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="508" y="196" fill="#6E6D67" fontSize="11" className="font-mono">
           Weak-Area Detection
         </text>
-        <text x="508" y="216" fill="#8E95A5" fontSize="11" className="font-mono">
+        <text x="508" y="216" fill="#6E6D67" fontSize="11" className="font-mono">
           Timed Quizzes
         </text>
         <rect
@@ -2324,10 +2324,10 @@ function SakshamDiagram({
           width="150"
           height="18"
           rx="9"
-          fill="rgba(244,246,250,0.06)"
-          stroke="rgba(244,246,250,0.14)"
+          fill="rgba(42,42,40,0.06)"
+          stroke="rgba(42,42,40,0.14)"
         />
-        <text x="583" y="242" textAnchor="middle" fill="#F4F6FA" fontSize="9.5" className="font-mono">
+        <text x="583" y="242" textAnchor="middle" fill="#2A2A28" fontSize="9.5" className="font-mono">
           PRACTICE → MEASURE
         </text>
       </g>
@@ -2347,7 +2347,7 @@ function SakshamDiagram({
           width="216"
           height="204"
           rx="16"
-          fill="#16181F"
+          fill="#FBFAF7"
           fillOpacity="0.96"
           stroke={isLit("readiness") ? themeAccent : accentRgba(0.45)}
           strokeWidth={isLit("readiness") ? "2.2" : "1.5"}
@@ -2365,7 +2365,7 @@ function SakshamDiagram({
         <text
           x="734"
           y="134"
-          fill="#F4F6FA"
+          fill="#2A2A28"
           fontSize="15"
           fontWeight="600"
           className="font-display"
@@ -2375,7 +2375,7 @@ function SakshamDiagram({
 
         {/* Animated Readiness Bar */}
         <g transform="translate(734, 158)">
-          <text x="0" y="10" fill="#8E95A5" fontSize="10" className="font-mono">
+          <text x="0" y="10" fill="#6E6D67" fontSize="10" className="font-mono">
             INSTITUTIONAL SCORE
           </text>
           <rect
@@ -2384,7 +2384,7 @@ function SakshamDiagram({
             width="176"
             height="12"
             rx="6"
-            fill="rgba(244,246,250,0.08)"
+            fill="rgba(42,42,40,0.08)"
           />
           <rect
             x="0"
@@ -2406,10 +2406,10 @@ function SakshamDiagram({
           </rect>
         </g>
 
-        <text x="734" y="218" fill="#8E95A5" fontSize="10.5" className="font-mono">
+        <text x="734" y="218" fill="#6E6D67" fontSize="10.5" className="font-mono">
           Progress Tracking
         </text>
-        <text x="734" y="236" fill="#8E95A5" fontSize="10.5" className="font-mono">
+        <text x="734" y="236" fill="#6E6D67" fontSize="10.5" className="font-mono">
           Emergency Resources
         </text>
 
@@ -2468,37 +2468,32 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
 
   return (
     <section
-      aria-label={`${project.title} interactive system architecture diagram`}
-      className="relative overflow-hidden rounded-2xl border border-[var(--border-chrome-strong)] p-5 shadow-[inset_0_1px_0_var(--inset-specular)] sm:p-7"
-      style={{
-        backgroundColor: "var(--surface-glass)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-      }}
+      aria-label={`${project.title} blueprint engineering schematic`}
+      className="bench-surface-aluminum relative overflow-hidden rounded-xl p-5 sm:p-6"
     >
-      {/* Diagram Header Strip */}
-      <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[var(--border-chrome)] pb-4 sm:flex-row sm:items-center">
+      {/* Blueprint Header Strip */}
+      <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[var(--border-chrome)] pb-3.5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2.5">
-          <Activity className="h-4 w-4 text-[var(--accent)]" />
-          <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)] uppercase">
-            SYSTEM PIPELINE // {project.title} ARCHITECTURE
+          <Activity className="h-4 w-4 text-[var(--bench-orange)]" />
+          <span className="bench-engraved font-mono text-xs font-semibold tracking-[0.2em] text-[var(--bench-ink)] uppercase">
+            BLUEPRINT SCHEMATIC // {project.title} PIPELINE
           </span>
         </div>
 
-        <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
+        <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--bench-ink-muted)] uppercase">
           {prefersReducedMotion
-            ? "STATIC TOPOLOGY (REDUCED MOTION)"
-            : "LIVE SIGNAL FLOW · HOVER NODES"}
+            ? "STATIC DRAWING (REDUCED MOTION)"
+            : "TECHNICAL SCHEMATIC · HOVER NODES"}
         </span>
       </div>
 
-      {/* Responsive SVG Canvas (Framed Dark Hardware Monitor Stage) */}
+      {/* Warm Ceramic Blueprint Drafting Sheet */}
       <div
-        className="w-full overflow-hidden rounded-xl border border-[var(--border-chrome-strong)] bg-[var(--bg-void)] p-3 sm:p-4"
+        className="w-full overflow-hidden rounded-lg border border-[var(--border-chrome-strong)] bg-[var(--bench-ceramic)] p-3 shadow-inner sm:p-4"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(244, 246, 250, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 246, 250, 0.03) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
+            "linear-gradient(to right, rgba(42, 42, 40, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(42, 42, 40, 0.055) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
         }}
       >
         {project.slug === "vyom" && (
@@ -2548,39 +2543,35 @@ export function ProjectDiagram({ project }: { project: Project }): ReactNode {
         )}
       </div>
 
-      {/* Node Telemetry Inspector / Tooltip Readout */}
+      {/* Matte Carbon Node Telemetry Readout */}
       <div
         role="status"
         aria-live="polite"
-        className={`mt-4 flex flex-col justify-between gap-2 rounded-xl border px-4 py-3 transition-colors duration-200 sm:flex-row sm:items-center ${
-          activeNode
-            ? "border-[var(--accent)]/40 bg-[var(--bg-obsidian)]/85"
-            : "border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/55"
-        }`}
+        className="bench-surface-carbon mt-4 flex flex-col justify-between gap-2 rounded-lg px-4 py-3 sm:flex-row sm:items-center"
       >
         {activeNode ? (
           <>
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]" />
-                <span className="font-mono text-xs font-semibold text-[var(--text-ice)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--bench-orange)]" />
+                <span className="font-mono text-xs font-semibold text-[#FBFAF7]">
                   <CipherText text={activeNode.label} active />
                 </span>
               </div>
-              <p className="font-sans text-xs leading-relaxed text-[var(--text-body)]">
+              <p className="font-sans text-xs leading-relaxed text-[#D8D6CF]">
                 {activeNode.description}
               </p>
             </div>
-            <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
+            <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-[var(--bench-phosphor-sage)] uppercase">
               {activeNode.status}
             </span>
           </>
         ) : (
           <div className="flex w-full items-center justify-between gap-2">
-            <span className="font-mono text-[11px] tracking-[0.14em] text-[var(--text-slate)]">
+            <span className="font-mono text-[11px] tracking-[0.14em] text-[#A8A69E]">
               Hover or focus any stage node to inspect pipeline telemetry.
             </span>
-            <span className="hidden font-mono text-[10px] tracking-[0.18em] text-[var(--text-slate)] uppercase sm:inline">
+            <span className="hidden font-mono text-[10px] tracking-[0.18em] text-[var(--bench-phosphor-amber)] uppercase sm:inline">
               {Object.keys(nodeMap).length} STAGES ACTIVE
             </span>
           </div>

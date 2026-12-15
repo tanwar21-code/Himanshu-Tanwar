@@ -3,28 +3,13 @@
 import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useSystem } from "@/context/SystemContext";
 
-type Greeting = {
-  text: string;
-  lang: string;
-  dir?: "rtl" | "ltr";
-};
-
-const GREETINGS: readonly Greeting[] = [
-  { text: "Hello", lang: "en" },
-  { text: "नमस्ते", lang: "hi" },
-  { text: "Bonjour", lang: "fr" },
-  { text: "こんにちは", lang: "ja" },
-  { text: "Hola", lang: "es" },
-  { text: "مرحبا", lang: "ar", dir: "rtl" },
-];
-
-const GREETING_INTERVAL_MS = 250;
+const BOOT_DURATION_MS = 520;
 const CRITICAL_IMAGES = [
   "/images/portrait-base.webp",
   "/images/portrait-xray.webp",
 ] as const;
-const ASSET_TIMEOUT_MS = 2200;
 
 function preloadImage(src: string): Promise<void> {
   return new Promise((resolve) => {
@@ -43,164 +28,77 @@ function preloadImage(src: string): Promise<void> {
 }
 
 /**
- * Full-viewport Obsidian & Liquid Chrome preloader that cycles through
- * multilingual greetings while preloading critical above-the-fold assets,
- * then lifts upward off-screen via GSAP (`power4.inOut`) and unmounts.
+ * Sub-1s "POWER ON" bench boot sequence:
+ * - Automatically skipped on mobile viewports, Recruiter Mode, or reduced-motion.
+ * - Preloads critical lightbox images within a hard sub-1s ceiling, then
+ *   retracts upward with crisp mechanical inertia.
  */
 export function Preloader(): ReactNode {
-  const [isMounted, setIsMounted] = useState(true);
-  const [isExiting, setIsExiting] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const { recruiterMode } = useSystem();
+  const [dismissed, setDismissed] = useState(() => {
+    if (typeof window === "undefined") return true;
+    if (window.matchMedia("(max-width: 767px)").matches) return true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+    return false;
+  });
   const [progress, setProgress] = useState(0);
+  const [powerReady, setPowerReady] = useState(false);
+
+  const isVisible = !dismissed && !recruiterMode;
 
   const overlayRef = useRef<HTMLDivElement>(null);
-  const wordRef = useRef<HTMLSpanElement>(null);
   const lenis = useLenis();
 
-  // Pause smooth scrolling while the preloader curtain is active.
   useEffect(() => {
-    if (!isMounted) return;
+    if (!isVisible) return;
     lenis?.stop();
     return () => {
       lenis?.start();
     };
-  }, [lenis, isMounted]);
+  }, [lenis, isVisible]);
 
-  // Animate each greeting in with a clean vertical mask + fade reveal.
   useEffect(() => {
-    if (!isMounted || !wordRef.current) return;
+    if (!isVisible) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      gsap.set(wordRef.current, { yPercent: 0, opacity: 1 });
-      return;
-    }
-
-    const tween = gsap.fromTo(
-      wordRef.current,
-      { yPercent: 100, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.2, ease: "power3.out" }
-    );
-
-    return () => {
-      tween.kill();
-    };
-  }, [activeIndex, isMounted]);
-
-  // Drive the 6-word greeting cycle, preload critical assets, and trigger exit.
-  useEffect(() => {
     let cancelled = false;
     let rafId = 0;
-    let exitTimeoutId: ReturnType<typeof setTimeout> | undefined;
     let exitTween: gsap.core.Tween | undefined;
+    let hasExited = false;
 
-    const cycleDurationMs = GREETINGS.length * GREETING_INTERVAL_MS;
     const startTime = performance.now();
+    const hardTimeoutMs = 760;
 
-    const totalAssets = 1 + CRITICAL_IMAGES.length; // fonts + 2 above-the-fold images
-    let assetsCompleted = 0;
-    let allAssetsReady = false;
-
-    const markAssetDone = () => {
-      assetsCompleted = Math.min(totalAssets, assetsCompleted + 1);
-      if (assetsCompleted >= totalAssets) {
-        allAssetsReady = true;
-      }
-    };
-
-    const fontsReadyPromise =
-      typeof document !== "undefined" && document.fonts?.ready
-        ? document.fonts.ready.then(
-            () => undefined,
-            () => undefined
-          )
-        : Promise.resolve();
-
-    const assetPromises = [
-      fontsReadyPromise.then(markAssetDone),
-      ...CRITICAL_IMAGES.map((src) => preloadImage(src).then(markAssetDone)),
-    ];
-
-    const timeoutPromise = new Promise<void>((resolve) => {
-      setTimeout(resolve, ASSET_TIMEOUT_MS);
-    });
-
-    Promise.race([Promise.all(assetPromises), timeoutPromise]).then(() => {
-      if (!cancelled) {
-        assetsCompleted = totalAssets;
-        allAssetsReady = true;
-      }
-    });
-
-    let hasTriggeredExit = false;
+    // Warm up critical textures in background without ever exceeding sub-1s boot
+    void Promise.all(CRITICAL_IMAGES.map(preloadImage));
 
     const triggerExit = () => {
-      if (cancelled || hasTriggeredExit || !overlayRef.current) return;
-      hasTriggeredExit = true;
-      setActiveIndex(GREETINGS.length - 1);
+      if (cancelled || hasExited || !overlayRef.current) return;
+      hasExited = true;
       setProgress(100);
-      setIsExiting(true);
+      setPowerReady(true);
 
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      exitTimeoutId = setTimeout(() => {
-        if (cancelled || !overlayRef.current) return;
-
-        if (prefersReducedMotion) {
-          exitTween = gsap.to(overlayRef.current, {
-            opacity: 0,
-            duration: 0.2,
-            ease: "power2.out",
-            onComplete: () => {
-              if (!cancelled) setIsMounted(false);
-            },
-          });
-          return;
-        }
-
-        exitTween = gsap.to(overlayRef.current, {
-          yPercent: -100,
-          duration: 0.75,
-          ease: "power4.inOut",
-          onComplete: () => {
-            if (!cancelled) setIsMounted(false);
-          },
-        });
-      }, 60);
+      exitTween = gsap.to(overlayRef.current, {
+        yPercent: -100,
+        duration: 0.28,
+        delay: 0.06,
+        ease: "power3.inOut",
+        onComplete: () => {
+          if (!cancelled) setDismissed(true);
+        },
+      });
     };
 
     const tick = (now: number) => {
       if (cancelled) return;
-
       const elapsed = now - startTime;
-      const nextIndex = Math.min(
-        GREETINGS.length - 1,
-        Math.floor(elapsed / GREETING_INTERVAL_MS)
-      );
-      setActiveIndex((prev) => (nextIndex > prev ? nextIndex : prev));
+      const ratio = Math.min(1, elapsed / BOOT_DURATION_MS);
+      const eased = 1 - Math.pow(1 - ratio, 2.2);
+      setProgress(Math.round(eased * 100));
 
-      const cycleProgress = Math.min(1, elapsed / cycleDurationMs);
-      const assetProgress = assetsCompleted / totalAssets;
-
-      // Hold below 100% until both the greeting cycle and critical assets settle.
-      const combined = Math.min(cycleProgress, assetProgress);
-      const nextPercent =
-        cycleProgress >= 1 && allAssetsReady
-          ? 100
-          : Math.min(98, Math.round(combined * 100));
-
-      setProgress((prev) => (nextPercent > prev ? nextPercent : prev));
-
-      if (cycleProgress >= 1 && allAssetsReady) {
+      if (elapsed >= BOOT_DURATION_MS || elapsed >= hardTimeoutMs) {
         triggerExit();
         return;
       }
-
       rafId = requestAnimationFrame(tick);
     };
 
@@ -209,54 +107,60 @@ export function Preloader(): ReactNode {
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      if (exitTimeoutId) clearTimeout(exitTimeoutId);
       exitTween?.kill();
     };
-  }, []);
+  }, [isVisible]);
 
-  if (!isMounted) {
+  if (!isVisible) {
     return null;
   }
-
-  const currentGreeting = GREETINGS[activeIndex] ?? GREETINGS[0];
 
   return (
     <div
       ref={overlayRef}
       role="status"
       aria-live="polite"
-      aria-label="Loading portfolio"
-      className={`fixed inset-0 z-[9990] flex flex-col items-center justify-center bg-[var(--bg-obsidian)] px-6 select-none ${
-        isExiting ? "pointer-events-none" : "pointer-events-auto"
-      }`}
+      aria-label="Powering on Silicon Bench"
+      className="fixed inset-0 z-[9990] flex items-center justify-center bg-[var(--bench-alabaster)] px-6 select-none"
     >
-      <div className="flex w-full max-w-xs flex-col items-center gap-6">
-        <div
-          aria-hidden="true"
-          className="relative flex h-16 w-full items-center justify-center overflow-hidden sm:h-20"
-        >
-          <span
-            ref={wordRef}
-            key={currentGreeting.text}
-            lang={currentGreeting.lang}
-            dir={currentGreeting.dir}
-            className="inline-block font-display text-4xl font-medium tracking-tight text-[var(--text-ice)] sm:text-5xl md:text-6xl"
-          >
-            {currentGreeting.text}
+      <div className="bench-surface-aluminum flex w-full max-w-sm flex-col gap-5 rounded-xl p-6">
+        {/* Top Hardware Header */}
+        <div className="flex items-center justify-between border-b border-[var(--border-chrome)] pb-3">
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`h-2.5 w-2.5 rounded-full transition-colors duration-150 ${
+                powerReady
+                  ? "bg-[var(--bench-phosphor-sage)] shadow-[0_0_8px_rgba(154,240,200,0.85)]"
+                  : "bg-[var(--bench-orange)] shadow-[0_0_8px_rgba(255,77,0,0.6)]"
+              }`}
+            />
+            <span className="bench-engraved font-mono text-xs font-semibold tracking-[0.2em] text-[var(--bench-ink)] uppercase">
+              {powerReady ? "BENCH ONLINE" : "POWER ON"}
+            </span>
+          </div>
+          <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--bench-ink-muted)] tabular-nums">
+            {String(progress).padStart(3, "0")}%
           </span>
         </div>
 
-        <div className="flex w-full max-w-[240px] flex-col items-center gap-3">
-          <div className="relative h-[2px] w-full bg-[var(--border-chrome)]">
+        {/* Matte Carbon Boot Readout */}
+        <div className="bench-surface-carbon flex flex-col gap-2 rounded-lg p-3.5 font-mono text-[11px] tracking-[0.1em]">
+          <div className="flex items-center justify-between text-[#A8A69E]">
+            <span>3.3V LOGIC RAIL</span>
+            <span className="text-[var(--bench-phosphor-sage)]">NOMINAL</span>
+          </div>
+          <div className="flex items-center justify-between text-[#A8A69E]">
+            <span>BENCH OPTICS</span>
+            <span className="text-[var(--bench-phosphor-amber)]">
+              {progress >= 65 ? "LOCKED" : "INIT"}
+            </span>
+          </div>
+          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-sm bg-white/10">
             <div
-              className="h-full w-full origin-left bg-[var(--accent)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-100 ease-out will-change-transform"
+              className="h-full origin-left bg-[var(--bench-orange)] transition-transform duration-75 ease-out will-change-transform"
               style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
-
-          <span className="font-mono text-xs tracking-[0.2em] text-[var(--text-slate)] tabular-nums">
-            {String(progress).padStart(2, "0")}%
-          </span>
         </div>
       </div>
     </div>

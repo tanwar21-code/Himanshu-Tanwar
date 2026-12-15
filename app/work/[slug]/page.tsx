@@ -1,9 +1,10 @@
 import { ArrowLeft, ArrowUpRight, Cpu, Layers, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BenchLed, MachinedPanel } from "@/components/bench/BenchPrimitives";
+import { CaseStudyModuleHero } from "@/components/bench/CaseStudyModuleHero";
 import { CipherText } from "@/components/CipherText";
 import { TransitionLink } from "@/components/LiquidTransition";
-import { Magnetic } from "@/components/Magnetic";
 import { ProjectDiagram } from "@/components/ProjectDiagram";
 import { ProjectSimulator } from "@/components/simulators/ProjectSimulator";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
@@ -57,230 +58,231 @@ export default async function CaseStudyPage({
   const isInProgress = project.status === "IN PROGRESS";
 
   return (
-    <main className="min-h-screen w-full bg-[var(--bg-obsidian)] px-6 pt-28 pb-28 text-[var(--text-ice)] sm:px-[4vw] sm:pt-36 sm:pb-36">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 sm:gap-16">
+    <main className="min-h-screen w-full bg-[var(--bench-alabaster)] px-6 pt-28 pb-24 text-[var(--bench-ink)] sm:px-[4vw] sm:pt-32 sm:pb-32">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 sm:gap-12">
         {/* Top Back Navigation */}
-        <div className="flex items-center justify-between border-b border-[var(--border-chrome)] pb-6">
-          <Magnetic strength={0.22}>
-            <TransitionLink
-              href="/#work"
-              data-cursor="OPEN"
-              className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[var(--text-slate)] uppercase transition-colors hover:text-[var(--accent)]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <CipherText text="Back to Selected Work" />
-            </TransitionLink>
-          </Magnetic>
+        <div className="flex items-center justify-between border-b border-[var(--border-chrome)] pb-5">
+          <TransitionLink
+            href="/#work"
+            className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[var(--bench-ink-muted)] uppercase transition-colors hover:text-[var(--bench-orange)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <CipherText text="Back to Module Tray" />
+          </TransitionLink>
 
-          <span className="font-mono text-xs tracking-[0.2em] text-[var(--text-slate)]">
-            {project.number} {"//"} {project.year}
+          <span className="font-mono text-xs tracking-[0.2em] text-[var(--bench-ink-muted)]">
+            MODULE {project.number} {"//"} {project.year}
           </span>
         </div>
 
-        {/* Case Study Hero Header */}
+        {/* Functional Block Hero + Metadata */}
         <header className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs tracking-[0.2em] text-[var(--accent)] uppercase">
-              {project.role}
-            </span>
+          <CaseStudyModuleHero
+            slug={project.slug}
+            number={project.number}
+            title={project.title}
+          />
 
-            {isInProgress ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--accent)] uppercase">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-                </span>
-                IN PROGRESS // LAB
+          <MachinedPanel
+            surface="ceramic"
+            label={`FUNCTIONAL BLOCK // ${project.title}`}
+            serial={`${project.year} · ${project.status}`}
+            ledTone={isInProgress ? "amber" : "sage"}
+            className="flex flex-col gap-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[var(--bench-orange)] uppercase">
+                {project.role}
               </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--text-slate)] uppercase">
-                {project.status}
-              </span>
-            )}
-          </div>
+              <BenchLed
+                tone={isInProgress ? "amber" : "sage"}
+                label={isInProgress ? "IN PROGRESS // LAB" : project.status}
+              />
+            </div>
 
-          <div className="flex flex-col gap-3">
-            <h1 className="font-display text-5xl font-semibold tracking-tight text-[var(--text-ice)] sm:text-6xl md:text-7xl">
-              {project.title}
-            </h1>
-            <p className="font-display text-xl font-medium text-[var(--text-body)] sm:text-2xl">
-              {project.subtitle}
+            <div className="flex flex-col gap-2">
+              <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--bench-ink)] sm:text-5xl md:text-6xl">
+                {project.title}
+              </h1>
+              <p className="font-display text-lg font-medium text-[var(--text-body)] sm:text-2xl">
+                {project.subtitle}
+              </p>
+            </div>
+
+            <p className="max-w-3xl font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
+              {project.summary}
             </p>
-          </div>
 
-          <p className="max-w-3xl font-sans text-base leading-relaxed text-[var(--text-slate)] sm:text-lg">
-            {project.summary}
-          </p>
-
-          {/* Tech Stack Tags */}
-          <div className="flex flex-wrap gap-2.5 pt-1">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)]/70 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] text-[var(--text-ice)]/90"
-              >
-                <CipherText text={tag} />
-              </span>
-            ))}
-          </div>
-
-          {/* Primary Actions: Live Demo, GitHub Link, or Active Lab Build Badge */}
-          {(project.liveUrl || project.githubUrl || isInProgress) && (
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="OPEN"
-                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/55 bg-[var(--accent)]/12 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/22 hover:text-[var(--text-hover)]"
+            {/* Tech Stack Tags */}
+            <div className="flex flex-wrap gap-2">
+              {project.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded border border-[var(--border-chrome-strong)] bg-[var(--bench-aluminum)]/55 px-3 py-1 font-mono text-[11px] tracking-[0.1em] text-[var(--bench-ink)]"
                 >
-                  <span>LIVE DEMO</span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
-                </a>
-              )}
+                  {tag}
+                </span>
+              ))}
+            </div>
 
-              {project.githubUrl && (
-                <Magnetic strength={0.25}>
+            {/* Real External Actions */}
+            {(project.liveUrl || project.githubUrl || isInProgress) && (
+              <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-chrome)] pt-4">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--bench-orange)] bg-[var(--bench-orange)] px-5 py-2.5 font-mono text-xs font-semibold tracking-[0.16em] text-[var(--bench-ceramic)] uppercase transition-colors hover:bg-[var(--hero-light-hover)]"
+                  >
+                    <span>LIVE DEMO</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
+
+                {project.githubUrl && (
                   <a
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-cursor="OPEN"
-                    className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-6 py-3 font-mono text-xs font-medium tracking-[0.18em] text-[var(--text-ice)] uppercase shadow-[0_0_24px_var(--accent-glow)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/20 hover:text-[var(--text-hover)]"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-chrome-strong)] bg-[var(--bench-aluminum)]/70 px-5 py-2.5 font-mono text-xs font-semibold tracking-[0.16em] text-[var(--bench-ink)] uppercase transition-colors hover:border-[var(--bench-orange)] hover:text-[var(--bench-orange)]"
                   >
-                    <CipherText text="View Source on GitHub" />
-                    <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />
+                    <span>View Source on GitHub</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
-                </Magnetic>
-              )}
+                )}
 
-              {!project.githubUrl && !project.liveUrl && isInProgress && (
-                <div className="inline-flex items-center gap-3 rounded-full border border-[var(--border-chrome)] bg-[var(--surface-charcoal)] px-5 py-3 font-mono text-xs tracking-[0.15em] text-[var(--text-slate)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
-                  Active Lab Build — Repository Publishing Soon
-                </div>
-              )}
-            </div>
-          )}
+                {!project.githubUrl && !project.liveUrl && isInProgress && (
+                  <span className="inline-flex items-center gap-2.5 rounded-lg border border-[var(--border-chrome)] bg-[var(--bench-aluminum)]/45 px-4 py-2 font-mono text-xs tracking-[0.14em] text-[var(--bench-ink-muted)]">
+                    <BenchLed tone="amber" />
+                    Active Lab Build — Repository Publishing Soon
+                  </span>
+                )}
+              </div>
+            )}
+          </MachinedPanel>
         </header>
 
-        {/* Interactive Animated SVG Architecture Diagram */}
+        {/* Blueprint Technical Schematic */}
         <ProjectDiagram project={project} />
 
-        {/* Modular Client-Side Interactive Simulation Sandbox */}
+        {/* Embedded Hardware Bench-Test Simulator Console */}
         <ProjectSimulator project={project} />
 
-        {/* Core Challenge & System Architecture Cards */}
+        {/* Spec-Sheet Challenge & Architecture Panels */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
-                01 // Core Challenge
+          <MachinedPanel
+            surface="aluminum"
+            label="SPEC 01 // CORE CHALLENGE"
+            serial="CONSTRAINTS"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-center gap-2 text-[var(--bench-orange)]">
+              <ShieldAlert className="h-4 w-4" />
+              <span className="font-mono text-[11px] font-semibold uppercase">
+                Problem Statement
               </span>
-              <ShieldAlert className="h-4 w-4 text-[var(--text-slate)]" />
             </div>
             <p className="font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
               {project.challenge}
             </p>
-          </article>
+          </MachinedPanel>
 
-          <article className="flex flex-col gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
-                02 // System Architecture
+          <MachinedPanel
+            surface="aluminum"
+            label="SPEC 02 // SYSTEM ARCHITECTURE"
+            serial="TOPOLOGY"
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-center gap-2 text-[var(--bench-orange)]">
+              <Layers className="h-4 w-4" />
+              <span className="font-mono text-[11px] font-semibold uppercase">
+                Engineering Solution
               </span>
-              <Layers className="h-4 w-4 text-[var(--text-slate)]" />
             </div>
             <p className="font-sans text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
               {project.architecture}
             </p>
-          </article>
+          </MachinedPanel>
         </section>
 
-        {/* Optional 6-Step Interactive Learning Flow (SAKSHAM) */}
+        {/* Optional 6-Step Learning Flow (SAKSHAM) */}
         {project.learningFlow && project.learningFlow.length > 0 && (
-          <section className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
-                03 // Hazard Learning Progression
-              </span>
-              <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
-                Learn. Practice. Measure. Respond.
-              </span>
-            </div>
-
+          <MachinedPanel
+            surface="ceramic"
+            label="SPEC 03 // HAZARD LEARNING PROGRESSION"
+            serial="LEARN · PRACTICE · MEASURE · RESPOND"
+            className="flex flex-col gap-4"
+          >
             <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
               {project.learningFlow.map((step, idx) => (
                 <li
                   key={step}
-                  className="flex flex-col justify-between gap-2 rounded-2xl border border-[var(--border-chrome)] bg-[var(--bg-obsidian)]/70 p-4"
+                  className="flex flex-col justify-between gap-2 rounded-lg border border-[var(--border-chrome)] bg-[var(--bench-alabaster)] p-3.5"
                 >
-                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent)]">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--bench-orange)]">
                     0{idx + 1}
                   </span>
-                  <span className="font-display text-sm font-semibold text-[var(--text-ice)]">
+                  <span className="font-display text-sm font-semibold text-[var(--bench-ink)]">
                     {step}
                   </span>
                 </li>
               ))}
             </ol>
-          </section>
+          </MachinedPanel>
         )}
 
         {/* Optional Feature Breakdown Groups (SANCTUARY / SAKSHAM) */}
         {project.featureGroups && project.featureGroups.length > 0 && (
           <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {project.featureGroups.map((group) => (
-              <article
+              <MachinedPanel
                 key={group.heading}
-                className="flex flex-col gap-5 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8"
+                surface="ceramic"
+                label={group.heading}
+                serial="CAPABILITIES"
+                className="flex flex-col gap-4"
               >
-                <span className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
-                  {group.heading}
-                </span>
-
                 <ul className="flex flex-col divide-y divide-[var(--border-chrome)]">
                   {group.items.map((item) => (
-                    <li key={item.title} className="py-3.5 first:pt-0 last:pb-0">
-                      <h3 className="font-display text-base font-semibold text-[var(--text-ice)]">
+                    <li key={item.title} className="py-3 first:pt-0 last:pb-0">
+                      <h3 className="font-display text-base font-semibold text-[var(--bench-ink)]">
                         {item.title}
                       </h3>
-                      <p className="mt-1 font-sans text-sm leading-relaxed text-[var(--text-slate)]">
+                      <p className="mt-1 font-sans text-sm leading-relaxed text-[var(--text-body)]">
                         {item.detail}
                       </p>
                     </li>
                   ))}
                 </ul>
-              </article>
+              </MachinedPanel>
             ))}
           </section>
         )}
 
         {/* Optional Hardware Benchmark Matrix (OPTIC) */}
         {project.benchmarks && project.benchmarks.length > 0 && (
-          <section className="flex flex-col gap-6 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 backdrop-blur-md sm:p-8">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-2.5">
-                <Cpu className="h-4 w-4 text-[var(--accent)]" />
-                <h2 className="font-mono text-xs tracking-[0.22em] text-[var(--accent)] uppercase">
-                  03 // Hardware Benchmark Matrix (FP32 vs. FP16 vs. INT8)
-                </h2>
-              </div>
-              <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--text-slate)] uppercase">
-                TensorRT Target Telemetry
-              </span>
+          <MachinedPanel
+            surface="ceramic"
+            label="SPEC 03 // HARDWARE BENCHMARK MATRIX"
+            serial="FP32 VS FP16 VS INT8"
+            ledTone="amber"
+            className="flex flex-col gap-5"
+          >
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--bench-ink-muted)]">
+              <Cpu className="h-4 w-4 text-[var(--bench-orange)]" />
+              <span>TensorRT Target Telemetry</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--border-chrome)] font-mono text-[11px] tracking-[0.18em] text-[var(--text-slate)] uppercase">
-                    <th className="py-3 pr-4 font-medium">Precision</th>
-                    <th className="py-3 px-4 font-medium">Throughput</th>
-                    <th className="py-3 px-4 font-medium">VRAM Footprint</th>
-                    <th className="py-3 px-4 font-medium">Accuracy (mAP)</th>
-                    <th className="py-3 pl-4 text-right font-medium">Status</th>
+                  <tr className="border-b border-[var(--border-chrome-strong)] font-mono text-[11px] tracking-[0.16em] text-[var(--bench-ink-muted)] uppercase">
+                    <th className="py-3 pr-4 font-semibold">Precision</th>
+                    <th className="py-3 px-4 font-semibold">Throughput</th>
+                    <th className="py-3 px-4 font-semibold">VRAM Footprint</th>
+                    <th className="py-3 px-4 font-semibold">Accuracy (mAP)</th>
+                    <th className="py-3 pl-4 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-chrome)] font-mono text-xs sm:text-sm">
@@ -291,33 +293,32 @@ export default async function CaseStudyPage({
                         key={row.precision}
                         className="transition-colors hover:bg-[var(--surface-subtle)]"
                       >
-                        <td className="py-4 pr-4 font-medium text-[var(--text-ice)]">
+                        <td className="py-4 pr-4 font-semibold text-[var(--bench-ink)]">
                           {row.precision}
                         </td>
                         <td
                           className={`py-4 px-4 ${
                             isActiveTarget
-                              ? "text-[var(--accent)] font-semibold"
+                              ? "font-semibold text-[var(--bench-orange)]"
                               : "text-[var(--text-body)]"
                           }`}
                         >
                           {row.fps}
                         </td>
-                        <td className="py-4 px-4 text-[var(--text-body)]">{row.vram}</td>
-                        <td className="py-4 px-4 text-[var(--text-body)]">{row.map}</td>
+                        <td className="py-4 px-4 text-[var(--text-body)]">
+                          {row.vram}
+                        </td>
+                        <td className="py-4 px-4 text-[var(--text-body)]">
+                          {row.map}
+                        </td>
                         <td className="py-4 pl-4 text-right">
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase ${
+                            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-[10px] tracking-[0.14em] uppercase ${
                               isActiveTarget
-                                ? "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]"
-                                : row.status === "Verified"
-                                  ? "border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-text)]"
-                                  : "border-[var(--border-chrome)] bg-[var(--surface-subtle)] text-[var(--text-slate)]"
+                                ? "border-[var(--bench-orange)] bg-[var(--bench-orange)]/12 font-semibold text-[var(--bench-orange)]"
+                                : "border-[var(--border-chrome-strong)] bg-[var(--bench-aluminum)]/55 text-[var(--bench-ink)]"
                             }`}
                           >
-                            {isActiveTarget && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                            )}
                             {row.status}
                           </span>
                         </td>
@@ -327,28 +328,27 @@ export default async function CaseStudyPage({
                 </tbody>
               </table>
             </div>
-          </section>
+          </MachinedPanel>
         )}
 
-        {/* Next Project Footer Transition */}
-        <footer className="border-t border-[var(--border-chrome)] pt-10">
+        {/* Next Module Footer Transition */}
+        <footer className="border-t border-[var(--border-chrome)] pt-8">
           <TransitionLink
             href={`/work/${nextProject.slug}`}
-            data-cursor="VIEW"
-            className="group flex flex-col justify-between gap-4 rounded-3xl border border-[var(--border-chrome)] bg-[var(--surface-glass)] p-7 transition-all duration-300 hover:border-[var(--accent)]/40 hover:bg-[var(--surface-charcoal)] sm:flex-row sm:items-center sm:p-8"
+            className="bench-surface-aluminum group flex flex-col justify-between gap-4 rounded-xl p-6 transition-colors duration-150 hover:border-[var(--bench-orange)] sm:flex-row sm:items-center sm:p-7"
           >
-            <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--text-slate)] uppercase">
-                Next Case Study // {nextProject.number}
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-[11px] tracking-[0.18em] text-[var(--bench-ink-muted)] uppercase">
+                Next Functional Block // {nextProject.number}
               </span>
-              <span className="font-display text-2xl font-semibold tracking-tight text-[var(--text-ice)] transition-colors group-hover:text-[var(--accent)] sm:text-3xl">
+              <span className="font-display text-2xl font-semibold tracking-tight text-[var(--bench-ink)] transition-colors group-hover:text-[var(--bench-orange)] sm:text-3xl">
                 {nextProject.title} — {nextProject.subtitle}
               </span>
             </div>
 
-            <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[var(--accent)] uppercase">
-              <CipherText text="Explore" />
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.16em] text-[var(--bench-orange)] uppercase">
+              <CipherText text="Inspect Module" />
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </TransitionLink>
         </footer>
